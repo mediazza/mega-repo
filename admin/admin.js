@@ -68,7 +68,6 @@
     return btoa(bin);
   }
   function text(data) { return JSON.stringify(data, null, 1); }  // same layout as the build's json.dump(indent=1), so diffs stay small
-  function store() { return localStorage.getItem('adm-remember') ? localStorage : sessionStorage; }
   function flash(msg, kind) {
     var f = document.getElementById('flash'); if (!f) return;
     f.className = 'flash ' + (kind || ''); f.textContent = msg; f.hidden = !msg;
@@ -106,22 +105,65 @@
   }
 
   // ---------- login ----------
-  function loginView(err) {
+  // ---------- sign-in ----------
+  // The GitHub token is the real key. "Utilisateur + mot de passe" encrypts it on this device (PBKDF2 600 000 rounds +
+  // AES-GCM, Web Crypto) so the password never appears in the site's public code and the token is never stored in clear.
+  var enc8 = new TextEncoder();
+  function b64(u8) { return btoa(String.fromCharCode.apply(null, u8)); }
+  function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function vaultKey(user, pass, salt) {
+    return crypto.subtle.importKey('raw', enc8.encode(user.trim().toLowerCase() + '\n' + pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function lockToken(user, pass, token) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return vaultKey(user, pass, salt).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc8.encode(token)); })
+      .then(function (ct) { localStorage.setItem('adm-vault', JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), ct: b64(new Uint8Array(ct)) })); });
+  }
+  function unlockToken(user, pass) {
+    var v = JSON.parse(localStorage.getItem('adm-vault'));
+    return vaultKey(user, pass, unb64(v.salt)).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, k, unb64(v.ct)); })
+      .then(function (pt) { return new TextDecoder().decode(pt); }, function () { throw new Error('Nom d’utilisateur ou mot de passe incorrect.'); });
+  }
+  function loginView(err, withToken) {
     document.getElementById('logout').hidden = true;
     document.getElementById('who').textContent = '';
+    var msg = h('p', { class: 'flash err', hidden: !err, text: err || '' });
+    if (localStorage.getItem('adm-vault') && !withToken) {
+      var user = h('input', { type: 'text', autocomplete: 'username', required: true, value: 'admin' });
+      var pass = h('input', { type: 'password', autocomplete: 'current-password', required: true });
+      var btn = h('button', { class: 'primary', type: 'submit', text: 'Se connecter' });
+      app.replaceChildren(h('form', { class: 'card login', onsubmit: function (ev) {
+        ev.preventDefault(); btn.disabled = true; btn.textContent = 'Vérification…';
+        unlockToken(user.value, pass.value).then(function (t) { S.token = t; return start(); })
+          .catch(function (e) { S.token = null; loginView(e.message); });
+      } }, [h('h1', { text: 'Administration' }), msg,
+        h('label', {}, ['Nom d’utilisateur', user]), h('label', {}, ['Mot de passe', pass]), btn,
+        h('p', { class: 'small muted' }, [h('a', { href: '#', text: 'Se connecter avec un jeton GitHub', onclick: function (ev) { ev.preventDefault(); loginView('', true); } }), ' · ',
+          h('a', { href: '#', text: 'Oublier cet appareil', onclick: function (ev) {
+            ev.preventDefault(); if (confirm('Effacer l’identifiant enregistré sur cet appareil? Il faudra le jeton GitHub pour en créer un nouveau.')) { localStorage.removeItem('adm-vault'); loginView(); }
+          } })])]));
+      pass.focus();
+      return;
+    }
     var tok = h('input', { type: 'password', id: 'tok', autocomplete: 'off', required: true, placeholder: 'github_pat_…' });
     var br = h('input', { type: 'text', id: 'br', value: localStorage.getItem('adm-branch') || DEFAULT_BRANCH, required: true });
-    var rem = h('input', { type: 'checkbox', id: 'rem' });
-    var msg = h('p', { class: 'flash err', hidden: !err, text: err || '' });
+    var nu = h('input', { type: 'text', autocomplete: 'username', value: 'admin' });
+    var np = h('input', { type: 'password', autocomplete: 'new-password', minlength: '10' });
+    var np2 = h('input', { type: 'password', autocomplete: 'new-password' });
     var form = h('form', { class: 'card login', onsubmit: function (ev) {
       ev.preventDefault();
+      if (np.value && np.value !== np2.value) { loginView('Les deux mots de passe ne correspondent pas.', true); return; }
+      if (np.value && !nu.value.trim()) { loginView('Choisissez un nom d’utilisateur.', true); return; }
       S.token = tok.value.trim(); S.branch = br.value.trim();
-      if (rem.checked) localStorage.setItem('adm-remember', '1'); else localStorage.removeItem('adm-remember');
       localStorage.setItem('adm-branch', S.branch);
-      start().catch(function (e) { S.token = null; loginView(e.message); });
+      var user = nu.value, pass = np.value;
+      start().then(function () { if (pass) return lockToken(user, pass, S.token); })
+        .catch(function (e) { S.token = null; loginView(e.message, true); });
     } }, [
       h('h1', { text: 'Administration' }),
-      h('p', {}, ['Connectez-vous avec un jeton d’accès GitHub. Il reste dans ce navigateur et n’est envoyé qu’à GitHub. ',
+      h('p', {}, ['Première connexion sur cet appareil : collez un jeton d’accès GitHub. Il n’est envoyé qu’à GitHub. ',
         h('strong', { text: 'Ne partagez jamais ce jeton.' })]),
       h('details', {}, [h('summary', { text: 'Créer un jeton (2 minutes)' }), h('ol', {}, [
         h('li', {}, ['Ouvrez ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener', text: 'GitHub → Fine-grained token' }), '.']),
@@ -131,7 +173,9 @@
       msg,
       h('label', {}, ['Jeton GitHub', tok]),
       h('label', {}, ['Branche publiée par GitHub Pages', br]),
-      h('label', { class: 'row' }, [rem, ' Se souvenir de moi sur cet appareil']),
+      h('fieldset', {}, [h('legend', { text: 'Ensuite, se connecter avec un nom d’utilisateur et un mot de passe (sur cet appareil)' }),
+        h('label', {}, ['Nom d’utilisateur', nu]), h('label', {}, ['Mot de passe (10 caractères ou plus)', np]), h('label', {}, ['Confirmer le mot de passe', np2]),
+        h('p', { class: 'small muted', text: 'Laissez vide pour ne rien enregistrer. Le jeton est alors oublié à la fermeture de l’onglet.' })]),
       h('button', { class: 'primary', type: 'submit', text: 'Se connecter' })
     ]);
     app.replaceChildren(form);
@@ -145,7 +189,7 @@
         throw new Error(e.status === 404 ? 'La branche « ' + S.branch + ' » n’existe pas.' : e.message);
       });
     }).then(function () {
-      store().setItem('adm-token', S.token);
+      sessionStorage.setItem('adm-token', S.token);  // this tab only; the device login keeps an encrypted copy
       gh('/user').then(function (u) { document.getElementById('who').textContent = u.login; }).catch(function () {});
       document.getElementById('logout').hidden = false;
       shell();
@@ -158,7 +202,7 @@
   }
   document.getElementById('logout').addEventListener('click', function () {
     if (anyDirty() && !confirm('Des modifications ne sont pas publiées. Se déconnecter quand même?')) return;
-    sessionStorage.removeItem('adm-token'); localStorage.removeItem('adm-token');
+    sessionStorage.removeItem('adm-token');
     S.token = null; S.files = {}; loginView();
   });
 
@@ -484,8 +528,9 @@
   }
 
   // ---------- boot ----------
-  S.token = sessionStorage.getItem('adm-token') || localStorage.getItem('adm-token');
+  localStorage.removeItem('adm-token'); localStorage.removeItem('adm-remember');  // clear tokens saved in clear by the first version
+  S.token = sessionStorage.getItem('adm-token');
   S.branch = localStorage.getItem('adm-branch') || DEFAULT_BRANCH;
-  if (S.token) start().catch(function (e) { S.token = null; sessionStorage.removeItem('adm-token'); localStorage.removeItem('adm-token'); loginView(e.message); });
+  if (S.token) start().catch(function (e) { S.token = null; sessionStorage.removeItem('adm-token'); loginView(e.message); });
   else loginView();
 })();

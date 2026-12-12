@@ -91,3 +91,5 @@ button.add{align-self:flex-start;font-size:.85rem;border-style:dashed}
 }
 .item.on,.item.on:hover:not(:disabled){background:#15803d;color:#fff}
 .row>button{white-space:nowrap}
+.login fieldset{border:1px solid #cfe3d2;border-radius:10px;padding:.6rem .8rem;display:flex;flex-direction:column;gap:.6rem}
+.login legend{font-weight:700;font-size:.9rem;padding:0 .3rem}
