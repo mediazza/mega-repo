@@ -23,6 +23,26 @@ REVIEWED = SITE_CFG["reviewed"]
 GC = SITE_CFG.get("goatcounter", "").strip().lower()  # GoatCounter site code (visitor statistics); empty = no tracking
 assert re.fullmatch(r"[a-z0-9-]{0,50}", GC), "site.json goatcounter must be a GoatCounter code like 'addicto'"
 GC_HOST = f" https://{GC}.goatcounter.com" if GC else ""
+
+
+def check_links(v, where="data"):
+    """Content can be edited from /admin/: refuse link values that could run code or point to an odd scheme."""
+    if isinstance(v, dict):
+        for k, x in v.items():
+            if isinstance(x, str) and x:
+                if k == "url":
+                    assert re.fullmatch(r"https?://[^\s\"'<>]+", x), f"{where}.{k}: links must start with https:// ({x!r})"
+                elif k == "web":
+                    assert re.fullmatch(r"(https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s\"'<>]*)?", x), f"{where}.{k}: not a web address ({x!r})"
+                elif k == "email":
+                    assert re.fullmatch(r"[^\s@<>\"']+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", x), f"{where}.{k}: not an email address ({x!r})"
+            check_links(x, f"{where}.{k}")
+    elif isinstance(v, list):
+        for i, x in enumerate(v):
+            check_links(x, f"{where}[{i}]")
+        if len(v) == 2 and all(isinstance(x, str) for x in v) and where.endswith(".auth") and v[1]:
+            assert re.fullmatch(r"https?://\S+", v[1]), f"{where}: health authority link must start with https://"
+
 GC_META = f'\n<meta name="gc" content="{GC}">' if GC else ""
 PROVINCES, P_FR, NATIONAL, NATIONAL_FR = load("provinces"), load("provinces_fr"), load("national"), load("national_fr")
 ARTICLES, A_FR, CHARTS, CHARTS_FR = load("articles"), load("articles_fr"), load("charts"), load("charts_fr")
@@ -33,6 +53,12 @@ SITE, BRAND, EMAIL = "https://addicto.ca", "Addicto.ca", "contact@addicto.ca"
 C = json.load(open(os.path.join(ROOT, "_build", "content.json"), encoding="utf-8"))
 TODAY = date.today().isoformat()
 L = "fr"  # current language while generating
+
+for _n, _d in (("cities", CITIES), ("therapy", CENTRES), ("provinces", PROVINCES), ("provinces_fr", P_FR)):
+    check_links(_d, _n)
+for _a in ARTICLES + list(A_FR.values()):  # article bodies are HTML: no scripts, frames, inline handlers or javascript: links
+    assert not re.search(r"<\s*(script|iframe|object|embed|form|meta|base|link)\b|\son\w+\s*=|javascript:", _a["body"], re.I), f"article {_a['slug']}: forbidden HTML"
+
 
 
 def T(fr, en):
@@ -1259,7 +1285,8 @@ def redirect(old, new):
         return  # a real page lives here
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "w", encoding="utf-8").write(
-        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | Addicto.ca</title><meta name="robots" content="noindex">'
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; form-action \'none\'">'
+        f'<title>Moved | Addicto.ca</title><meta name="robots" content="noindex">'
         f'<link rel="canonical" href="{SITE}{new}"><meta http-equiv="refresh" content="0; url={new}"></head>'
         f'<body><p>This page has moved: <a href="{new}">{SITE}{new}</a></p></body></html>\n')
 

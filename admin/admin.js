@@ -6,6 +6,8 @@
   'use strict';
   var REPO = 'mediazza/mega-repo', DEFAULT_BRANCH = 'claude/relaxed-hamilton-uao5e1', API = 'https://api.github.com';
   var app = document.getElementById('app');
+  // GitHub Pages cannot send X-Frame-Options / frame-ancestors, so refuse to run inside a frame (clickjacking)
+  if (window.top !== window.self) { app.textContent = 'Cette page ne peut pas être affichée dans un cadre.'; try { window.top.location = window.location.href; } catch (e) {} return; }
   var S = { token: null, branch: null, files: {}, sec: null, sel: null };
 
   var SECTIONS = [
@@ -366,6 +368,22 @@
       });
     }
     if (sec.id === 'settings' && !/^[a-z0-9-]{0,50}$/.test(d.goatcounter || '')) e.push('code GoatCounter : lettres minuscules, chiffres et tirets seulement');
+    // same rules as the build (check_links): links must be http(s), article HTML may not contain scripts or frames
+    [S.files[sec.file].data, sec.pair && S.files[sec.pair].data].forEach(function (root) { if (root) walk(root, ''); });
+    function walk(v, where) {
+      if (Array.isArray(v)) { v.forEach(function (x, i) { walk(x, where + '[' + i + ']'); }); if (/\.auth$/.test(where) && v[1] && !/^https?:\/\/\S+$/.test(v[1])) e.push(where + ' : le lien doit commencer par https://'); return; }
+      if (!v || typeof v !== 'object') return;
+      Object.keys(v).forEach(function (k) {
+        var x = v[k], at = where + '.' + k;
+        if (typeof x === 'string' && x) {
+          if (k === 'url' && !/^https?:\/\/[^\s"'<>]+$/.test(x)) e.push(at + ' : le lien doit commencer par https://');
+          if (k === 'web' && !/^(https?:\/\/)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s"'<>]*)?$/.test(x)) e.push(at + ' : adresse web invalide');
+          if (k === 'email' && !/^[^\s@<>"']+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(x)) e.push(at + ' : courriel invalide');
+          if (k === 'body' && /<\s*(script|iframe|object|embed|form|meta|base|link)\b|\son\w+\s*=|javascript:/i.test(x)) e.push(at + ' : HTML interdit (script, iframe, formulaire, on…=, javascript:)');
+        }
+        walk(x, at);
+      });
+    }
     return e;
   }
 
@@ -458,6 +476,7 @@
   function statsView(main) {
     load('_build/data/site.json').then(function (f) {
       var code = (f.data.goatcounter || '').trim();
+      if (!/^[a-z0-9-]{0,50}$/.test(code)) code = '';  // never send the API key to a host built from bad data
       var kids = [h('div', { class: 'head' }, [h('h1', { text: 'Statistiques des visiteurs' })])];
       if (!code) {
         kids.push(h('div', { class: 'card' }, [h('h2', { text: 'Activer les statistiques' }), h('ol', {}, [

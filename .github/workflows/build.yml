@@ -12,9 +12,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: true   # needed to push the rebuilt pages; the token only has this repository's contents
           ref: ${{ github.ref_name }}   # latest tip, including an earlier queued build's commit
       - uses: actions/setup-python@v5
         with:
