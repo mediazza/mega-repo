@@ -664,12 +664,16 @@ def city_page(k, c):
 
 
 # ---------- Quebec long-term therapy directory + map ----------
-TH_SEC = [("covered", ("Couverts par l'aide sociale — hommes et mixtes", "Covered by social assistance — men and mixed")),
-          ("women", ("Couverts par l'aide sociale — femmes", "Covered by social assistance — women")),
-          ("indigenous", ("Centres pour les Premières Nations et les Inuits", "Centres for First Nations and Inuit")),
-          ("notcovered", ("Centres privés (non couverts par l'aide sociale)", "Private centres (not covered by social assistance)"))]
+TH_SEC = [("covered", ("Couverts par l'aide sociale — hommes et mixtes", "Covered by social assistance — men and mixed"), ("Aide sociale", "Social assistance")),
+          ("women", ("Couverts par l'aide sociale — femmes", "Covered by social assistance — women"), ("Femmes", "Women")),
+          ("indigenous", ("Centres pour les Premières Nations et les Inuits", "Centres for First Nations and Inuit"), ("Autochtones", "Indigenous")),
+          ("notcovered", ("Centres privés (non couverts par l'aide sociale)", "Private centres (not covered by social assistance)"), ("Privés", "Private"))]
 TH_SEX = {"Mixte": "Mixed", "Hommes seulement": "Men only", "Femmes seulement": "Women only"}
 TH_STAY = [("1 mois et moins", "1 month or less"), ("1 à 3 mois", "1 to 3 months"), ("3 mois et plus", "3 months or more")]
+TH_REGIONS = ["Outaouais", "Laurentides", "Laval", "Lanaudière", "Montréal", "Montérégie", "Estrie", "Centre-du-Québec", "Mauricie",
+              "Chaudière-Appalaches", "Capitale-Nationale", "Bas-Saint-Laurent", "Côte-Nord", "Nord-du-Québec"]
+TH_ORDER = sorted(CENTRES, key=lambda c: ([s for s, _, _ in TH_SEC].index(c["sec"]), TH_REGIONS.index(c["region"]), c["name"]))
+TH_NUM = {c["id"]: n for n, c in enumerate(TH_ORDER, 1)}
 
 
 def th_xy(lon, lat):
@@ -692,75 +696,101 @@ def th_spread(pts, r):
             break
 
 
-def th_map(items):
-    """items: [(num, centre)]. Returns an inline SVG (no script, CSP-safe) with a Montréal-area inset."""
+def th_tags(c):
+    stays = [T(*x) for x in TH_STAY if x[0] in c["stay"]]
+    return ([T(c["sex"], TH_SEX.get(c["sex"], c["sex"]))] if c["sex"] else []) + stays
+
+
+def th_map():
+    """Static SVG that works without JavaScript (numbered markers + Montréal inset); assets/therapy.js adds zoom, pan,
+    popups and filters on top of it (the inset is then replaced by zooming)."""
     W, H = QCO.W, QCO.H
     ix0, iy0 = th_xy(-74.58, 46.30); ix1, iy1 = th_xy(-72.80, 45.20)  # inset window in map units
     IX, IY, IW = 14, 14, 330
     ih = IW * (iy1 - iy0) / (ix1 - ix0)
     sc = IW / (ix1 - ix0)
-    def marks(sel, r, lead=True):
-        true = [th_xy(c["lon"], c["lat"]) for _, c in sel]
+    placed = [c for c in TH_ORDER if c["lat"] and c["lat"] < QCO.LAT1]
+    inside = lambda c: ix0 <= th_xy(c["lon"], c["lat"])[0] <= ix1 and iy0 <= th_xy(c["lon"], c["lat"])[1] <= iy1
+
+    def marks(sel, r, cls=""):
+        true = [th_xy(c["lon"], c["lat"]) for c in sel]
         pts = [list(t) for t in true]
         th_spread(pts, r)
         out = []
-        for (n, c), (tx, ty), (x, y) in zip(sel, true, pts):
-            line = f'<line x1="{tx:.1f}" y1="{ty:.1f}" x2="{x:.1f}" y2="{y:.1f}"/>' if lead and abs(tx - x) + abs(ty - y) > 2 else ""
-            out.append(f'<a href="#c-{c["id"]}" class="m m-{c["sec"]}"><title>{n}. {e(c["name"])}</title>{line}<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}"/>'
+        for c, (tx, ty), (x, y) in zip(sel, true, pts):
+            n = TH_NUM[c["id"]]
+            out.append(f'<a href="#c-{c["id"]}" class="m m-{c["sec"]}{cls}" data-id="{c["id"]}" data-x="{tx:.1f}" data-y="{ty:.1f}" aria-label="{n}. {e(c["name"])}">'
+                       f'<title>{n}. {e(c["name"])}</title><line x1="{tx:.1f}" y1="{ty:.1f}" x2="{x:.1f}" y2="{y:.1f}"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}"/>'
                        f'<text x="{x:.1f}" y="{y + r * .38:.1f}" font-size="{r * 1.05:.2f}">{n}</text></a>')
         return "".join(out)
-    placed = [(n, c) for n, c in items if c["lat"] and c["lat"] < QCO.LAT1]
-    inside = lambda c: ix0 <= th_xy(c["lon"], c["lat"])[0] <= ix1 and iy0 <= th_xy(c["lon"], c["lat"])[1] <= iy1
-    main = [(n, c) for n, c in placed if not inside(c)]
-    small = "".join(f'<circle class="dot m-{c["sec"]}" cx="{th_xy(c["lon"], c["lat"])[0]:.1f}" cy="{th_xy(c["lon"], c["lat"])[1]:.1f}" r="3"/>' for n, c in placed if inside(c))
-    north = [(n, c) for n, c in items if c["lat"] and c["lat"] >= QCO.LAT1]
-    nmark = "".join(f'<a href="#c-{c["id"]}" class="m m-{c["sec"]}"><title>{n}. {e(c["name"])}</title><circle cx="{th_xy(c["lon"], 0)[0]:.0f}" cy="28" r="11"/><text x="{th_xy(c["lon"], 0)[0]:.0f}" y="32.2" font-size="11.5">{n}</text></a>'
-                    f'<text class="lbl" x="{th_xy(c["lon"], 0)[0] + 16:.0f}" y="25">↑ Kuujjuaq</text><text class="lbl sm" x="{th_xy(c["lon"], 0)[0] + 16:.0f}" y="40">{T("à environ 1 500 km", "about 1,500 km north")}</text>' for n, c in north)
+    main = [c for c in placed if not inside(c)]
+    # markers inside the inset window are drawn on the main map too (as JS-managed markers), hidden by CSS until JS runs
+    hidden_main = marks([c for c in placed if inside(c)], 11, " js-only")
     gx, gy = th_xy(-75.70, 45.48)
-    cities = [("Montréal", -73.57, 45.50, 0), ("Québec", -71.21, 46.81, 1), ("Sherbrooke", -71.89, 45.40, 1), ("Trois-Rivières", -72.55, 46.35, 3),
-              ("Rimouski", -68.52, 48.45, 1), ("Baie-Comeau", -68.15, 49.22, 1), ("Sept-Îles", -66.38, 50.21, 2), ("Maniwaki", -75.97, 46.38, 1)]
-    lbl = "".join(f'<text class="lbl" x="{th_xy(lo, la)[0] + (14 if side != 2 else -14):.0f}" y="{th_xy(lo, la)[1] + (18 if side == 1 else -12 if side == 3 else 4):.0f}"{" text-anchor=end" if side == 2 else ""}>{nm}</text>' for nm, lo, la, side in cities if nm != "Montréal")
-    inset_marks = marks([(n, c) for n, c in placed if inside(c)], 11 / sc)
-    return f"""<figure class="thmap"><svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="thmap-t">
+    cities = [("Québec", -71.21, 46.81, 14, 18), ("Sherbrooke", -71.89, 45.40, 14, 18), ("Trois-Rivières", -72.55, 46.35, 14, -12),
+              ("Rimouski", -68.52, 48.45, 14, 18), ("Baie-Comeau", -68.15, 49.22, 14, 18), ("Sept-Îles", -66.38, 50.21, -14, 4),
+              ("Maniwaki", -75.97, 46.38, 14, 18), ("Montréal", -73.57, 45.50, -14, 16)]
+    lbl = "".join(f'<text class="lbl{" js-only" if nm == "Montréal" else ""}" data-x="{th_xy(lo, la)[0]:.1f}" data-y="{th_xy(lo, la)[1]:.1f}" data-dx="{dx}" data-dy="{dy}" x="{th_xy(lo, la)[0] + dx:.0f}" y="{th_xy(lo, la)[1] + dy:.0f}"{" text-anchor=end" if dx < 0 else ""}>{nm}</text>'
+                  for nm, lo, la, dx, dy in cities)
+    return f"""<svg class="thsvg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="thmap-t" data-w="{W}" data-h="{H}" data-geo="{QCO.LON0},{QCO.LON1},{QCO.LAT0},{QCO.LAT1}">
 <title id="thmap-t">{T("Carte des centres de thérapie à long terme au Québec", "Map of long-term therapy centres in Quebec")}</title>
-<rect class="sea" width="{W}" height="{H}"/><path class="nb" d="{QCO.OTHER}"/><path id="qc" class="qc" d="{QCO.QC}"/>
-<rect class="inset-box" x="{ix0:.1f}" y="{iy0:.1f}" width="{ix1 - ix0:.1f}" height="{iy1 - iy0:.1f}"/>
-<line class="inset-lead" x1="{IX + IW}" y1="{IY + ih:.1f}" x2="{ix0:.1f}" y2="{iy0:.1f}"/>
-{lbl}<rect class="home" x="{gx - 6:.1f}" y="{gy - 6:.1f}" width="12" height="12"/><text class="lbl b" x="{gx - 10:.0f}" y="{gy + 22:.0f}" text-anchor="middle">Gatineau</text>
-{small}{marks(main, 11)}{nmark}
-<rect class="inset-bg" x="{IX - 2}" y="{IY - 2}" width="{IW + 4}" height="{ih + 4:.1f}"/>
+<rect class="sea" x="-2000" y="-2000" width="{W + 4000}" height="{H + 4000}"/><path class="nb" d="{QCO.OTHER}"/><path id="qc" class="qc" d="{QCO.QC}"/>
+<g class="no-js-only"><rect class="inset-box" x="{ix0:.1f}" y="{iy0:.1f}" width="{ix1 - ix0:.1f}" height="{iy1 - iy0:.1f}"/>
+<line class="inset-lead" x1="{IX + IW}" y1="{IY + ih:.1f}" x2="{ix0:.1f}" y2="{iy0:.1f}"/></g>
+{lbl}<g class="home" data-x="{gx:.1f}" data-y="{gy:.1f}"><rect x="{gx - 6:.1f}" y="{gy - 6:.1f}" width="12" height="12"/><text class="lbl b" data-x="{gx:.1f}" data-y="{gy:.1f}" data-dx="0" data-dy="24" x="{gx:.0f}" y="{gy + 24:.0f}" text-anchor="middle">Gatineau</text></g>
+<g class="marks">{marks(main, 11)}{hidden_main}</g>
+<g class="no-js-only"><rect class="inset-bg" x="{IX - 2}" y="{IY - 2}" width="{IW + 4}" height="{ih + 4:.1f}"/>
 <svg x="{IX}" y="{IY}" width="{IW}" height="{ih:.1f}" viewBox="{ix0:.1f} {iy0:.1f} {ix1 - ix0:.1f} {iy1 - iy0:.1f}">
-<rect class="sea" x="{ix0:.1f}" y="{iy0:.1f}" width="{ix1 - ix0:.1f}" height="{iy1 - iy0:.1f}"/><use href="#qc"/>
-{inset_marks}</svg>
-<text class="lbl b" x="{IX + IW - 8}" y="{IY + 18}" text-anchor="end">{T("Grand Montréal", "Greater Montréal")}</text>
-<text class="lbl" x="{IX + (th_xy(-73.78, 45.43)[0] - ix0) * sc:.0f}" y="{IY + (th_xy(-73.78, 45.43)[1] - iy0) * sc:.0f}" text-anchor="end">Montréal</text>
-</svg>
-<figcaption><span class="k m-covered"></span>{T("Aide sociale — hommes et mixtes", "Social assistance — men and mixed")}<span class="k m-women"></span>{T("Femmes", "Women")}<span class="k m-indigenous"></span>{T("Autochtones", "Indigenous")}<span class="k m-notcovered"></span>{T("Privés", "Private")}<span class="k home"></span>{T("Point de départ des temps de route", "Driving times measured from here")}</figcaption></figure>"""
+<rect class="sea" x="{ix0:.1f}" y="{iy0:.1f}" width="{ix1 - ix0:.1f}" height="{iy1 - iy0:.1f}"/><use href="#qc"/>{marks([c for c in placed if inside(c)], 11 / sc, " inset-m")}</svg>
+<text class="lbl b" x="{IX + IW - 8}" y="{IY + 18}" text-anchor="end">{T("Grand Montréal", "Greater Montréal")}</text></g>
+</svg>"""
 
 
-def th_card(n, c):
-    stays = [x for x in TH_STAY if x[0] in c["stay"]]
-    tags = [T(c["sex"], TH_SEX.get(c["sex"], c["sex"]))] + [T(*x) for x in stays] if c["sex"] else [T(*x) for x in stays]
+def th_card(c):
+    n = TH_NUM[c["id"]]
+    tags = th_tags(c)
     web = c["web"]
-    rows = [(T("Heures", "Hours"), c["hours"]), (T("Clientèle", "Clients"), c["clients"]), (T("Coûts", "Cost"), c["cost"]), (T("Capacité", "Capacity"), c["cap"])]
-    dl = "".join(f"<dt>{k}</dt><dd>{e(v)}</dd>" for k, v in rows if v)
-    where = c["region"] + (f' · {T("env.", "about")} {c["drive"]} {T("de Gatineau", "from Gatineau")}' if c["drive"] else "")
-    btns = (f'<a class="call" href="{tel(c["phone"].split(" ")[0])}">{icon("phone", "ico-sm")}{e(c["phone"])}</a>' if c["phone"] else "") + \
-           (f'<a class="web" href="https://{e(web)}" rel="noopener">{T("Site web", "Website")} ↗</a>' if web else "") + \
-           (f'<a class="web" href="mailto:{e(c["email"])}">{T("Courriel", "Email")}</a>' if c["email"] else "")
-    return (f'<li class="res th" id="c-{c["id"]}"><div><span class="num m-{c["sec"]}">{n}</span><span class="rtag">{e(where)}</span>'
-            f'<h3>{e(c["name"])}</h3><p class="tags">{"".join(f"<span>{e(t)}</span>" for t in tags)}</p>'
-            + (f'<p class="addr">{icon("pin", "ico-sm")}{e(c["addr"])}</p>' if c["addr"] else "")
-            + f'<dl>{dl}</dl></div><div class="res-act">{btns}</div></li>')
+    sec_short = [s for s in TH_SEC if s[0] == c["sec"]][0][2]
+    where = c["city"] or T("Adresse non publiée", "Address not published")
+    rows = [(T("Clientèle", "Who it serves"), c["clients"] or (T(c["sex"], TH_SEX.get(c["sex"], c["sex"])) if c["sex"] else "")),
+            (T("Durée du séjour", "Length of stay"), ", ".join(T(*x) for x in TH_STAY if x[0] in c["stay"])),
+            (T("Places", "Capacity"), c["cap"]),
+            (T("Coûts", "Cost"), c["cost"] or (T("Couvert par l'aide sociale (à confirmer avec le centre)", "Covered by social assistance (confirm with the centre)") if c["sec"] in ("covered", "women") else "")),
+            (T("Heures", "Hours"), c["hours"]),
+            (T("Adresse", "Address"), c["addr"]),
+            (T("Temps de route", "Driving time"), f'{T("env.", "about")} {c["drive"]} {T("depuis Gatineau", "from Gatineau")}' if c["drive"] else "")]
+    dl = "".join(f"<div><dt>{k}</dt><dd>{e(v)}</dd></div>" for k, v in rows if v)
+    links = (f'<a class="web" href="https://{e(web)}" rel="noopener">{T("Site web", "Website")} ↗</a>' if web else "") + \
+            (f'<a class="web" href="mailto:{e(c["email"])}">{e(c["email"])}</a>' if c["email"] else "") + \
+            (f'<a class="web onmap" href="#thmap" data-id="{c["id"]}">{icon("pin", "ico-sm")}{T("Voir sur la carte", "Show on map")}</a>' if c["lat"] else "")
+    call = f'<a class="call" href="{tel(c["phone"].split(" ")[0])}">{icon("phone", "ico-sm")}{e(c["phone"])}</a>' if c["phone"] else ""
+    search = " ".join([c["name"], c["city"], c["region"]]).lower()
+    return (f'<li class="tc" id="c-{c["id"]}" data-sec="{c["sec"]}" data-region="{e(c["region"])}" data-q="{e(search)}" data-n="{n}" data-name="{e(c["name"])}" '
+            f'data-city="{e(where)}" data-phone="{e(c["phone"])}" data-tel="{e(tel(c["phone"].split(" ")[0])) if c["phone"] else ""}" data-tags="{e(" · ".join(tags))}" data-addr="{e(c["addr"])}" data-sl="{T(*sec_short)}">'
+            f'<details><summary><span class="num m-{c["sec"]}">{n}</span><span class="tc-name"><b>{e(c["name"])}</b><small>{e(where)} · {e(c["region"])}</small></span>'
+            f'<span class="tc-tags">{"".join(f"<span>{e(t)}</span>" for t in tags)}</span><span class="tc-more" aria-hidden="true"></span></summary>'
+            f'<div class="tc-body"><dl>{dl}</dl><div class="tc-act">{links}</div></div></details>{call and f"<div class=tc-call>{call}</div>"}</li>')
 
 
 def therapy_page():
     k = "quebec"
     p = prov(k)
     key = "qc-therapy"
-    items = list(enumerate(CENTRES, 1))
     nav, crumb = trail((T("Trouver de l'aide", "Find help"), "provinces"), (p["name"], "province:" + k), (T("Thérapie à long terme", "Long-term therapy"), key))
-    secs = "".join(f'<h2 id="{s}">{T(*lab)}</h2><ul class="reslist">' + "".join(th_card(n, c) for n, c in items if c["sec"] == s) + "</ul>" for s, lab in TH_SEC)
+    secs = ""
+    for s, lab, _ in TH_SEC:
+        cs = [c for c in TH_ORDER if c["sec"] == s]
+        secs += f'<section class="th-sec" data-sec="{s}"><h2 id="{s}"><span class="k m-{s}"></span>{T(*lab)} <small>({len(cs)})</small></h2>'
+        for reg in TH_REGIONS:
+            rc = [c for c in cs if c["region"] == reg]
+            if rc:
+                secs += f'<div class="th-reg"><h3>{e(reg)}</h3><ul class="tclist">{"".join(th_card(c) for c in rc)}</ul></div>'
+        secs += "</section>"
+    north = [c for c in TH_ORDER if c["lat"] and c["lat"] >= QCO.LAT1]
+    north_btn = "".join(f'<a class="north m-{c["sec"]}" href="#c-{c["id"]}" data-id="{c["id"]}"><span>{TH_NUM[c["id"]]}</span>↑ Kuujjuaq · {T("env. 1 500 km au nord", "about 1,500 km north")}</a>' for c in north)
+    regions_opts = "".join(f'<option value="{e(r)}">{e(r)}</option>' for r in TH_REGIONS if any(c["region"] == r for c in CENTRES))
+    chips = f'<button type="button" class="chip on" data-f="all">{T("Tous", "All")} <small>{len(CENTRES)}</small></button>' + "".join(
+        f'<button type="button" class="chip" data-f="{s}"><span class="k m-{s}"></span>{T(*short)} <small>{sum(c["sec"] == s for c in CENTRES)}</small></button>' for s, _, short in TH_SEC)
     faq = [(T("Qu'est-ce que l'aide financière de dernier recours?", "What is last-resort financial assistance?"),
             T("C'est l'aide sociale du Québec (programmes d'aide sociale et de solidarité sociale). Les personnes qui la reçoivent peuvent obtenir une prestation spéciale qui couvre l'hébergement dans une ressource certifiée en dépendance. Le centre vous aide à faire la demande.",
               "It is Quebec's social assistance (the Social Assistance and Social Solidarity programs). People who receive it can get a special benefit that covers a stay in a certified addiction resource. The centre helps you apply.")),
@@ -768,38 +798,47 @@ def therapy_page():
             T("La plupart des centres acceptent les demandes directes; certains demandent une évaluation du centre de réadaptation en dépendance public (CRD) de votre région ou une désintoxication préalable. Appelez le centre ou le 811, option 2.",
               "Most centres accept direct requests; some ask for an assessment by your region's public addiction rehabilitation centre (CRD) or a completed detox first. Call the centre, or 811 option 2.")),
            (T("Que demander avant de choisir un centre?", "What should I ask before choosing a centre?"),
-            T("Le délai d'attente, la durée du programme, les règles (sorties, cellulaire, visites), le suivi médical et la gestion de la médication, l'accueil des personnes sous traitement par agonistes opioïdes ou avec un trouble de santé mentale, les coûts et le suivi après la thérapie.",
-              "The wait time, program length, house rules (outings, phones, visits), medical follow-up and how medications are handled, whether people on opioid agonist treatment or with a mental health condition are accepted, costs, and aftercare."))]
+            T(f'Le délai d\'attente, la durée du programme, les règles (sorties, cellulaire, visites), le suivi médical et la gestion de la médication, l\'accueil des personnes sous traitement par agonistes opioïdes ou avec un trouble de santé mentale, les coûts et le suivi après la thérapie. Voyez notre <a href="{u("article:choosing-residential-therapy-quebec")}">guide pour choisir une thérapie</a>.',
+              f'The wait time, program length, house rules (outings, phones, visits), medical follow-up and how medications are handled, whether people on opioid agonist treatment or with a mental health condition are accepted, costs, and aftercare. See our <a href="{u("article:choosing-residential-therapy-quebec")}">guide to choosing a residential therapy</a>.'))]
     n_cov = sum(c["sec"] in ("covered", "women") for c in CENTRES)
     body = f"""<section class="page-head"><div class="wrap">{nav}
 <span class="tag">Québec · {len(CENTRES)} {T("centres", "centres")}</span>
 <h1>{T("Thérapie à long terme au Québec : carte des centres", "Long-term addiction therapy in Quebec: map of centres")}</h1>
-<p class="lede">{T(f"Les {len(CENTRES)} centres de thérapie avec hébergement d'un mois et plus du bottin régional, dont {n_cov} couverts par l'aide sociale. Adresses, téléphones, clientèle, coûts et capacité.", f"The {len(CENTRES)} residential therapy centres (one month or more) from the regional directory, {n_cov} of them covered by social assistance. Addresses, phone numbers, clients, costs and capacity.")}</p>
+<p class="lede">{T(f"{len(CENTRES)} centres de thérapie avec hébergement d'un mois et plus, dont {n_cov} couverts par l'aide sociale. Filtrez par type ou par région, puis touchez un centre pour voir son téléphone et son adresse.", f"{len(CENTRES)} residential therapy centres (one month or more), {n_cov} of them covered by social assistance. Filter by type or region, then tap a centre to see its phone number and address.")}</p>
 </div></section>
-<section class="sec"><div class="wrap doc">
-<article class="prose">
- {th_map(items)}
- <p class="hint">{T("Touchez un numéro sur la carte pour voir la fiche du centre. Les temps de route sont approximatifs, à partir de l'Outaouais.", "Tap a number on the map to jump to the centre. Driving times are approximate, from the Outaouais.")}</p>
- <p class="note"><b>{T("Avant d'appeler :", "Before you call:")}</b> {T(f"Une thérapie fermée ne remplace pas la désintoxication : le sevrage d'alcool ou de benzodiazépines doit être encadré médicalement. Pour une évaluation publique et gratuite, appelez le centre de réadaptation en dépendance de votre région ou le <a href=\"tel:811\">811</a>, option 2. Les renseignements des centres sont publiés tels quels, en français.", f"Residential therapy does not replace detox: alcohol or benzodiazepine withdrawal needs medical supervision. For a free public assessment, call your region's addiction rehabilitation centre or <a href=\"tel:811\">811</a>, option 2. Centre details are shown as published, in French.")}</p>
- {secs}
+<section class="sec"><div class="wrap">
+<div class="thx" id="thx">
+ <div class="thx-bar" hidden>
+  <div class="chips" role="group" aria-label="{T("Type de centre", "Type of centre")}">{chips}</div>
+  <div class="thx-f"><label><span class="sr-only">{T("Région", "Region")}</span><select id="thx-region"><option value="">{T("Toutes les régions", "All regions")}</option>{regions_opts}</select></label>
+  <label><span class="sr-only">{T("Rechercher", "Search")}</span><input id="thx-q" type="search" placeholder="{T("Nom ou ville…", "Name or town…")}" autocomplete="off"></label>
+  <output id="thx-count" aria-live="polite"></output></div>
+ </div>
+ <figure class="thmap" id="thmap">
+  <div class="thmap-view">{th_map()}
+   <div class="thmap-zoom" hidden><button type="button" data-z="in" aria-label="{T("Zoom avant", "Zoom in")}">+</button><button type="button" data-z="out" aria-label="{T("Zoom arrière", "Zoom out")}">−</button><button type="button" data-z="reset" aria-label="{T("Vue d'ensemble", "Reset view")}">⤢</button><button type="button" data-z="mtl" class="txt">{T("Montréal", "Montréal")}</button><button type="button" data-z="qc" class="txt">{T("Québec", "Québec")}</button></div>
+   {north_btn}
+   <div class="thpop" id="thpop" hidden role="dialog" aria-live="polite"></div>
+  </div>
+  <figcaption>{"".join(f'<span><i class="k m-{s}"></i>{T(*short)}</span>' for s, _, short in TH_SEC)}<span><i class="k home"></i>{T("Gatineau (point de départ des temps de route)", "Gatineau (driving times measured from here)")}</span><span class="thmap-help" hidden>{T("Glissez pour déplacer, pincez ou utilisez + et − pour zoomer.", "Drag to move, pinch or use + and − to zoom.")}</span></figcaption>
+ </figure>
+ <p class="note"><b>{T("Avant d'appeler :", "Before you call:")}</b> {T('Une thérapie fermée ne remplace pas la désintoxication : le sevrage d\'alcool ou de benzodiazépines doit être encadré médicalement. Pour une évaluation publique et gratuite, appelez le centre de réadaptation en dépendance de votre région ou le <a href="tel:811">811</a>, option 2. Les renseignements des centres sont publiés tels quels.', 'Residential therapy does not replace detox: alcohol or benzodiazepine withdrawal needs medical supervision. For a free public assessment, call your region\'s addiction rehabilitation centre or <a href="tel:811">811</a>, option 2. Centre details are shown as published, in French.')}</p>
+ <div class="th-list">{secs}<p class="th-empty" hidden>{T("Aucun centre ne correspond à ces filtres.", "No centre matches these filters.")}</p></div>
+</div>
+<div class="doc th-after"><article class="prose">
  <h2 id="faq">{T("Questions fréquentes", "Frequently asked questions")}</h2>
  {faq_html(faq)}
  <p class="note">{T(f"Source : bottin régional de thérapie à long terme (décembre 2026). Les coûts, places et conditions changent — confirmez directement auprès du centre. Une erreur? <a href=\"{u('contact')}\">Écrivez-nous</a>.", f"Source: regional long-term therapy directory (December 2026). Costs, beds and conditions change — confirm directly with the centre. Spotted an error? <a href=\"{u('contact')}\">Tell us</a>.")}</p>
 </article>
-<aside>
- <div class="card sticky"><h3>{T("Sur cette page", "On this page")}</h3>{"".join(f'<a href="#{s}">{T(*lab)}</a>' for s, lab in TH_SEC)}<a href="#faq">FAQ</a>
-  <hr><a class="btn btn-sm" href="{u("province:" + k)}">{T("Tout le Québec", "All of Quebec")}</a></div>
- <div class="card"><h3>{T("Villes", "Cities")}</h3>{"".join(f'<a href="{u(f"city:{k}:{c["slug"]}")}">{e(cname(c))}</a>' for c in CITIES[k])}</div>
-</aside>
+<aside><div class="card"><h3>{T("Villes du Québec", "Quebec cities")}</h3>{"".join(f'<a href="{u(f"city:{k}:{c["slug"]}")}">{e(cname(c))}</a>' for c in CITIES[k])}<hr><a class="btn btn-sm" href="{u("province:" + k)}">{T("Tout le Québec", "All of Quebec")}</a></div></aside></div>
 </div></section>"""
     schema = [crumb, {"@context": "https://schema.org", "@type": "ItemList", "name": T("Centres de thérapie à long terme au Québec", "Long-term therapy centres in Quebec"), "url": SITE + u(key),
-                      "itemListElement": [{"@type": "ListItem", "position": n, "item": {"@type": "MedicalClinic", "name": c["name"], **({"telephone": c["phone"]} if c["phone"] else {}),
-                                           **({"address": c["addr"]} if c["addr"] else {})}} for n, c in items]}, faq_ld(faq)]
+                      "itemListElement": [{"@type": "ListItem", "position": TH_NUM[c["id"]], "item": {"@type": "MedicalClinic", "name": c["name"], **({"telephone": c["phone"]} if c["phone"] else {}),
+                                           **({"address": c["addr"]} if c["addr"] else {})}} for c in TH_ORDER]}, faq_ld(faq)]
     page(key, T("Thérapie à long terme au Québec : carte des centres | Addicto.ca", "Long-term addiction therapy in Quebec: centres map | Addicto.ca"),
          T("Carte des centres de thérapie en dépendance d'un mois et plus au Québec : adresses, téléphones, coûts, aide sociale, hommes, femmes, Autochtones.",
            "Map of Quebec residential addiction therapy centres (1 month+): addresses, phone numbers, costs, social assistance, men, women and Indigenous programs."),
-         body, schema, "0.8", "provinces", qc=True)
-
+         body, schema, "0.8", "provinces", qc=True, scripts=("therapy.js",))
 
 # ---------- articles ----------
 def articles_index():
