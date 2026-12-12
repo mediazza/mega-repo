@@ -327,3 +327,104 @@ A_FR = {
 <p>Les études montrent que la plupart des personnes qui répondent aux critères d'un trouble lié à l'usage de substances finissent par se rétablir, beaucoup sans traitement formel et beaucoup grâce à lui. Explorez les [[a:addiction-treatment-options|options de traitement]] ou commencez par votre [[t:provinces|page provinciale]].</p>
 """),
 }
+
+
+# ---- articles ajoutés en décembre 2026 ----
+CHARTS_FR.update({
+ "pgsi": {"title": "Indice canadien du jeu excessif (ICJE) : catégories de score",
+          "labels": ["Jeu sans problème", "Risque faible", "Risque modéré", "Jeu problématique"], "disp": ["0", "1 à 2", "3 à 7", "8 ou plus"],
+          "unit": "score ICJE (0 à 27)", "source": "Ferris J, Wynne H. Indice canadien du jeu excessif : rapport final. Centre canadien de lutte contre l'alcoolisme et les toxicomanies, 2001",
+          "note": "Les barres indiquent le haut de chaque intervalle (8 et plus affiché à 12). L'ICJE compte neuf questions notées de 0 à 3."},
+ "qc-centres": {"title": "Centres de thérapie à long terme au Québec, selon le financement et la clientèle",
+          "labels": ["Aide sociale — hommes et mixtes", "Aide sociale — femmes", "Premières Nations et Inuits", "Privés (non couverts)"], "disp": ["30", "5", "3", "7"],
+          "unit": "centres", "source": "Carte des centres de thérapie à long terme d'Addicto.ca, d'après un bottin régional (décembre 2026)",
+          "note": "Centres offrant des programmes avec hébergement d'un mois et plus."},
+ "craft": {"title": "Proportion des proches réticents entrés en traitement, selon l'approche familiale",
+          "labels": ["Soutien type Al-Anon", "Intervention de confrontation (type Johnson)", "CRAFT (renforcement communautaire et entraînement familial)"], "disp": ["13 %", "30 %", "64 %"],
+          "unit": "%", "source": "Miller WR, Meyers RJ, Tonigan JS. J Consult Clin Psychol 1999;67(5):688–697",
+          "note": "Essai randomisé auprès de 130 membres de familles d'adultes ayant un problème d'alcool et refusant le traitement."},
+ "aud-nnt": {"title": "Nombre de personnes à traiter (NPT) pour éviter un retour à la consommation",
+          "labels": ["Acamprosate — toute consommation", "Naltrexone 50 mg — consommation excessive", "Naltrexone 50 mg — toute consommation"], "disp": ["NPT 12", "NPT 12", "NPT 20"],
+          "unit": "personnes traitées", "source": "Jonas DE et coll. Pharmacotherapy for adults with alcohol use disorders in outpatient settings. JAMA 2014;311(18):1889–1900",
+          "note": "Plus le NPT est bas, plus l'effet est grand. Les deux médicaments fonctionnent mieux avec du counselling ou du soutien par les pairs."},
+})
+
+A_FR.update({
+ "gambling-addiction": dict(slug="jeu-excessif", cat="Rétablissement",
+  title="Jeu excessif : signes, test ICJE et où trouver de l'aide",
+  desc="Le jeu problématique est une dépendance qui se traite. Signes, Indice canadien du jeu excessif (ICJE), traitements efficaces et lignes d'aide gratuites.",
+  stats=[("9", "questions dans l'Indice canadien du jeu excessif"), ("8 et +", "score ICJE qui indique un jeu problématique"), ("24/7", "lignes d'aide gratuites et confidentielles")],
+  body="""
+<h2>Qu'est-ce que le jeu problématique?</h2>
+<p>Le trouble du jeu est reconnu dans le DSM-5 au même titre que les troubles liés aux substances : il mobilise les mêmes circuits de la récompense, la même perte de contrôle et le même cycle d'envie et de soulagement. Ce n'est pas une question d'argent disponible, mais de ce que le jeu coûte : argent, temps, relations, sommeil et santé mentale.</p>
+<h2>Signes avant-coureurs</h2>
+<ul><li>Miser plus, ou plus longtemps, que prévu, et avoir besoin de mises plus grosses pour la même excitation.</li><li>Courir après ses pertes : rejouer pour se refaire.</li><li>Mentir sur le jeu, emprunter ou vendre des biens pour jouer.</li><li>Être agité ou irritable en essayant de réduire.</li><li>Jouer pour fuir le stress, la solitude ou la déprime.</li></ul>
+<h2>Le test ICJE</h2>
+<p>L'Indice canadien du jeu excessif, conçu au Canada, pose neuf questions sur les 12 derniers mois (par exemple, miser plus que ce qu'on peut se permettre de perdre, ou se sentir coupable de jouer). Chaque réponse vaut de 0 (jamais) à 3 (presque toujours).</p>
+[[chart:pgsi]]
+<h2>Le traitement fonctionne</h2>
+<p>La thérapie cognitivo-comportementale, l'entretien motivationnel et les groupes d'entraide comme Gamblers Anonymes aident la plupart des personnes à réduire ou à arrêter. Des gestes concrets aident aussi : l'autoexclusion des casinos et des sites de jeu, confier temporairement la gestion de son argent et bloquer les applications. La dépression, l'anxiété, la consommation d'alcool et les idées suicidaires accompagnent souvent le jeu problématique et doivent être traitées en même temps.</p>
+<h2>Aide gratuite au Canada</h2>
+<p>Chaque province finance des services gratuits en jeu. Au Québec, appelez <a href="tel:18004610140">Jeu : aide et référence</a> au 1-800-461-0140 (514-527-0140 à Montréal), 24 h/24. En Ontario, ConnexOntario (1-866-531-2600) oriente vers les services en jeu. Ailleurs, composez le 211 ou la ligne en dépendance de votre [[t:provinces|page provinciale]]. Si vous pensez au suicide, appelez le 811, option 2, au Québec (988 ailleurs au Canada).</p>
+"""),
+ "choosing-residential-therapy-quebec": dict(slug="choisir-une-therapie-avec-hebergement-au-quebec", cat="Traitement",
+  title="Choisir une thérapie à long terme avec hébergement au Québec",
+  desc="Comment fonctionne la thérapie avec hébergement au Québec : centres certifiés, aide sociale, questions à poser avant d'appeler et carte de 45 centres.",
+  stats=[("45", "centres à long terme sur notre carte du Québec"), ("35", "couverts par l'aide sociale"), ("1 mois et +", "durée typique d'un programme avec hébergement")],
+  body="""
+<h2>Quand une thérapie avec hébergement convient-elle?</h2>
+<p>La thérapie avec hébergement convient aux personnes dont la consommation ne s'améliore pas avec un suivi externe, qui ont besoin de s'éloigner d'un milieu à risque ou qui veulent un départ intensif vers le rétablissement. Elle suit habituellement la désintoxication : une thérapie fermée n'est pas un endroit pour traverser un sevrage dangereux d'[[a:alcohol-withdrawal-symptoms|alcool]] ou de [[a:benzodiazepine-dependence-and-tapering|benzodiazépines]].</p>
+<h2>Centres publics, communautaires et privés</h2>
+<p>Au Québec, les centres de réadaptation en dépendance (CRD) publics de chaque région offrent gratuitement l'évaluation, la gestion du sevrage et la réadaptation. Les ressources communautaires et privées qui offrent de l'hébergement doivent être certifiées par le ministère de la Santé et des Services sociaux. Plusieurs acceptent les personnes prestataires de l'aide financière de dernier recours (aide sociale), qui peut couvrir le séjour; d'autres sont payantes.</p>
+[[chart:qc-centres]]
+<p>Consultez tous les centres, avec adresses, téléphones, coûts et capacité, sur la [[t:qc-therapy|carte des centres de thérapie à long terme au Québec]].</p>
+<h2>Questions à poser avant de choisir</h2>
+<ul><li><b>Admission :</b> Avez-vous une liste d'attente? Quels documents ou références faut-il? Acceptez-vous les personnes sous ordonnance judiciaire ou avec des conditions légales?</li>
+<li><b>Programme :</b> Quelle est sa durée? À quoi ressemble une journée typique? Y a-t-il des rencontres individuelles en plus des groupes? Travaillez-vous avec les troubles de santé mentale, les traumatismes ou le TSPT?</li>
+<li><b>Milieu de vie :</b> Chambres privées ou partagées? Règles pour les sorties, les visites et le cellulaire? Quels effets personnels apporter?</li>
+<li><b>Soins médicaux :</b> Un suivi médical est-il offert sur place? Comment la médication est-elle gérée? Acceptez-vous les personnes sous [[a:methadone-treatment|méthadone]] ou [[a:suboxone-buprenorphine-treatment|Suboxone]]? Que se passe-t-il en cas d'urgence médicale?</li>
+<li><b>Coûts :</b> Quels sont les frais et existe-t-il de l'aide financière?</li>
+<li><b>Famille et suivi :</b> Offrez-vous des rencontres familiales? Y a-t-il un suivi et des groupes de maintien des acquis après le programme?</li></ul>
+<h2>Après le programme</h2>
+<p>Les semaines qui suivent la sortie sont une période à risque. Planifiez le suivi avant de partir : suivi externe avec votre CRD, groupes d'entraide, logement et médication au besoin. Après une période sans opioïdes, la tolérance est plus basse : ne consommez jamais seul et ayez de la [[a:naloxone-overdose-response|naloxone]].</p>
+"""),
+ "supporting-a-loved-one-with-addiction": dict(slug="aider-un-proche-dependant", cat="Rétablissement",
+  title="Comment aider un proche dépendant (l'approche CRAFT)",
+  desc="Ce qui aide quand un proche vit une dépendance : l'approche CRAFT fondée sur les données probantes, quoi dire, quoi éviter et le soutien aux familles.",
+  stats=[("64 %", "des proches sont entrés en traitement avec CRAFT dans un essai"), ("2×", "plus qu'avec une intervention de confrontation"), ("Vous", "méritez du soutien aussi")],
+  body="""
+<h2>Vous n'êtes pas impuissant</h2>
+<p>On conseille souvent aux familles d'attendre que la personne « touche le fond » ou d'organiser une confrontation. La recherche montre autre chose : une communication calme, constante et positive amène plus souvent la personne vers un traitement et améliore le bien-être de la famille, que la personne change ou non.</p>
+[[chart:craft]]
+<h2>Ce que CRAFT enseigne</h2>
+<ul><li><b>Comprendre le cycle :</b> remarquer quand, où et pourquoi la consommation survient, et ce que la personne y trouve.</li>
+<li><b>Communiquer positivement :</b> phrases au « je », courtes et précises, à des moments calmes — pas pendant ni juste après la consommation.</li>
+<li><b>Valoriser les moments sobres :</b> passer du temps ensemble et montrer votre appréciation quand la personne ne consomme pas.</li>
+<li><b>Laisser jouer les conséquences naturelles :</b> cesser de couvrir, de payer les dettes ou de trouver des excuses, sans punir.</li>
+<li><b>Choisir le moment :</b> proposer de l'aide quand la personne exprime des regrets ou une ouverture, avec un numéro prêt.</li>
+<li><b>Rester en sécurité :</b> avoir un plan en cas de violence, et composer le 911 en cas de danger.</li></ul>
+<h2>Ce qui nuit souvent</h2>
+<p>Les sermons, les étiquettes, les menaces qu'on n'appliquera pas et les disputes avec une personne intoxiquée. La honte pousse la consommation à se cacher.</p>
+<h2>La garder en vie</h2>
+<p>Si votre proche consomme des opioïdes ou des drogues de rue, procurez-vous une [[a:naloxone-overdose-response|trousse de naloxone]] gratuite et apprenez les signes d'une surdose. Les médicaments comme le [[a:suboxone-buprenorphine-treatment|Suboxone]] et la [[a:methadone-treatment|méthadone]] sauvent des vies — soutenez-les, ce n'est pas « remplacer une drogue par une autre ».</p>
+<h2>Du soutien pour vous</h2>
+<p>Al-Anon, Nar-Anon et les programmes pour l'entourage des services publics en dépendance aident les proches. Au Québec, Drogue : aide et référence (1-800-265-2626) répond aussi à l'entourage. Trouvez les services près de chez vous sur votre [[t:provinces|page provinciale]].</p>
+"""),
+ "medications-for-alcohol-use-disorder": dict(slug="medicaments-trouble-usage-alcool", cat="Médicaments",
+  title="Trouble lié à l'alcool : naltrexone, acamprosate et autres",
+  desc="La naltrexone et l'acamprosate réduisent la consommation d'alcool, mais sont peu offerts. Fonctionnement, efficacité, effets secondaires et prescription.",
+  stats=[("12", "personnes à traiter avec l'acamprosate pour un succès"), ("2", "médicaments de première intention au Canada"), ("< 5 %", "des personnes atteintes reçoivent un médicament")],
+  body="""
+<h2>Un traitement sous-utilisé</h2>
+<p>Les médicaments pour le trouble lié à l'usage d'alcool (TUA) sont sécuritaires, efficaces et peu coûteux, mais moins d'une personne atteinte sur 20 en reçoit un. La ligne directrice nationale canadienne sur la consommation d'alcool à risque élevé et le TUA (ICRAS, 2023) recommande d'offrir la naltrexone ou l'acamprosate aux adultes ayant un TUA modéré à grave, avec un soutien psychosocial.</p>
+[[chart:aud-nnt]]
+<h2>Naltrexone</h2>
+<p>La naltrexone bloque les récepteurs opioïdes et atténue la « récompense » de l'alcool, ce qui réduit les jours de forte consommation et les envies. Elle se prend en comprimé de 50 mg une fois par jour et peut être commencée même si la personne boit encore. Elle ne doit pas être prise avec des opioïdes (y compris la méthadone, le Suboxone ou les analgésiques opioïdes) et est évitée en cas d'insuffisance hépatique grave. Les effets secondaires fréquents, nausées et maux de tête, sont habituellement légers.</p>
+<h2>Acamprosate</h2>
+<p>L'acamprosate aide à maintenir l'abstinence après l'arrêt en calmant le système du glutamate. Il se prend trois fois par jour, est sécuritaire en cas de maladie du foie, mais la dose doit être réduite en cas de maladie rénale. La diarrhée est l'effet secondaire le plus fréquent.</p>
+<h2>Autres options</h2>
+<p>La gabapentine et le topiramate sont des options de deuxième intention dont l'efficacité est démontrée. Le disulfirame (qui provoque une réaction grave avec l'alcool) n'est pas de première intention et exige une supervision étroite. Les benzodiazépines servent au [[a:alcohol-withdrawal-symptoms|sevrage]], pas au traitement à long terme.</p>
+<h2>Comment commencer</h2>
+<p>Les médecins de famille, les infirmières praticiennes et les cliniques de dépendance peuvent prescrire ces médicaments. Demandez d'abord une prise de sang pour vérifier le foie et les reins. Ils fonctionnent mieux avec du counselling ou de l'entraide; voyez les [[a:addiction-treatment-options|options de traitement]] et évaluez votre consommation avec l'[[t:tool:audit-c|outil de dépistage AUDIT-C]].</p>
+"""),
+})

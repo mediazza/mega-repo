@@ -25,8 +25,8 @@ TYPES = {
 }
 
 
-def R(type, name, phone="", url="", fr=None, note=None):
-    return dict(type=type, name=name, phone=phone, url=url, fr=fr or name, note=note)
+def R(type, name, phone="", url="", fr=None, note=None, addr=""):
+    return dict(type=type, name=name, phone=phone, url=url, fr=fr or name, note=note, addr=addr)
 
 
 VCH, FH, IH, INH, NH = "https://www.vch.ca", "https://www.fraserhealth.ca", "https://www.islandhealth.ca", "https://www.interiorhealth.ca", "https://www.northernhealth.ca"
@@ -207,14 +207,22 @@ CITIES = {
    R("mh", "CISSS de Laval — services en dépendance", "", "https://www.lavalensante.com", fr="CISSS de Laval — services en dépendance"),
    R("hospital", "Hôpital de la Cité-de-la-Santé", "", ""),
   ]),
-  dict(slug="gatineau", name="Gatineau", auth=("CISSS de l'Outaouais", "https://cisss-outaouais.gouv.qc.ca"), res=[
-   R("mh", "CISSS de l'Outaouais — services en dépendance", "", "https://cisss-outaouais.gouv.qc.ca"),
-   R("rehab", "Centre Jellinek", "", "",
-     note=("Addiction rehabilitation in the Outaouais.", "Réadaptation en dépendance en Outaouais.")),
-   R("harm", "CIPTO (Centre d'intervention et de prévention en toxicomanie de l'Outaouais)", "", ""),
-   R("hospital", "Hôpital de Gatineau", "", ""),
+   dict(slug="gatineau", name="Gatineau", auth=("CISSS de l'Outaouais", "https://cisss-outaouais.gouv.qc.ca"), res=[
+   R("rehab", "Centre de réadaptation en dépendance de l'Outaouais (Centre Jellinek)", "819-776-5584", "https://cisss-outaouais.gouv.qc.ca",
+     addr="25, rue Saint-François, Gatineau (Québec) J9A 1B1",
+     note=("The Outaouais public addiction centre (formerly Centre Jellinek): access desk, withdrawal management and rehabilitation. After hours: 811, option 2.",
+           "Le centre public en dépendance de l'Outaouais (anciennement Centre Jellinek) : guichet d'accès, gestion du sevrage et réadaptation. Après les heures d'ouverture : 811, option 2.")),
+   R("detox", "Urgences Dépendances : Dégrisement", "819-208-6317", "",
+     addr="25, rue Saint-François, Gatineau (Québec) J9A 1B1",
+     note=("New 24/7 addiction emergency service with a sobering unit (24 to 72 hours), an alternative to the hospital emergency room.",
+           "Nouveau service d'urgence en dépendance 24 h/24 avec dégrisement (24 à 72 h), une solution de rechange à l'urgence de l'hôpital.")),
+   R("harm", "CIPTO (Centre d'intervention et de prévention en toxicomanie de l'Outaouais)", "819-770-7249", "https://cipto.qc.ca",
+     addr="145, rue Eddy, Gatineau (Québec)",
+     note=("Harm reduction, sterile supplies, naloxone and street outreach. Call before going in person.",
+           "Réduction des méfaits, matériel stérile, naloxone et travail de rue. Appelez avant de vous déplacer.")),
+   R("hospital", "Hôpital de Gatineau", "819-966-6100", "https://cisss-outaouais.gouv.qc.ca", addr="909, boulevard La Vérendrye Ouest, Gatineau (Québec) J8P 7H2"),
   ]),
-  dict(slug="sherbrooke", name="Sherbrooke", auth=("CIUSSS de l'Estrie – CHUS", "https://www.santeestrie.qc.ca"), res=[
+ dict(slug="sherbrooke", name="Sherbrooke", auth=("CIUSSS de l'Estrie – CHUS", "https://www.santeestrie.qc.ca"), res=[
    R("mh", "CIUSSS de l'Estrie – CHUS — services en dépendance", "", "https://www.santeestrie.qc.ca"),
    R("hospital", "CHUS – Hôpital Fleurimont", "", ""),
   ]),
@@ -294,3 +302,114 @@ CITIES = {
   ]),
  ],
 }
+
+
+# Phone numbers and addresses checked against official listings (health authority, hospital or
+# government directories) in Dec. 2026. Keys: (city slug, start of the English name).
+# A value of None for the phone keeps the existing one; "rename"/"fr"/"note" replace those fields.
+CONTACTS = {
+ ("montreal", "Centre de réadaptation en dépendance de Montréal"): dict(addr="950, rue de Louvain Est, Montréal (Québec) H2M 2E8"),
+ ("montreal", "Urgence-dépendance"): dict(addr="110, rue Prince-Arthur Ouest, Montréal (Québec)"),
+ ("montreal", "CACTUS"): dict(addr="1300, rue Sanguinet, Montréal (Québec)"),
+ ("montreal", "Portage"): dict(phone="514-939-0202", addr="1640, rue Saint-Antoine Ouest, Montréal (Québec) H3J 1A1"),
+ ("montreal", "Centre hospitalier de l'Université"): dict(phone="514-890-8000", addr="1000, rue Saint-Denis, Montréal (Québec) H2X 0C1", url="https://www.chumontreal.qc.ca"),
+ ("quebec-city", "Centre de réadaptation en dépendance de Québec"): dict(addr="2525, chemin de la Canardière, Québec (Québec) G1J 2G2"),
+ ("quebec-city", "Point de Repères"): dict(phone="418-648-8042", addr="225, rue Dorchester, Québec (Québec) G1K 5Z4"),
+ ("quebec-city", "CHU de Québec"): dict(phone="418-525-4444", addr="Hôpital de l'Enfant-Jésus, 1401, 18e Rue, Québec (Québec) G1J 1Z4", url="https://www.chudequebec.ca"),
+ ("laval", "Hôpital de la Cité-de-la-Santé"): dict(phone="450-668-1010", addr="1755, boulevard René-Laennec, Laval (Québec) H7M 3L9"),
+ ("sherbrooke", "CIUSSS de l'Estrie"): dict(rename="Centre Jean-Patrice-Chiasson (réadaptation en dépendance de l'Estrie)", type="rehab",
+     phone="819-821-2500", addr="1930, rue King Ouest, Sherbrooke (Québec) J1J 2E2"),
+ ("sherbrooke", "CHUS"): dict(phone="819-346-1110", addr="3001, 12e Avenue Nord, Sherbrooke (Québec) J1H 5N4"),
+ ("trois-rivieres", "Centre de réadaptation en dépendance Domrémy"): dict(rename="Centre de réadaptation en dépendance de Pointe-du-Lac (CIUSSS MCQ)",
+     note=("Public addiction rehabilitation for Mauricie and Centre-du-Québec (formerly Domrémy). Call 811, option 2, for access.",
+           "Réadaptation publique en dépendance pour la Mauricie et le Centre-du-Québec (anciennement Domrémy). Appelez le 811, option 2, pour l'accès.")),
+ ("trois-rivieres", "Centre hospitalier affilié"): dict(phone="819-697-3333", addr="1991, boulevard du Carmel, Trois-Rivières (Québec) G8Z 3R9"),
+ ("vancouver", "St. Paul's"): dict(phone="604-682-2344", addr="1081 Burrard Street, Vancouver, BC V6Z 1Y6"),
+ ("vancouver", "Vancouver General"): dict(phone="604-875-4111", addr="855 West 12th Avenue, Vancouver, BC V5Z 1M9"),
+ ("vancouver", "Insite"): dict(phone="604-687-7483", addr="139 East Hastings Street, Vancouver, BC"),
+ ("surrey", "Surrey Memorial"): dict(phone="604-581-2211", addr="13750 96 Avenue, Surrey, BC V3V 1Z2"),
+ ("victoria", "Royal Jubilee"): dict(phone="250-370-8000", addr="1952 Bay Street, Victoria, BC V8R 1J8"),
+ ("victoria", "Victoria General"): dict(phone="250-727-4212", addr="1 Hospital Way, Victoria, BC V8Z 6R5"),
+ ("nanaimo", "Nanaimo Regional"): dict(phone="250-755-7691", addr="1200 Dufferin Crescent, Nanaimo, BC V9S 2B7"),
+ ("kelowna", "Kelowna General"): dict(phone="250-862-4000", addr="2268 Pandosy Street, Kelowna, BC V1Y 1T2"),
+ ("kamloops", "Royal Inland"): dict(phone="250-374-5111", addr="311 Columbia Street, Kamloops, BC V2C 2T1"),
+ ("prince-george", "University Hospital of Northern"): dict(phone="250-565-2000", addr="1475 Edmonton Street, Prince George, BC V2M 1S2"),
+ ("calgary", "Renfrew"): dict(phone="403-297-3337", addr="1611 Remington Road NE, Calgary, AB T2E 5K6"),
+ ("calgary", "Foothills"): dict(phone="403-944-1110", addr="1403 29 Street NW, Calgary, AB T2N 2T9"),
+ ("calgary", "Peter Lougheed"): dict(phone="403-943-4555", addr="3500 26 Avenue NE, Calgary, AB T1Y 6J4"),
+ ("edmonton", "Boyle Street"): dict(phone="780-424-4106", addr="10363 104 Street NW, Edmonton, AB T5J 1B9"),
+ ("edmonton", "Royal Alexandra"): dict(phone="780-735-4111", addr="10240 Kingsway NW, Edmonton, AB T5H 3V9"),
+ ("edmonton", "University of Alberta"): dict(phone="780-407-8822", addr="8440 112 Street NW, Edmonton, AB T6G 2B7"),
+ ("red-deer", "Red Deer Regional"): dict(phone="403-343-4422", addr="3942 50A Avenue, Red Deer, AB T4N 4E7"),
+ ("lethbridge", "Chinook Regional"): dict(phone="403-388-6111", addr="960 19 Street South, Lethbridge, AB T1J 1W5"),
+ ("saskatoon", "Calder Centre"): dict(addr="2003 Arlington Avenue, Saskatoon, SK"),
+ ("saskatoon", "Prairie Harm Reduction"): dict(phone="306-242-5005", addr="1516 20th Street West, Saskatoon, SK"),
+ ("saskatoon", "Royal University"): dict(phone="306-655-1000", addr="103 Hospital Drive, Saskatoon, SK S7N 0W8"),
+ ("saskatoon", "St. Paul's Hospital (Saskatoon)"): dict(phone="306-655-5000", addr="1702 20th Street West, Saskatoon, SK S7M 0Z9"),
+ ("regina", "Regina General"): dict(phone="306-766-4444", addr="1440 14th Avenue, Regina, SK"),
+ ("regina", "Pasqua"): dict(phone="306-766-2222", addr="4101 Dewdney Avenue, Regina, SK"),
+ ("prince-albert", "Victoria Hospital"): dict(addr="1200 24th Street West, Prince Albert, SK S6V 5R2"),
+ ("winnipeg", "Rapid Access"): dict(phone="204-560-7927", addr="Crisis Response Centre, 817 Bannatyne Avenue, Winnipeg, MB",
+     note=("Walk-in addiction clinic (Suboxone, alcohol medications) on Tuesday, Wednesday and Friday; register in the morning.",
+           "Clinique sans rendez-vous en dépendance (Suboxone, médicaments pour l'alcool) les mardis, mercredis et vendredis; inscription le matin.")),
+ ("winnipeg", "Main Street Project"): dict(phone="204-982-8267", addr="637 Main Street, Winnipeg, MB"),
+ ("winnipeg", "Health Sciences Centre"): dict(addr="820 Sherbrook Street, Winnipeg, MB"),
+ ("brandon", "RAAM clinic Brandon"): dict(phone="204-578-4800", addr="7th Street Health Access Centre, 20 7th Street, Brandon, MB"),
+ ("brandon", "Brandon Regional"): dict(phone="204-578-4000", addr="150 McTavish Avenue East, Brandon, MB R7A 2B3"),
+ ("thompson", "RAAM clinic Thompson"): dict(phone="204-677-7300", addr="Eaglewood Treatment Centre, 90 Princeton Drive, Thompson, MB"),
+ ("thompson", "Thompson General"): dict(phone="204-677-2381", addr="871 Thompson Drive South, Thompson, MB R8N 0C8"),
+ ("toronto", "St. Michael's"): dict(phone="416-360-4000", addr="30 Bond Street, Toronto, ON"),
+ ("ottawa", "The Royal"): dict(phone="613-722-6521", addr="1145 Carling Avenue, Ottawa, ON K1Z 7K4"),
+ ("ottawa", "Rideauwood"): dict(phone="613-724-4881", addr="312 Parkdale Avenue, Ottawa, ON K1Y 4X5"),
+ ("ottawa", "Montfort Renaissance"): dict(phone="613-241-5202", addr="338, chemin de Montréal, Ottawa, ON K1L 6B3",
+     note=("Service Access to Recovery (SAR): assessment and referral to addiction treatment. 24/7 withdrawal management centre: 613-241-1525 (1777 Montreal Road).",
+           "Service d'accès au rétablissement : évaluation et orientation en dépendance. Centre de gestion du sevrage 24 h/24 : 613-241-1525 (1777, chemin de Montréal).")),
+ ("hamilton", "St. Joseph's Healthcare"): dict(phone="905-522-1155", addr="50 Charlton Avenue East, Hamilton, ON L8N 4A6"),
+ ("london", "London Health Sciences"): dict(phone="519-685-8500", addr="Victoria Hospital, 800 Commissioners Road East, London, ON N6A 5W9"),
+ ("kitchener", "Grand River"): dict(phone="519-742-3611", addr="835 King Street West, Kitchener, ON"),
+ ("windsor", "Windsor Regional"): dict(phone="519-254-5577", addr="Ouellette Campus, 1030 Ouellette Avenue, Windsor, ON"),
+ ("sudbury", "Health Sciences North"): dict(phone="705-523-7100", addr="41 Ramsey Lake Road, Sudbury, ON"),
+ ("thunder-bay", "Balmoral"): dict(rename="Withdrawal Management Services (St. Joseph's Care Group)", fr="Services de gestion du sevrage (St. Joseph's Care Group)",
+     addr="500 Oliver Road, Thunder Bay, ON"),
+ ("thunder-bay", "Thunder Bay Regional"): dict(phone="807-684-6000", addr="980 Oliver Road, Thunder Bay, ON P7B 6V4"),
+ ("moncton", "The Moncton Hospital"): dict(phone="506-857-5111", addr="135 MacBeath Avenue, Moncton, NB"),
+ ("moncton", "Centre hospitalier universitaire Dr-Georges"): dict(phone="506-862-4000", addr="330, avenue Université, Moncton (N.-B.) E1C 2Z3"),
+ ("moncton", "Ensemble"): dict(phone="506-859-9616", addr="80 Weldon Street, Moncton, NB"),
+ ("saint-john", "Ridgewood"): dict(phone="506-674-4300", addr="416 Bay Street, Building 3, Saint John, NB"),
+ ("saint-john", "Saint John Regional"): dict(phone="506-648-6000", addr="400 University Avenue, Saint John, NB"),
+ ("fredericton", "Dr. Everett Chalmers"): dict(phone="506-452-5400", addr="700 Priestman Street, Fredericton, NB"),
+ ("halifax", "Direction 180"): dict(phone="902-420-0566", addr="2151 Gottingen Street, Halifax, NS"),
+ ("halifax", "Mainline"): dict(phone="902-423-9991", addr="5367 Cogswell Street, Halifax, NS"),
+ ("halifax", "QEII"): dict(phone="902-473-2700", addr="1799 Robie Street, Halifax, NS B3H 3G1"),
+ ("sydney", "Cape Breton Regional"): dict(phone="902-567-8000", addr="1482 George Street, Sydney, NS B1P 1P3"),
+ ("charlottetown", "Provincial Addictions"): dict(phone="902-368-4120", addr="2814 Route 215, Mount Herbert, PE"),
+ ("charlottetown", "Queen Elizabeth"): dict(phone="902-894-2111", addr="60 Riverside Drive, Charlottetown, PE C1A 8T5"),
+ ("summerside", "Prince County"): dict(phone="902-438-4200", addr="65 Roy Boates Avenue, Summerside, PE C1N 2A9"),
+ ("st-johns", "The Recovery Centre"): dict(phone="709-752-4980", addr="80 Charter Avenue, St. John's, NL A1B 4A4"),
+ ("st-johns", "Doorways"): dict(phone="709-752-4903"),
+ ("st-johns", "Health Sciences Centre"): dict(addr="300 Prince Philip Drive, St. John's, NL A1B 3V6"),
+ ("corner-brook", "Humberwood"): dict(phone="709-634-4506", addr="35 Boone's Road, Corner Brook, NL A2H 7E5"),
+ ("corner-brook", "Doorways"): dict(phone="709-634-4506", addr="35 Boone's Road, Corner Brook, NL A2H 7E5"),
+ ("corner-brook", "Western Memorial"): dict(phone="709-637-5000", addr="100 Health Care Crescent, Corner Brook, NL A2H 0J4"),
+ ("whitehorse", "Mental Wellness"): dict(phone="867-456-3838"),
+ ("whitehorse", "Referred Care"): dict(phone="867-456-3838", note=("Clinic for adults with complex substance use and mental health needs; by referral from Mental Wellness and Substance Use Services.",
+     "Clinique pour adultes ayant des besoins complexes en consommation et en santé mentale; sur référence des Services de mieux-être mental et de consommation.")),
+ ("whitehorse", "Blood Ties"): dict(phone="867-633-2437", addr="405 Ogilvie Street, Whitehorse, YT"),
+ ("whitehorse", "Whitehorse General"): dict(phone="867-393-8700", addr="5 Hospital Road, Whitehorse, YT Y1A 3H7"),
+ ("yellowknife", "Stanton"): dict(phone="867-669-4111", addr="550 Byrne Road, Yellowknife, NT"),
+ ("iqaluit", "Mental Health and Addictions"): dict(phone="867-975-5999"),
+ ("iqaluit", "Qikiqtani"): dict(phone="867-975-8600"),
+}
+
+_hit = set()
+for _cs in CITIES.values():
+    for _c in _cs:
+        for _r in _c["res"]:
+            for (_slug, _start), _v in CONTACTS.items():
+                if _c["slug"] == _slug and _r["name"].startswith(_start):
+                    _hit.add((_slug, _start))
+                    _v = dict(_v)
+                    if "rename" in _v:
+                        _r["name"] = _v.pop("rename"); _r["fr"] = _v.pop("fr", _r["name"])
+                    _r.update({k: x for k, x in _v.items() if x is not None})
+assert _hit == set(CONTACTS), set(CONTACTS) - _hit

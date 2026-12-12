@@ -344,3 +344,108 @@ A = [
 <p>Studies show that most people who meet criteria for a substance use disorder eventually recover, many without formal treatment and many through it. Explore [[a:addiction-treatment-options|treatment options]] or start with your [[t:provinces|province page]].</p>
 """),
 ]
+
+
+# ---- articles added Dec. 2026 ----
+CHARTS.update({
+ "pgsi": {"type": "hbar", "title": "Problem Gambling Severity Index (PGSI): score categories",
+          "data": [["Non-problem gambling", 0.4, "0"], ["Low risk", 2, "1–2"], ["Moderate risk", 7, "3–7"], ["Problem gambling", 12, "8 or more"]],
+          "unit": "PGSI score (0 to 27)", "source": "Ferris J, Wynne H. The Canadian Problem Gambling Index: Final Report. Canadian Centre on Substance Abuse, 2001",
+          "note": "Bars show the top of each range (8+ shown as 12). The PGSI has nine questions scored 0 to 3."},
+ "qc-centres": {"type": "hbar", "title": "Long-term residential therapy centres in Quebec, by funding and clientele",
+          "data": [["Social assistance — men and mixed", 30, "30"], ["Social assistance — women", 5, "5"], ["First Nations and Inuit", 3, "3"], ["Private (not covered)", 7, "7"]],
+          "unit": "centres", "source": "Addicto.ca map of long-term therapy centres, from a regional directory (December 2026)",
+          "note": "Centres offering residential programs of one month or more."},
+ "craft": {"type": "hbar", "title": "Share of reluctant loved ones who entered treatment, by family approach",
+          "data": [["Al-Anon facilitation", 13, "13%"], ["Johnson-style confrontational intervention", 30, "30%"], ["CRAFT (Community Reinforcement and Family Training)", 64, "64%"]],
+          "unit": "%", "source": "Miller WR, Meyers RJ, Tonigan JS. J Consult Clin Psychol 1999;67(5):688–697",
+          "note": "Randomized trial of 130 family members of treatment-refusing adults with alcohol problems."},
+ "aud-nnt": {"type": "hbar", "title": "Number needed to treat (NNT) to prevent one person from returning to drinking",
+          "data": [["Acamprosate — any drinking", 12, "NNT 12"], ["Naltrexone 50 mg — heavy drinking", 12, "NNT 12"], ["Naltrexone 50 mg — any drinking", 20, "NNT 20"]],
+          "unit": "people treated", "source": "Jonas DE et al. Pharmacotherapy for adults with alcohol use disorders in outpatient settings. JAMA 2014;311(18):1889–1900",
+          "note": "A lower NNT means a larger effect. Both medications work best combined with counselling or peer support."},
+})
+
+A += [
+ dict(slug="gambling-addiction", cat="Recovery", icon="calc",
+  title="Gambling addiction: signs, the PGSI test and where to get help",
+  desc="Problem gambling is a treatable addiction. Warning signs, the Problem Gambling Severity Index (PGSI), treatment that works and free helplines in Canada.",
+  stats=[("9", "questions in the Problem Gambling Severity Index"), ("8+", "PGSI score that indicates problem gambling"), ("24/7", "free, confidential gambling helplines")],
+  related=["addiction-treatment-options", "addiction-recovery-and-relapse", "supporting-a-loved-one-with-addiction", "alcohol-use-disorder"],
+  body="""
+<h2>What is problem gambling?</h2>
+<p>Gambling disorder is recognized in the DSM-5 alongside substance use disorders: it involves the same brain reward pathways, the same loss of control and the same cycle of craving and relief. It is not about how much money a person has, but about what gambling costs them — money, time, relationships, sleep and mental health.</p>
+<h2>Warning signs</h2>
+<ul><li>Betting more, or for longer, than planned, and needing bigger bets for the same excitement.</li><li>Chasing losses: going back to win back money.</li><li>Lying about gambling, borrowing money or selling things to gamble.</li><li>Feeling restless or irritable when trying to cut down.</li><li>Gambling to escape stress, loneliness or low mood.</li></ul>
+<h2>The PGSI self-test</h2>
+<p>The Problem Gambling Severity Index, developed in Canada, asks nine questions about the past 12 months (for example, betting more than you can afford to lose, or feeling guilty about gambling). Each answer scores 0 (never) to 3 (almost always).</p>
+[[chart:pgsi]]
+<h2>Treatment works</h2>
+<p>Cognitive behavioural therapy, motivational interviewing and peer groups such as Gamblers Anonymous help most people reduce or stop. Practical steps help too: self-exclusion from casinos and gambling sites, handing over control of money for a while, and blocking apps. Depression, anxiety, alcohol use and suicidal thoughts are common alongside problem gambling and should be treated at the same time.</p>
+<h2>Free help in Canada</h2>
+<p>Every province funds free gambling counselling. In Quebec, call <a href="tel:18004610140">Jeu : aide et référence</a> at 1-800-461-0140 (514-527-0140 in Montréal), 24/7. In Ontario, ConnexOntario (1-866-531-2600) connects people to gambling services. Elsewhere, call 211 or the addiction line on your [[t:provinces|province page]]. If you are thinking about suicide, call or text 988 (811, option 2, in Quebec).</p>
+"""),
+ dict(slug="choosing-residential-therapy-quebec", cat="Treatment", icon="building",
+  title="Choosing a long-term residential therapy in Quebec",
+  desc="How residential addiction therapy works in Quebec: certified centres, social assistance coverage, what to ask before calling, and a map of 45 centres.",
+  stats=[("45", "long-term centres on our Quebec map"), ("35", "covered by social assistance"), ("1 month+", "typical length of a residential program")],
+  related=["addiction-treatment-options", "addiction-recovery-and-relapse", "alcohol-withdrawal-symptoms", "supporting-a-loved-one-with-addiction"],
+  body="""
+<h2>When is residential therapy a good fit?</h2>
+<p>Residential (live-in) therapy suits people whose substance use has not improved with outpatient care, who need distance from a high-risk environment, or who want an intensive start to recovery. It usually follows detox: a closed therapy is not a place to go through dangerous [[a:alcohol-withdrawal-symptoms|alcohol]] or [[a:benzodiazepine-dependence-and-tapering|benzodiazepine]] withdrawal.</p>
+<h2>Public, community and private centres</h2>
+<p>In Quebec, the public addiction rehabilitation centres (CRD) of each health region offer free assessment, withdrawal management and rehabilitation. Community and private centres that offer lodging must be certified by the Ministère de la Santé et des Services sociaux. Many of them accept people on last-resort financial assistance (social assistance), which can cover the stay; others charge fees.</p>
+[[chart:qc-centres]]
+<p>See all the centres, with addresses, phone numbers, costs and capacity, on the [[t:qc-therapy|map of long-term therapy centres in Quebec]].</p>
+<h2>Questions to ask before you choose</h2>
+<ul><li><b>Admission:</b> Is there a wait list? Which documents or referrals are needed? Do you accept people with court orders or legal conditions?</li>
+<li><b>Program:</b> How long is it? What does a typical day look like? Are there individual sessions as well as groups? Do you work with mental health conditions, trauma or PTSD?</li>
+<li><b>Daily life:</b> Private or shared rooms? Rules for outings, visits and cell phones? What can I bring?</li>
+<li><b>Medical care:</b> Is medical follow-up available on site? How are medications handled? Do you accept people on [[a:methadone-treatment|methadone]] or [[a:suboxone-buprenorphine-treatment|Suboxone]]? What happens in a medical emergency?</li>
+<li><b>Costs:</b> What are the fees, and is financial help available?</li>
+<li><b>Family and aftercare:</b> Are there family meetings? Is there follow-up and maintenance groups after the program?</li></ul>
+<h2>After the program</h2>
+<p>The weeks after leaving are a high-risk time. Plan aftercare before discharge: outpatient follow-up with your CRD, peer groups, housing, and medication if it helps. After time without opioids, tolerance is lower: never use alone and carry [[a:naloxone-overdose-response|naloxone]].</p>
+"""),
+ dict(slug="supporting-a-loved-one-with-addiction", cat="Recovery", icon="people",
+  title="How to help a loved one with addiction (the CRAFT approach)",
+  desc="What helps when someone you love has an addiction: the evidence-based CRAFT approach, what to say, what to avoid, and support for families in Canada.",
+  stats=[("64%", "of loved ones entered treatment with CRAFT in a trial"), ("2×", "more than confrontational interventions"), ("You", "deserve support too")],
+  related=["addiction-treatment-options", "addiction-recovery-and-relapse", "naloxone-overdose-response", "alcohol-use-disorder"],
+  body="""
+<h2>You are not powerless</h2>
+<p>Families are often told to wait for "rock bottom" or to stage a confrontation. Research points elsewhere: calm, consistent and positive communication is more likely to bring someone into treatment, and it improves the family's own well-being whether or not the person changes.</p>
+[[chart:craft]]
+<h2>What CRAFT teaches</h2>
+<ul><li><b>Understand the pattern:</b> notice when, where and why use happens, and what the person gets out of it.</li>
+<li><b>Communicate positively:</b> use "I" statements, short and specific, at calm moments — not during or right after use.</li>
+<li><b>Reward sober time:</b> spend time together and show appreciation when the person is not using.</li>
+<li><b>Let natural consequences happen:</b> stop covering, paying off debts or making excuses, without punishing.</li>
+<li><b>Pick the moment:</b> suggest help when the person shows regret or is open, and have a phone number ready.</li>
+<li><b>Stay safe:</b> have a plan if there is violence, and call 911 in danger.</li></ul>
+<h2>What tends to backfire</h2>
+<p>Lecturing, labelling, threats you will not carry out, and arguing with someone who is intoxicated. Shame pushes use underground.</p>
+<h2>Keep them alive</h2>
+<p>If your loved one uses opioids or street drugs, get a free [[a:naloxone-overdose-response|naloxone kit]] and learn the signs of overdose. Medications such as [[a:suboxone-buprenorphine-treatment|Suboxone]] and [[a:methadone-treatment|methadone]] save lives — support them, they are not "replacing one drug with another".</p>
+<h2>Support for you</h2>
+<p>Al-Anon, Nar-Anon and family programs offered by public addiction services help relatives cope. In Quebec, Drogue : aide et référence (1-800-265-2626) also answers family members. Find local services on your [[t:provinces|province page]].</p>
+"""),
+ dict(slug="medications-for-alcohol-use-disorder", cat="Medications", icon="pill",
+  title="Medications for alcohol use disorder: naltrexone, acamprosate",
+  desc="Naltrexone and acamprosate reduce drinking, yet few people are offered them. How they work, how well, side effects and who can prescribe them in Canada.",
+  stats=[("12", "number needed to treat with acamprosate"), ("2", "first-line medications in Canadian guidelines"), ("<5%", "of people with AUD receive a medication")],
+  related=["alcohol-use-disorder", "alcohol-withdrawal-symptoms", "health-complications-of-alcohol", "addiction-treatment-options"],
+  body="""
+<h2>An underused treatment</h2>
+<p>Medications for alcohol use disorder (AUD) are safe, effective and inexpensive, yet fewer than 1 in 20 people with AUD receive one. Canada's national guideline on high-risk drinking and AUD (CRISM, 2023) recommends offering naltrexone or acamprosate to adults with moderate to severe AUD, alongside psychosocial support.</p>
+[[chart:aud-nnt]]
+<h2>Naltrexone</h2>
+<p>Naltrexone blocks opioid receptors and dampens the "reward" of drinking, which reduces heavy drinking days and cravings. It is taken as a 50 mg tablet once a day, and can be started while still drinking. It must not be taken with opioids (including methadone or Suboxone, or opioid pain medication) and is avoided in severe liver failure. Common side effects are nausea and headache, usually mild.</p>
+<h2>Acamprosate</h2>
+<p>Acamprosate helps maintain abstinence after stopping, by calming the brain's glutamate system. It is taken three times a day, is safe in liver disease, but the dose must be reduced in kidney disease. Diarrhea is the most common side effect.</p>
+<h2>Other options</h2>
+<p>Gabapentin and topiramate are second-line options with evidence of benefit. Disulfiram (which causes a severe reaction with alcohol) is not first-line and requires close supervision. Benzodiazepines are used for [[a:alcohol-withdrawal-symptoms|withdrawal]], not for long-term treatment.</p>
+<h2>How to get started</h2>
+<p>Family doctors, nurse practitioners and addiction clinics can prescribe these medications. Ask for a blood test of liver and kidney function first. Medications work best with counselling or peer support; see [[a:addiction-treatment-options|treatment options]] and check your drinking with the [[t:tool:audit-c|AUDIT-C screening tool]].</p>
+"""),
+]

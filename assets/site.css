@@ -279,3 +279,41 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent-2);outli
 .minibar{display:none;position:fixed;left:50%;bottom:.75rem;transform:translateX(-50%);z-index:40;align-items:baseline;gap:.4rem;padding:.55rem 1.1rem;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;box-shadow:var(--shadow);text-decoration:none;white-space:nowrap}
 .minibar b{font-size:1.25rem;font-weight:900}
 @media (max-width:960px){.minibar{display:flex}.tool aside{position:static}}
+.res .addr{display:flex;gap:.35rem;align-items:flex-start;font-size:.9rem;color:var(--dim);margin-top:.35rem}
+.res .addr .ico-sm{flex:none;margin-top:.15rem}
+/* Quebec long-term therapy map */
+.thmap{margin:0 0 .75rem;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.thmap svg{display:block;width:100%;height:auto}
+.thmap .sea{fill:#dcebf5}
+.thmap .nb{fill:#eef1f4;stroke:#c5ccd4;stroke-width:1}
+.thmap .qc{fill:#fdfcf8;stroke:#9aa7b3;stroke-width:1.2}
+.thmap use{fill:#fdfcf8;stroke:#9aa7b3;stroke-width:.35}
+.thmap .lbl{font:600 13px system-ui,sans-serif;fill:#4a5561}
+.thmap .lbl.sm{font-size:11px;font-weight:400}
+.thmap .lbl.b{font-weight:700;fill:#1f2933}
+.thmap .home{fill:#1f2933}
+.thmap .inset-box{fill:none;stroke:#1f2933;stroke-width:1.2;stroke-dasharray:4 3}
+.thmap .inset-lead{stroke:#1f2933;stroke-width:.8;stroke-dasharray:4 3}
+.thmap .inset-bg{fill:#fff;stroke:#1f2933;stroke-width:1.5}
+.thmap .m circle{stroke:#fff;stroke-width:1.5}
+.thmap svg svg .m circle{stroke-width:.2}
+.thmap .m line{stroke:#1f2933;stroke-width:1}
+.thmap svg svg .m line{stroke-width:.15}
+.thmap .m text{fill:#fff;font-family:system-ui,sans-serif;font-weight:700;text-anchor:middle;pointer-events:none}
+.thmap .m:hover circle,.thmap .m:focus circle{stroke:#1f2933;stroke-width:2.5}
+.m-covered{fill:#1d6fb8;background:#1d6fb8}
+.m-women{fill:#9b3f8f;background:#9b3f8f}
+.m-indigenous{fill:#2e7d4f;background:#2e7d4f}
+.m-notcovered{fill:#c25a12;background:#c25a12}
+.thmap figcaption{display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:center;padding:.6rem .9rem;font-size:.85rem;color:var(--dim);border-top:1px solid var(--border)}
+.thmap figcaption .k{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:-.5rem}
+.thmap figcaption .k.home{border-radius:2px;background:#1f2933}
+.res.th .num{display:inline-flex;align-items:center;justify-content:center;min-width:1.7rem;height:1.7rem;padding:0 .3rem;border-radius:99px;color:#fff;font-weight:700;font-size:.85rem;margin-right:.5rem}
+.res.th .tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0}
+.res.th .tags span{font-size:.78rem;padding:.1rem .5rem;border-radius:99px;background:var(--bg-alt);border:1px solid var(--border)}
+.res.th dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;margin:.5rem 0 0;font-size:.9rem}
+.res.th dt{font-weight:600;color:var(--dim)}
+.res.th dd{margin:0}
+.res.th{scroll-margin-top:5rem}
+.res.th:target{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){.thmap{overflow-x:auto}.thmap svg{min-width:740px}}
