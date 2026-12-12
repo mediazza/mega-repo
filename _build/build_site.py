@@ -1,0 +1,1115 @@
+"""Generate the Addicto.ca website, in French (default, at the root) and English (under /en/).
+
+Run from the repo root:  python3 _build/build_site.py
+- Clinical content (scales, substances, conversion tables) comes from content.json (bilingual).
+- Provinces: content_provinces.py (+ _fr). Cities: content_cities.py. Articles/charts: content_articles.py (+ _fr).
+- Real article photos: drop assets/photos/<english-article-slug>.jpg (1200x630) and rebuild.
+- Folders starting with "_" are not published by GitHub Pages (Jekyll), so this folder stays private.
+"""
+import json, os, re, html, sys, shutil
+from datetime import date
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "_build"))
+from content_provinces import P as PROVINCES, NATIONAL, REVIEWED
+from content_provinces_fr import P_FR, NATIONAL_FR
+from content_articles import A as ARTICLES, CHARTS
+from content_articles_fr import A_FR, CHARTS_FR
+from content_cities import CITIES, TYPES
+
+SITE, BRAND, EMAIL = "https://addicto.ca", "Addicto.ca", "contact@addicto.ca"
+C = json.load(open(os.path.join(ROOT, "_build", "content.json"), encoding="utf-8"))
+TODAY = date.today().isoformat()
+L = "fr"  # current language while generating
+
+
+def T(fr, en):
+    return fr if L == "fr" else en
+
+
+def loc(o):
+    return o[L] if isinstance(o, dict) else o
+
+
+e = lambda s: html.escape(str(s), quote=True)
+PROV = {p["slug"]: p for p in PROVINCES}
+ART = {a["slug"]: a for a in ARTICLES}
+CITY = {(pk, c["slug"]): c for pk, lst in CITIES.items() for c in lst}
+assert set(CITIES) == set(PROV) and set(P_FR) == set(PROV) and set(A_FR) == set(ART)
+
+SCALE_SLUG = {"ciwa-ar": "ciwa-ar", "ciwa-b": "ciwa-b", "cows": "cows", "pawss": "pawss", "auditc": "audit-c",
+              "cage": "cage", "sows": "sows", "cws": "cannabis-withdrawal-scale", "mnws": "minnesota-nicotine-withdrawal-scale"}
+SCALE_FR = {"cannabis-withdrawal-scale": "echelle-sevrage-cannabis", "minnesota-nicotine-withdrawal-scale": "echelle-sevrage-nicotine-minnesota"}
+GROUP = {"ciwa-ar": ("Alcool", "Alcohol"), "pawss": ("Alcool", "Alcohol"), "auditc": ("Alcool", "Alcohol"), "cage": ("Alcool", "Alcohol"),
+         "ciwa-b": ("Benzodiazépines", "Benzodiazepines"), "cows": ("Opioïdes", "Opioids"), "sows": ("Opioïdes", "Opioids"),
+         "cws": ("Cannabis", "Cannabis"), "mnws": ("Nicotine", "Nicotine")}
+CALC = {"diazepam": ("equivalence-diazepam", "diazepam-equivalence"), "mme": ("equivalence-morphine", "morphine-equivalence"),
+        "drinks": ("consommations-standard", "standard-drinks"), "timelines": ("delais-de-sevrage", "withdrawal-timelines")}
+STATIC = {"about": ("a-propos/", "about/"), "contact": ("contact/", "contact/"), "privacy": ("confidentialite/", "privacy/"),
+          "sitemap": ("plan-du-site/", "sitemap/")}
+IN_FR = {"british-columbia": "en Colombie-Britannique", "alberta": "en Alberta", "saskatchewan": "en Saskatchewan", "manitoba": "au Manitoba",
+         "ontario": "en Ontario", "quebec": "au Québec", "new-brunswick": "au Nouveau-Brunswick", "nova-scotia": "en Nouvelle-Écosse",
+         "prince-edward-island": "à l'Île-du-Prince-Édouard", "newfoundland-and-labrador": "à Terre-Neuve-et-Labrador", "yukon": "au Yukon",
+         "northwest-territories": "aux Territoires du Nord-Ouest", "nunavut": "au Nunavut"}
+
+
+def tool_slug(k, lang):
+    if k in CALC:
+        return CALC[k][0 if lang == "fr" else 1]
+    assert k in SCALE_SLUG.values(), k
+    return SCALE_FR.get(k, k) if lang == "fr" else k
+
+
+def path(key, lang=None):
+    """Language-neutral page key -> site path without leading slash, e.g. 'province:quebec' -> 'provinces/quebec/'."""
+    fr = (lang or L) == "fr"
+    kind, _, rest = key.partition(":")
+    if kind == "home":
+        p = ""
+    elif kind in ("provinces", "articles"):
+        p = kind + "/"
+    elif kind == "province":
+        p = f"provinces/{P_FR[rest]['slug'] if fr else rest}/"
+    elif kind == "city":
+        pk, ck = rest.split(":")
+        c = CITY[(pk, ck)]
+        p = f"provinces/{P_FR[pk]['slug'] if fr else pk}/{c.get('slug_fr', ck) if fr else ck}/"
+    elif kind == "article":
+        assert rest in ART, rest
+        p = f"articles/{A_FR[rest]['slug'] if fr else rest}/"
+    elif kind == "tools":
+        p = "outils/" if fr else "tools/"
+    elif kind == "tool":
+        p = ("outils/" if fr else "tools/") + tool_slug(rest, "fr" if fr else "en") + "/"
+    else:
+        p = STATIC[kind][0 if fr else 1]
+    return p if fr else "en/" + p
+
+
+def u(key):
+    return "/" + path(key)
+
+
+def prov(k):
+    p = dict(PROV[k], key=k)
+    if L == "fr":
+        p.update(P_FR[k], key=k)
+    return p
+
+
+def art(k):
+    a = dict(ART[k], key=k)
+    if L == "fr":
+        a.update(A_FR[k], key=k)
+    return a
+
+
+def cname(c):
+    return c.get("fr_name", c["name"]) if L == "fr" else c["name"]
+
+
+def in_prov(p):
+    return T(IN_FR[p["key"]], f"in {p['name']}")
+
+
+def national(qc=False):
+    return [x for x in (NATIONAL_FR if L == "fr" else NATIONAL) if not (qc and x[1] == "988")]
+
+
+BAD = []  # SEO length problems, reported at the end
+pages = []  # page keys, collected during the French pass, for the sitemap
+
+ICONS = {
+ "chart": '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+ "glass": '<path d="M8 2h8l-1 7a3 3 0 0 1-6 0z"/><path d="M12 12v8M8 22h8"/>',
+ "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ "pill": '<path d="M10.5 20.5a5 5 0 0 1-7-7l6-6a5 5 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
+ "shield": '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M12 8v6M9 11h6"/>',
+ "heart": '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+ "brain": '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z"/>',
+ "leaf": '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="m5 19 8-8"/>',
+ "people": '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 15c3 0 5.5 1.5 5.5 4.5"/>',
+ "pin": '<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ "phone": '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+ "book": '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ "calc": '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>',
+ "building": '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',
+}
+LOGO_MARK = ('<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" class="lm-bg"/>'
+             '<path d="M19 47 32 16l13 31M24.5 36h15" class="lm-a"/><circle cx="51" cy="46" r="4" class="lm-dot"/></svg>')
+
+
+def icon(name, cls="ico"):
+    return f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
+
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def trail(*keys_names):
+    """[(name, key)] -> (breadcrumb nav html, BreadcrumbList schema). The last item is the current page."""
+    items = [(T("Accueil", "Home"), "home")] + list(keys_names)
+    nav = '<nav class="crumbs" aria-label="' + T("Fil d'Ariane", "Breadcrumb") + '">' + " / ".join(
+        [f'<a href="{u(k)}">{e(n)}</a>' for n, k in items[:-1]] + [f"<span>{e(items[-1][0])}</span>"]) + "</nav>"
+    schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u(k)} for i, (n, k) in enumerate(items)]}
+    return nav, schema
+
+
+def tel(num):
+    return "tel:" + re.sub(r"[^0-9]", "", num)
+
+
+def disclaimer():
+    return T("Information seulement. Addicto.ca ne remplace pas un avis médical, le jugement clinique, l'ordonnance d'un prescripteur "
+             "ni le protocole de votre établissement. En cas d'urgence, composez le 911.",
+             "Information only. Addicto.ca does not replace medical advice, clinical judgment, a prescriber's order "
+             "or your facility's protocol. In an emergency, call 911.")
+
+
+def suicide_line(qc):
+    if qc:
+        return T('En cas de crise suicidaire, composez le <a href="tel:811">811</a>, option 2.',
+                 'For a suicidal crisis, call <a href="tel:811">811</a> and press 2.')
+    return T('En cas de crise suicidaire, appelez ou textez le <a href="tel:988">988</a> (au Québec : <a href="tel:811">811</a>, option 2).',
+             'For a suicidal crisis, call or text <a href="tel:988">988</a> (in Quebec: <a href="tel:811">811</a>, option 2).')
+
+
+def faq_html(faq):
+    return "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
+
+
+def faq_ld(faq):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+
+
+NAV = [("provinces", ("Trouver de l'aide", "Find help")), ("articles", ("Articles", "Articles")),
+       ("tools", ("Outils cliniques", "Clinical tools")), ("about", ("À propos", "About")), ("contact", ("Contact", "Contact"))]
+
+
+def page(key, title, desc, body, schema=(), priority="0.7", active="", image=None, kind="website", qc=False, scripts=()):
+    """Write one page in the current language. key is language-neutral (see path())."""
+    if title.endswith(" | " + BRAND) and len(title) > 62:
+        title = title[: -len(" | " + BRAND)]  # keep the keywords when the brand would push past ~60 chars
+    if not (len(title) <= 65 and 70 <= len(desc) <= 160):
+        BAD.append((L, key, len(title), title, len(desc), desc))
+    other = "en" if L == "fr" else "fr"
+    here, alt = path(key), path(key, other)
+    links = "".join(f'<a href="{u(k)}"{" aria-current=page" if active == k else ""}>{T(*n)}</a>' for k, n in NAV)
+    img = image or f"{SITE}/assets/og.png"
+    crisis = (T('Crise suicidaire : <a href="tel:811">811</a>, option 2', 'Suicidal crisis: <a href="tel:811">811</a>, option 2') if qc else
+              T('Besoin d\'aide? Appelez ou textez le <a href="tel:988">988</a> (Québec : <a href="tel:811">811</a>, option 2)',
+                'Need help now? Call or text <a href="tel:988">988</a> (Quebec: <a href="tel:811">811</a>, option 2)'))
+    doc = f"""<!doctype html>
+<html lang="{T("fr-CA", "en-CA")}" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}/{here}">
+<link rel="alternate" hreflang="fr-CA" href="{SITE}/{path(key, "fr")}">
+<link rel="alternate" hreflang="en-CA" href="{SITE}/{path(key, "en")}">
+<link rel="alternate" hreflang="x-default" href="{SITE}/{path(key, "fr")}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f2f8f3">
+<meta property="og:type" content="{kind}">
+<meta property="og:site_name" content="{BRAND}">
+<meta property="og:locale" content="{T("fr_CA", "en_CA")}">
+<meta property="og:locale:alternate" content="{T("en_CA", "fr_CA")}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}/{here}">
+<meta property="og:image" content="{img}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js"></script>
+{"".join(f'<script src="/assets/{s}" defer></script>' for s in scripts)}
+{"".join(ld(s) for s in schema)}
+</head>
+<body>
+<a class="skip" href="#main">{T("Aller au contenu", "Skip to content")}</a>
+<div class="crisis"><div class="wrap">{icon("phone", "ico-sm")}<span>{crisis} · {T("Surdose ou urgence :", "Overdose or emergency:")} <a href="tel:911">911</a> · {T("Consommer seul :", "Using alone:")} <a href="tel:18886886677">1-888-688-6677</a></span></div></div>
+<header class="topbar">
+ <div class="wrap bar">
+  <a class="brand" href="{u("home")}" aria-label="{BRAND} — {T("accueil", "home")}">{LOGO_MARK}<span>addicto<b>.ca</b></span></a>
+  <nav class="links" aria-label="{T("Menu principal", "Main")}">{links}</nav>
+  <div class="bar-end">
+   <a class="lang" href="/{alt}" hreflang="{other}" lang="{other}" aria-label="{T("English version", "Version française")}">{other.upper()}</a>
+   <button class="theme" type="button" data-theme-toggle aria-label="{T("Basculer entre le thème jour et nuit", "Switch between day and night theme")}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+   <details class="menu"><summary aria-label="Menu">☰</summary><nav aria-label="{T("Menu mobile", "Mobile")}">{links}</nav></details>
+  </div>
+ </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="foot">
+ <div class="wrap foot-grid">
+  <div><a class="brand" href="{u("home")}">{LOGO_MARK}<span>addicto<b>.ca</b></span></a>
+   <p class="dim">{T("Aide en dépendance, articles fondés sur les données probantes et outils cliniques pour les personnes partout au Canada — et pour les infirmières et cliniciens qui les soignent.", "Addiction help, evidence-based articles and clinical tools for people across Canada — and the nurses and clinicians who care for them.")}</p></div>
+  <div><h2>{T("Trouver de l'aide", "Find help")}</h2><div class="foot-2col">{"".join(f'<a href="{u("province:" + p["slug"])}">{e(prov(p["slug"])["name"])}</a>' for p in PROVINCES)}</div></div>
+  <div><h2>Articles</h2>{"".join(f'<a href="{u("article:" + a["slug"])}">{e(short_title(art(a["slug"])))}</a>' for a in ARTICLES[:6])}<a href="{u("articles")}">{T("Tous les articles", "All articles")}</a></div>
+  <div><h2>{T("Outils", "Tools")}</h2><a href="{u("tool:diazepam")}">{T("Équivalence diazépam", "Diazepam equivalence")}</a><a href="{u("tool:mme")}">{T("Équivalence morphine (MME)", "Morphine equivalence (MME)")}</a><a href="{u("tool:drinks")}">{T("Verres standard", "Standard drinks")}</a><a href="{u("tool:ciwa-ar")}">CIWA-Ar</a><a href="{u("tool:cows")}">COWS</a><a href="{u("tools")}">{T("Tous les outils", "All tools")}</a>
+   <h2 class="mt">{BRAND}</h2><a href="{u("about")}">{T("À propos", "About")}</a><a href="{u("contact")}">Contact</a><a href="{u("sitemap")}">{T("Plan du site", "Sitemap")}</a><a href="{u("privacy")}">{T("Confidentialité", "Privacy")}</a><a href="/{alt}" hreflang="{other}" lang="{other}">{T("English", "Français")}</a></div>
+ </div>
+ <div class="wrap fine"><p>{disclaimer()}</p><p>© {date.today().year} {BRAND}</p></div>
+</footer>
+</body>
+</html>
+"""
+    out = os.path.join(ROOT, here, "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w", encoding="utf-8").write(doc)
+    if L == "fr":
+        pages.append((key, priority))
+
+
+def short_title(a):
+    return a["title"].split(":")[0].strip()
+
+
+# ---------- charts (inline SVG, styled by site.css; native <title> tooltips; data table for a11y) ----------
+def fmt(v):
+    s = f"{v:,.0f}" if v >= 100 else f"{v:g}"
+    return s.replace(",", " ").replace(".", ",") if L == "fr" else s
+
+
+def chart(name):
+    c = dict(CHARTS[name])
+    data = list(c["data"])
+    if L == "fr":
+        f = CHARTS_FR[name]
+        c.update(title=f["title"], unit=f["unit"], source=f["source"], note=f["note"])
+        if "labels" in f:
+            data = [(f["labels"][i],) + tuple(d[1:]) for i, d in enumerate(data)]
+        if "disp" in f:
+            data = [d[:2] + (f["disp"][i],) for i, d in enumerate(data)]
+    W = 640
+    if c["type"] == "columns":
+        n, H, top, bot = len(data), 260, 28, 30
+        mx = max(v for _, v in data)
+        bw = (W - 20) / n
+        hi = max(range(n), key=lambda i: data[i][1])
+        marks = []
+        for i, (lab, v) in enumerate(data):
+            h = (H - top - bot) * v / mx
+            x, y = 10 + i * bw + bw * 0.2, H - bot - h
+            show = i in (0, hi, n - 1)
+            marks.append(f'<g><title>{e(lab)}{T(" :", ":")} {fmt(v)} {e(c["unit"])}</title><rect class="cbar" x="{x:.1f}" y="{y:.1f}" width="{bw * 0.6:.1f}" height="{h:.1f}" rx="4"/>'
+                         + (f'<text class="val" x="{x + bw * 0.3:.1f}" y="{y - 8:.1f}" text-anchor="middle">{fmt(v)}</text>' if show else "")
+                         + f'<text class="lab" x="{x + bw * 0.3:.1f}" y="{H - 10}" text-anchor="middle">{e(lab)}</text></g>')
+        svg = f'<line class="axis" x1="10" y1="{H - bot}" x2="{W - 10}" y2="{H - bot}"/>' + "".join(marks)
+        rows = [(lab, fmt(v)) for lab, v in data]
+    elif c["type"] == "hbar":
+        n = len(data); H = n * 56 + 8
+        mx = max(d[1] for d in data)
+        marks = []
+        for i, (lab, v, disp) in enumerate(data):
+            y = 8 + i * 56
+            w = max(6, (W - 140) * v / mx)
+            marks.append(f'<g><title>{e(lab)}{T(" :", ":")} {e(disp)}</title><text class="lab" x="0" y="{y + 14}">{e(lab)}</text>'
+                         f'<rect class="cbar" x="0" y="{y + 22}" width="{w:.1f}" height="20" rx="4"/>'
+                         f'<text class="val" x="{w + 10:.1f}" y="{y + 37}">{e(disp)}</text></g>')
+        svg = "".join(marks)
+        rows = [(lab, disp) for lab, v, disp in data]
+    else:  # ranges on a shared axis
+        n = len(data); top = 8; H = n * 56 + 40
+        ax = c["axis_max"]; sx = lambda t: (W - 20) * t / ax
+        ticks = [round(ax * k / 4) for k in range(5)]
+        grid = "".join(f'<line class="grid" x1="{sx(t):.1f}" y1="{top}" x2="{sx(t):.1f}" y2="{H - 26}"/>'
+                       f'<text class="lab" x="{sx(t):.1f}" y="{H - 8}" text-anchor="{"start" if t == 0 else "middle"}">{t} {e(c["unit"]) if t == ax else ""}</text>' for t in ticks)
+        marks = []
+        for i, (lab, a, b) in enumerate(data):
+            y = top + i * 56
+            marks.append(f'<g><title>{e(lab)}{T(" :", ":")} {a}–{b} {e(c["unit"])}</title><text class="lab" x="0" y="{y + 14}">{e(lab)}</text>'
+                         f'<rect class="cbar" x="{sx(a):.1f}" y="{y + 22}" width="{max(6, sx(b) - sx(a)):.1f}" height="18" rx="4"/></g>')
+        svg = grid + "".join(marks)
+        rows = [(lab, f"{a}–{b} {c['unit']}") for lab, a, b in data]
+    table = (f'<details class="data"><summary>{T("Afficher le tableau de données", "Show data table")}</summary><table><thead><tr><th scope="col">{T("Catégorie", "Category")}</th><th scope="col">{T("Valeur", "Value")}</th></tr></thead><tbody>'
+             + "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in rows) + "</tbody></table></details>")
+    return (f'<figure class="chart"><figcaption><strong>{e(c["title"])}</strong></figcaption>'
+            f'<svg viewBox="-2 0 {W + 4} {H}" role="img" aria-label="{e(c["title"])}">{svg}</svg>'
+            f'<p class="src">{T("Source :", "Source:")} {e(c["source"])}.{" " + e(c["note"]) if c.get("note") else ""}</p>{table}</figure>')
+
+
+def resolve(text):
+    """Replace [[a:slug|text]], [[p:slug|text]], [[t:key|text]] and [[chart:name]] tokens (English slugs / page keys)."""
+    def sub(m):
+        kind, rest = m.group(1), m.group(2)
+        if kind == "chart":
+            return chart(rest)
+        target, label = rest.split("|", 1)
+        key = {"a": "article:", "p": "province:", "t": ""}[kind] + target
+        return f'<a href="{u(key)}">{label}</a>'
+    return re.sub(r"\[\[(a|p|t|chart):([^\]]+)\]\]", sub, text)
+
+
+# ---------- article covers ----------
+def cover_svg(a):
+    words, lines, cur = short_title(a).split(), [], ""
+    for w in words:
+        if len(cur) + len(w) > 22:
+            lines.append(cur); cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    lines.append(cur)
+    text = "".join(f'<text x="80" y="{330 + i * 66 - (len(lines) - 1) * 33}" font-size="56" font-weight="800" fill="#f1f5f9" letter-spacing="-1">{e(t)}</text>' for i, t in enumerate(lines))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#0f3b3a"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#g)"/>
+<circle cx="1010" cy="120" r="260" fill="#0d9488" opacity=".12"/><circle cx="1080" cy="560" r="180" fill="#5eead4" opacity=".07"/>
+<g transform="translate(800 150) scale(14)" fill="none" stroke="#5eead4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9">{ICONS[a["icon"]]}</g>
+<text x="80" y="140" font-size="26" font-weight="800" fill="#5eead4" letter-spacing="4">{e(a["cat"].upper())}</text>
+{text}
+<text x="80" y="560" font-size="28" font-weight="800" fill="#94a3b8">addicto<tspan fill="#5eead4">.ca</tspan></text>
+</svg>"""
+
+
+def cover(a):
+    """(site-relative path, url) of the article image in the current language."""
+    if os.path.exists(os.path.join(ROOT, "assets", "photos", a["key"] + ".jpg")):
+        src = f"assets/photos/{a['key']}.jpg"
+    else:
+        src = f"assets/img/{a['slug']}.svg"
+    return src, "/" + src
+
+
+def read_mins(a):
+    return max(2, round(len(re.sub(r"<[^>]+>", " ", a["body"]).split()) / 200))
+
+
+def article_card(a):
+    _, src = cover(a)
+    return (f'<a class="card link acard" href="{u("article:" + a["key"])}"><img src="{src}" width="1200" height="630" alt="" loading="lazy">'
+            f'<span class="tag">{e(a["cat"])}</span><h3>{e(a["title"])}</h3><p>{e(a["desc"])}</p><span class="more">{read_mins(a)} {T("min de lecture", "min read")} →</span></a>')
+
+
+def province_card(p):
+    return (f'<a class="card link pcard" href="{u("province:" + p["key"])}">{icon("pin")}<span><b>{e(p["name"])}</b>'
+            f'<small>{T("Territoire", "Territory") if p["kind"] == "territory" else "Province"} · {e(p["abbr"])} · {len(CITIES[p["key"]])} {T("ville", "city") if len(CITIES[p["key"]]) == 1 else T("villes", "cities")}</small></span></a>')
+
+
+def city_card(pk, c):
+    return f'<a class="card link pcard" href="{u(f"city:{pk}:{c["slug"]}")}">{icon("building")}<span><b>{e(cname(c))}</b><small>{len(c["res"])} {T("ressources locales", "local resources")}</small></span></a>'
+
+
+def resource_list(items):
+    """items: (name, phone, url, desc) tuples or city resource dicts."""
+    out = []
+    for it in items:
+        if isinstance(it, dict):
+            name, phone, url = (it["fr"] if L == "fr" else it["name"]), it["phone"], it["url"]
+            desc = (it["note"][0 if L == "en" else 1] if it["note"] else T(*reversed(TYPES[it["type"]])))
+            tag = f'<span class="rtag">{e(TYPE_LABEL[it["type"]][0 if L == "fr" else 1])}</span>'
+        else:
+            name, phone, url, desc = it
+            tag = ""
+        btns = (f'<a class="call" href="{tel(phone)}">{icon("phone", "ico-sm")}{e(phone)}</a>' if phone else "") + \
+               (f'<a class="web" href="{e(url)}" rel="noopener">{T("Site web", "Website")} ↗</a>' if url else "")
+        out.append(f'<li class="res"><div>{tag}<h3>{e(name)}</h3><p>{e(desc)}</p></div><div class="res-act">{btns}</div></li>')
+    return '<ul class="reslist">' + "".join(out) + "</ul>"
+
+
+TYPE_LABEL = {"crisis": ("Ligne de crise", "Crisis line"), "intake": ("Accueil et orientation", "Intake"), "hospital": ("Hôpital", "Hospital"),
+              "detox": ("Désintoxication", "Detox"), "rehab": ("Réadaptation", "Rehab"), "oat": ("Suboxone / méthadone", "Suboxone / methadone"),
+              "harm": ("Réduction des méfaits", "Harm reduction"), "mh": ("Services publics", "Public services"), "counsel": ("Counselling", "Counselling")}
+
+
+# ---------- home ----------
+def home():
+    featured = [art(s) for s in ("opioid-crisis-in-canada", "alcohol-use-disorder", "suboxone-buprenorphine-treatment",
+                                 "methadone-treatment", "alcohol-withdrawal-symptoms", "addiction-treatment-options")]
+    faq = [(T("Le traitement des dépendances est-il gratuit au Canada?", "Is addiction treatment free in Canada?"),
+            T("Les services publics en dépendance — gestion du sevrage, counselling, de nombreux programmes avec hébergement et traitement par agonistes opioïdes — sont couverts par les régimes de santé provinciaux et territoriaux. Les centres privés sont payants. Chaque page provinciale indique le point d'accès public.",
+              "Public addiction services — withdrawal management, counselling, many residential programs and opioid agonist treatment — are covered by provincial and territorial health plans. Private rehab centres charge fees. Each province page lists the public access point.")),
+           (T("Par où commencer si je veux de l'aide?", "Where do I start if I want help?"),
+            T("Appelez la ligne d'aide en dépendance de votre province (indiquée sur chaque page provinciale et de ville), parlez à un médecin de famille ou à une infirmière praticienne, ou présentez-vous dans une clinique d'accès rapide. En cas de crise suicidaire : 988, ou 811 (option 2) au Québec.",
+              "Call your province's addiction helpline or intake line (listed on each province and city page), talk to a family doctor or nurse practitioner, or walk in to a rapid-access addiction clinic where available. In a suicidal crisis, call or text 988 (811, option 2, in Quebec).")),
+           (T("Que sont le Suboxone et la méthadone?", "What are Suboxone and methadone?"),
+            T("Ce sont des médicaments pour le trouble lié à l'usage d'opioïdes. Les deux préviennent le sevrage et les envies et réduisent de plus de moitié le risque de décès. Le Suboxone (buprénorphine-naloxone) est le premier choix au Canada; la méthadone est une solution efficace.",
+              "They are medications for opioid use disorder. Both prevent withdrawal and cravings and cut the risk of death by more than half. Suboxone (buprenorphine/naloxone) is first-line in Canada; methadone is an effective alternative.")),
+           (T("Addicto.ca est-il un service médical?", "Is Addicto.ca a medical service?"),
+            T("Non. Addicto.ca fournit de l'information, des liens vers les services publics et des outils cliniques pour les professionnels. Il ne remplace pas un avis médical. En cas d'urgence, composez le 911.",
+              "No. Addicto.ca provides information, links to public services and clinical tools for professionals. It does not replace medical advice. In an emergency, call 911."))]
+    n_cities = sum(len(v) for v in CITIES.values())
+    body = f"""
+<section class="hero">
+ <div class="wrap hero-grid">
+  <div>
+   <p class="eyebrow">{T("Partout au Canada · Gratuit · Fondé sur les données probantes", "Canada-wide · Free · Evidence-based")}</p>
+   <h1>{T("Aide, information et outils en dépendance partout au Canada", "Addiction help, information and tools across Canada")}</h1>
+   <p class="lede">{T("Trouvez des services publics de traitement des dépendances, de désintoxication et de rétablissement dans votre province et votre ville, comprenez la consommation et ses traitements, et utilisez des outils cliniques validés — au même endroit.", "Find public addiction treatment, detox and long-term recovery services in your province and city, understand substance use and its treatments, and use validated clinical tools — all in one place.")}</p>
+   <div class="actions"><a class="btn" href="{u("provinces")}">{T("Trouver de l'aide dans votre province", "Find help in your province")}</a><a class="btn btn-ghost" href="{u("articles")}">{T("Lire les articles", "Read the articles")}</a></div>
+   <ul class="ticks"><li>{T("13 provinces et territoires", "All 13 provinces and territories")}</li><li>{n_cities} {T("villes", "cities")}</li><li>{T("Aucun suivi", "No tracking")}</li></ul>
+  </div>
+  <figure class="hero-art"><img src="{cover(featured[0])[1]}" width="1200" height="630" alt="{e(featured[0]["title"])}"></figure>
+ </div>
+</section>
+
+<section class="sec" id="provinces">
+ <div class="wrap">
+  <div class="sec-head"><p class="eyebrow">{T("Trouver de l'aide", "Find help")}</p><h2>{T("Traitement des dépendances par province et territoire", "Addiction treatment and rehab by province and territory")}</h2>
+   <p class="dim">{T("Lignes d'aide, désintoxication, thérapie et suivi à long terme dans chaque province, territoire et grande ville, en commençant par les services publics.", "Helplines, detox, rehab and long-term therapy in each province, territory and major city, with public services first.")}</p></div>
+  <div class="grid-prov">{"".join(province_card(prov(p["slug"])) for p in PROVINCES)}</div>
+ </div>
+</section>
+
+<section class="sec alt">
+ <div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Articles</p><h2>{T("Comprendre la dépendance, ses risques et ses traitements", "Understand addiction, its risks and its treatments")}</h2></div>
+  <div class="grid3">{"".join(article_card(a) for a in featured)}</div>
+  <div class="actions center"><a class="btn btn-ghost" href="{u("articles")}">{T(f"Voir les {len(ARTICLES)} articles", f"See all {len(ARTICLES)} articles")}</a></div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap two">
+  <div><p class="eyebrow">{T("L'ampleur du problème", "The scale of the problem")}</p><h2>{T("Pourquoi c'est important", "Why it matters")}</h2>
+   <p class="dim">{T("Les décès liés aux opioïdes au Canada ont plus que doublé entre 2016 et 2023, et l'alcool demeure la substance qui cause le plus de méfaits. Le traitement fonctionne : le traitement par agonistes opioïdes réduit à lui seul de plus de moitié le risque de décès.", "Opioid deaths in Canada more than doubled between 2016 and 2023, and alcohol remains the substance that causes the most harm overall. Treatment works: opioid agonist treatment alone cuts the risk of death by more than half.")}</p>
+   <div class="actions"><a class="btn btn-ghost" href="{u("article:opioid-crisis-in-canada")}">{T("La crise des opioïdes au Canada", "The opioid crisis in Canada")} →</a></div></div>
+  <div>{chart("opioid-deaths")}</div>
+ </div>
+</section>
+
+<section class="sec alt">
+ <div class="wrap">
+  <div class="sec-head"><p class="eyebrow">{T("Pour les infirmières et les cliniciens", "For nurses and clinicians")}</p><h2>{T("Outils cliniques et calculateurs", "Clinical tools and calculators")}</h2></div>
+  <div class="grid4">
+   <a class="card link" href="{u("tool:ciwa-ar")}">{icon("clock")}<h3>{T("Calculateur CIWA-Ar", "CIWA-Ar calculator")}</h3><p>{T("Cotez le sevrage d'alcool et obtenez les interventions selon le score.", "Score alcohol withdrawal and get the actions for each score.")}</p><span class="more">{T("Ouvrir", "Open")} →</span></a>
+   <a class="card link" href="{u("tool:cows")}">{icon("clock")}<h3>{T("Calculateur COWS", "COWS calculator")}</h3><p>{T("Cotez le sevrage d'opioïdes, de 0 à 48.", "Score opioid withdrawal from 0 to 48.")}</p><span class="more">{T("Ouvrir", "Open")} →</span></a>
+   <a class="card link" href="{u("tool:diazepam")}">{icon("pill")}<h3>{T("Équivalence diazépam", "Diazepam equivalence")}</h3><p>{T("Convertissez les benzodiazépines en équivalents diazépam (Manuel Ashton).", "Convert benzodiazepines to diazepam equivalents (Ashton Manual).")}</p><span class="more">{T("Calculer", "Calculate")} →</span></a>
+   <a class="card link" href="{u("tool:mme")}">{icon("calc")}<h3>{T("Équivalence morphine (MME)", "Morphine equivalence (MME)")}</h3><p>{T("Convertissez les opioïdes en milligrammes d'équivalent morphine orale.", "Convert opioids to oral morphine milligram equivalents.")}</p><span class="more">{T("Calculer", "Calculate")} →</span></a>
+  </div>
+  <div class="actions center"><a class="btn btn-ghost" href="{u("tools")}">{T("Tous les outils cliniques", "All clinical tools")}</a></div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap narrow">
+  <div class="sec-head"><p class="eyebrow">FAQ</p><h2>{T("Questions fréquentes", "Common questions")}</h2></div>
+  {faq_html(faq)}
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap cta-band"><h2>{T("Prêt à faire le premier pas?", "Ready to take the first step?")}</h2><p>{T("Des services publics gratuits et confidentiels existent dans chaque province et territoire.", "Free, confidential public services are available in every province and territory.")}</p><a class="btn" href="{u("provinces")}">{T("Trouver de l'aide près de chez vous", "Find help near you")}</a></div>
+</section>"""
+    schema = [
+        {"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/app/icon-512.png", "email": EMAIL},
+        {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + u("home"), "inLanguage": T("fr-CA", "en-CA")},
+        faq_ld(faq)]
+    page("home", T("Addicto.ca — Aide et ressources en dépendance au Canada", "Addicto.ca — Addiction help and rehab resources across Canada"),
+         T("Désintoxication, thérapie et rétablissement gratuits dans chaque province et ville du Canada, et articles sur l'alcool, les opioïdes et le Suboxone.",
+           "Free addiction treatment, detox, rehab and recovery services in every Canadian province and city, plus articles on opioids, alcohol, Suboxone and methadone."),
+         body, schema, "1.0")
+
+
+# ---------- provinces and cities ----------
+def provinces_index():
+    nav, crumb = trail((T("Trouver de l'aide", "Find help"), "provinces"))
+    ps = [prov(p["slug"]) for p in PROVINCES]
+    cities = "".join(f'<div><h3><a href="{u("province:" + p["key"])}">{e(p["name"])}</a></h3><p class="chips">' +
+                     "".join(f'<a href="{u(f"city:{p["key"]}:{c["slug"]}")}">{e(cname(c))}</a>' for c in CITIES[p["key"]]) + "</p></div>" for p in ps)
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<h1>{T("Aide en dépendance dans chaque province et territoire", "Addiction help in every province and territory")}</h1>
+<p class="lede">{T("Choisissez votre province, votre territoire ou votre ville pour trouver les lignes d'aide, la désintoxication (gestion du sevrage), la thérapie et le suivi à long terme — services publics gratuits en premier.", "Choose your province, territory or city for helplines, detox (withdrawal management), rehab and long-term therapy — public, free services first.")}</p></div></section>
+<section class="sec"><div class="wrap">
+<h2 class="group">Provinces</h2><div class="grid-prov">{"".join(province_card(p) for p in ps if p["kind"] == "province")}</div>
+<h2 class="group">{T("Territoires", "Territories")}</h2><div class="grid-prov">{"".join(province_card(p) for p in ps if p["kind"] == "territory")}</div>
+<h2 class="group" id="cities">{T("Par ville", "By city")}</h2><div class="city-index">{cities}</div>
+<h2 class="group">{T("Partout au Canada", "Anywhere in Canada")}</h2>{resource_list(national())}
+</div></section>"""
+    page("provinces", T("Traitement des dépendances par province et ville | Addicto.ca", "Addiction treatment & rehab by province and city | Addicto.ca"),
+         T("Lignes d'aide, désintoxication, thérapie et rétablissement gratuits pour les 10 provinces, les 3 territoires et les grandes villes du Canada.",
+           "Free addiction helplines, detox, rehab and long-term recovery services for all 10 provinces, 3 territories and major cities in Canada."),
+         body, [crumb], "0.9", "provinces")
+
+
+def province_page(k):
+    p = prov(k)
+    n, terr, qc = p["name"], p["kind"] == "territory", p.get("suicide") == "811"
+    first = p["crisis"][0]
+    ip = in_prov(p)
+    faq = [(T(f"Le traitement des dépendances est-il gratuit {ip}?", f"Is addiction treatment free in {n}?"),
+            T(f"Oui. La gestion du sevrage, le counselling, les programmes de traitement publics et le traitement par agonistes opioïdes {ip} sont couverts pour les résidents{' — y compris un traitement approuvé hors du territoire' if terr else ''}. Les centres privés sont payants.",
+              f"Yes. Public withdrawal management, counselling, treatment programs and opioid agonist treatment in {n} are covered for residents{' — including approved treatment outside the territory' if terr else ''}. Private rehab centres charge fees.")),
+           (T(f"Ai-je besoin d'une référence pour un traitement {ip}?", f"Do I need a referral for addiction treatment in {n}?"), T("Habituellement non. ", "Usually not. ") + p["access"]),
+           (T(f"Comment obtenir du Suboxone ou de la méthadone {ip}?", f"How do I get Suboxone or methadone in {n}?"), p["oat"])]
+    cities = CITIES[k]
+    nav, crumb = trail((T("Trouver de l'aide", "Find help"), "provinces"), (n, "province:" + k))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<span class="tag">{T("Territoire", "Territory") if terr else "Province"} · {e(p["abbr"])}</span>
+<h1>{T(f"Traitement des dépendances et thérapie {ip}", f"Addiction treatment and rehab in {e(n)}")}</h1>
+<p class="lede">{e(p["intro"])}</p>
+<div class="callout">{icon("phone")}<div><b>{T("Commencez ici :", "Start here:")} {e(first[0])}</b><span>{e(p["access"])}</span></div>{f'<a class="btn" href="{tel(first[1])}">{T("Appeler le", "Call")} {e(first[1])}</a>' if first[1] else ""}</div>
+</div></section>
+<section class="sec"><div class="wrap doc">
+<article class="prose">
+ <h2 id="help-now">{T(f"Obtenir de l'aide maintenant {ip}", f"Get help now in {e(n)}")}</h2>
+ <p>{T('En cas de surdose, de convulsion ou de danger, composez le <a href="tel:911">911</a>.', 'If someone has overdosed, is having a seizure or is in danger, call <a href="tel:911">911</a>.')} {suicide_line(qc)}</p>
+ {resource_list(p["crisis"])}
+ <h2 id="cities">{T(f"Ressources par ville {ip}", f"Addiction resources by city in {e(n)}")}</h2>
+ <p>{T("Lignes de crise, hôpitaux, désintoxication et services locaux :", "Local crisis lines, hospitals, detox and services:")}</p>
+ <div class="grid2">{"".join(city_card(k, c) for c in cities)}</div>
+ <h2 id="detox">{T("Désintoxication (gestion du sevrage)", "Detox (withdrawal management)")}</h2>
+ <p>{T(f'Les services de gestion du sevrage accompagnent les premiers jours sans alcool ni drogue, avec un soutien médical au besoin. Le sevrage d\'<a href="{u("article:alcohol-withdrawal-symptoms")}">alcool</a> et de <a href="{u("article:benzodiazepine-dependence-and-tapering")}">benzodiazépines</a> peut être dangereux et devrait être supervisé médicalement.',
+       f'Withdrawal management services help people through the first days without alcohol or drugs, with medical support when needed. Withdrawal from <a href="{u("article:alcohol-withdrawal-symptoms")}">alcohol</a> and <a href="{u("article:benzodiazepine-dependence-and-tapering")}">benzodiazepines</a> can be dangerous and should be medically supervised.')} {e(p["access"])}</p>
+ <h2 id="rehab">{T("Thérapie : traitement externe et en résidence", "Rehab: outpatient and residential treatment")}</h2>
+ <p>{T(f"Le traitement {ip} va du counselling externe et des programmes de jour intensifs au traitement en résidence (avec hébergement), habituellement de 28 à 90 jours.", f"Treatment in {e(n)} ranges from outpatient counselling and intensive day programs to residential (live-in) treatment, typically lasting 28 to 90 days.")} {T("Lorsqu'un programme n'est pas offert dans le territoire, les résidents peuvent être orientés vers des établissements partenaires dans d'autres provinces." if terr else "Les programmes publics sont gratuits mais peuvent avoir des listes d'attente; les centres privés sont payants.", "Where a program is not available in the territory, residents can be referred to partner facilities in other provinces." if terr else "Public programs are free but may have wait lists; private centres charge fees.")} {T(f'Informez-vous sur l\'agrément (Agrément Canada ou CARF) et sur le soutien aux médicaments. En savoir plus sur les <a href="{u("article:addiction-treatment-options")}">types de traitement</a>.', f'Ask about accreditation (Accreditation Canada or CARF) and whether medications for addiction are supported. Learn more about <a href="{u("article:addiction-treatment-options")}">types of addiction treatment</a>.')}</p>
+ <h2 id="oat">{T("Traitement par agonistes opioïdes : Suboxone et méthadone", "Opioid agonist treatment: Suboxone and methadone")}</h2>
+ <p>{e(p["oat"])} {T(f'Lisez sur le <a href="{u("article:suboxone-buprenorphine-treatment")}">Suboxone</a> et la <a href="{u("article:methadone-treatment")}">méthadone</a>.', f'Read about <a href="{u("article:suboxone-buprenorphine-treatment")}">Suboxone</a> and <a href="{u("article:methadone-treatment")}">methadone</a>.')}</p>
+ <h2 id="long-term">{T("Thérapie à long terme et rétablissement", "Long-term therapy and recovery")}</h2>
+ <p>{T(f'Le rétablissement se poursuit bien après la désintoxication ou la thérapie. {ip[0].upper() + ip[1:]}, le soutien à long terme comprend le counselling continu, la thérapie de groupe, les médicaments pour les troubles liés à l\'alcool et aux opioïdes, le logement de transition et supervisé, le soutien aux familles et les groupes de pairs comme les Alcooliques anonymes, les Narcotiques anonymes et SMART Recovery. Des programmes de guérison culturels et sur le territoire sont offerts aux Autochtones; la Ligne d\'écoute d\'espoir pour le mieux-être (1-855-242-3310) peut vous orienter. Voyez <a href="{u("article:addiction-recovery-and-relapse")}">rétablissement et rechute</a>.',
+       f'Recovery continues long after detox or rehab. In {e(n)}, long-term supports include ongoing counselling, group therapy, medications for alcohol and opioid use disorder, recovery and supportive housing, family support, and peer groups such as Alcoholics Anonymous, Narcotics Anonymous and SMART Recovery. Culturally grounded and land-based healing programs are available for Indigenous people; the Hope for Wellness Help Line (1-855-242-3310) can help connect you. See <a href="{u("article:addiction-recovery-and-relapse")}">recovery and relapse</a>.')}</p>
+ <h2 id="harm-reduction">{T("Naloxone et réduction des méfaits", "Naloxone and harm reduction")}</h2>
+ <p>{e(p["extra"])} {T(f'Apprenez à <a href="{u("article:naloxone-overdose-response")}">intervenir lors d\'une surdose</a>.', f'Learn how to <a href="{u("article:naloxone-overdose-response")}">respond to an overdose</a>.')}</p>
+ <h2 id="national">{T(f"Services nationaux offerts {ip}", f"National services available in {e(n)}")}</h2>
+ {resource_list(national(qc))}
+ <h2 id="faq">{T("Questions fréquentes", "Frequently asked questions")}</h2>
+ {faq_html(faq)}
+ <p class="note">{T(f"Information révisée en décembre 2026. Les services, numéros et heures changent — confirmez auprès du service avant de vous déplacer. Une information est périmée? <a href=\"{u('contact')}\">Écrivez-nous</a>.", f"Information reviewed {REVIEWED}. Services, phone numbers and hours change — confirm with the service before you go. Spotted something out of date? <a href=\"{u('contact')}\">Tell us</a>.")}</p>
+</article>
+<aside>
+ <div class="card sticky"><h3>{T("Sur cette page", "On this page")}</h3><a href="#help-now">{T("Aide immédiate", "Get help now")}</a><a href="#cities">{T("Par ville", "By city")}</a><a href="#detox">{T("Désintoxication", "Detox")}</a><a href="#rehab">{T("Thérapie", "Rehab")}</a><a href="#oat">Suboxone &amp; {T("méthadone", "methadone")}</a><a href="#long-term">{T("Long terme", "Long-term therapy")}</a><a href="#harm-reduction">Naloxone</a><a href="#faq">FAQ</a></div>
+ <div class="card"><h3>{T("Villes", "Cities")}</h3>{"".join(f'<a href="{u(f"city:{k}:{c["slug"]}")}">{e(cname(c))}</a>' for c in cities)}</div>
+ <div class="card"><h3>{T("Autres provinces", "Other provinces")}</h3>{"".join(f'<a href="{u("province:" + q["slug"])}">{e(prov(q["slug"])["name"])}</a>' for q in PROVINCES if q["slug"] != k)}</div>
+</aside>
+</div></section>"""
+    schema = [crumb,
+              {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": T(f"Traitement des dépendances {ip}", f"Addiction treatment and rehab in {n}"), "url": SITE + u("province:" + k),
+               "about": {"@type": "MedicalCondition", "name": T("Trouble lié à l'usage de substances", "Substance use disorder")}, "spatialCoverage": {"@type": "AdministrativeArea", "name": f"{n}, Canada"},
+               "lastReviewed": TODAY, "inLanguage": T("fr-CA", "en-CA")}, faq_ld(faq)]
+    page("province:" + k, T(f"Traitement des dépendances et thérapie {ip} | Addicto.ca" if len(ip) < 24 else f"Traitement des dépendances {ip} | Addicto.ca", f"Addiction treatment and rehab in {n} | Addicto.ca"),
+         T(f"Aide gratuite en dépendance {ip} : lignes d'aide, désintoxication, thérapie, Suboxone, méthadone et ressources par ville.",
+           f"Free addiction help in {n}: helplines, detox, rehab, Suboxone and methadone, long-term recovery and resources by city."),
+         body, schema, "0.9", "provinces", qc=qc)
+
+
+def city_page(k, c):
+    p = prov(k)
+    n, pn, qc = cname(c), p["name"], p.get("suicide") == "811"
+    key = f"city:{k}:{c['slug']}"
+    auth, auth_url = c["auth"]
+    ip = in_prov(p)
+    local_now = [r for r in c["res"] if r["type"] in ("crisis", "intake") and r["phone"]]
+    first = local_now[0] if local_now else None
+    others = [x for x in CITIES[k] if x is not c]
+    faq = [(T(f"Où trouver une désintoxication à {n}?", f"Where can I find detox in {n}?"),
+            T(f"Les services publics de gestion du sevrage à {n} relèvent de {auth}. {p['access']}", f"Public withdrawal management in {n} is provided through {auth}. {p['access']}")),
+           (T(f"Le traitement des dépendances est-il gratuit à {n}?", f"Is addiction treatment free in {n}?"),
+            T(f"Oui, les services publics (désintoxication, counselling, thérapie et traitement par agonistes opioïdes) sont couverts pour les résidents {ip}. Les centres privés sont payants.",
+              f"Yes. Public services — detox, counselling, rehab programs and opioid agonist treatment — are covered for residents of {pn}. Private centres charge fees.")),
+           (T(f"Comment obtenir du Suboxone ou de la méthadone à {n}?", f"How do I get Suboxone or methadone in {n}?"), p["oat"])]
+    nav, crumb = trail((T("Trouver de l'aide", "Find help"), "provinces"), (pn, "province:" + k), (n, key))
+    callout = (f'<div class="callout">{icon("phone")}<div><b>{e(first["fr"] if L == "fr" else first["name"])}</b><span>{e(first["note"][0 if L == "en" else 1] if first["note"] else T(*reversed(TYPES[first["type"]])))}</span></div><a class="btn" href="{tel(first["phone"])}">{T("Appeler le", "Call")} {e(first["phone"])}</a></div>'
+               if first else
+               f'<div class="callout">{icon("phone")}<div><b>{T("Commencez ici :", "Start here:")} {e(p["crisis"][0][0])}</b><span>{e(p["access"])}</span></div>{f"<a class=btn href={tel(p["crisis"][0][1])}>{T("Appeler le", "Call")} {e(p["crisis"][0][1])}</a>" if p["crisis"][0][1] else ""}</div>')
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<span class="tag">{e(pn)}</span>
+<h1>{T(f"Ressources en dépendance à {e(n)}", f"Addiction help and rehab in {e(n)}")}</h1>
+<p class="lede">{T(f"Lignes de crise, hôpitaux, désintoxication, thérapie et traitement des opioïdes à {e(n)} ({e(pn)}). Services publics, gratuits pour les résidents : {e(auth)}.", f"Crisis lines, hospitals, detox, rehab and opioid treatment in {e(n)}, {e(pn)}. Public services are provided by {e(auth)} and are free for residents.")}</p>
+{callout}
+</div></section>
+<section class="sec"><div class="wrap doc">
+<article class="prose">
+ <h2 id="help-now">{T(f"Obtenir de l'aide maintenant à {e(n)}", f"Get help now in {e(n)}")}</h2>
+ <p>{T('En cas de surdose, de convulsion ou de danger, composez le <a href="tel:911">911</a> ou rendez-vous à l\'urgence la plus proche.', 'If someone has overdosed, is having a seizure or is in danger, call <a href="tel:911">911</a> or go to the nearest emergency department.')} {suicide_line(qc)}</p>
+ <h2 id="local">{T(f"Services et ressources locales à {e(n)}", f"Local services and resources in {e(n)}")}</h2>
+ {resource_list(c["res"])}
+ <h2 id="provincial">{T(f"Lignes d'aide {ip}", f"{e(pn)} helplines")}</h2>
+ {resource_list(p["crisis"])}
+ <h2 id="detox">{T(f"Désintoxication et thérapie à {e(n)}", f"Detox and rehab in {e(n)}")}</h2>
+ <p>{T(f"À {e(n)}, la gestion du sevrage, le counselling externe et l'orientation vers un traitement en résidence passent par {e(auth)}.", f"In {e(n)}, withdrawal management, outpatient counselling and referral to residential treatment go through {e(auth)}.")} {e(p["access"])} {T(f'Le sevrage d\'<a href="{u("article:alcohol-withdrawal-symptoms")}">alcool</a> ou de <a href="{u("article:benzodiazepine-dependence-and-tapering")}">benzodiazépines</a> peut être dangereux : ne l\'entreprenez pas seul si vous consommez tous les jours.', f'Withdrawal from <a href="{u("article:alcohol-withdrawal-symptoms")}">alcohol</a> or <a href="{u("article:benzodiazepine-dependence-and-tapering")}">benzodiazepines</a> can be dangerous: do not stop alone if you use every day.')}</p>
+ {f'<p><a class="btn btn-ghost btn-sm" href="{e(auth_url)}" rel="noopener">{e(auth)} ↗</a></p>' if auth_url else ""}
+ <h2 id="oat">{T(f"Suboxone et méthadone à {e(n)}", f"Suboxone and methadone in {e(n)}")}</h2>
+ <p>{e(p["oat"])} {T(f'Comparez le <a href="{u("article:suboxone-buprenorphine-treatment")}">Suboxone</a> et la <a href="{u("article:methadone-treatment")}">méthadone</a>.', f'Compare <a href="{u("article:suboxone-buprenorphine-treatment")}">Suboxone</a> and <a href="{u("article:methadone-treatment")}">methadone</a>.')}</p>
+ <h2 id="harm-reduction">{T("Naloxone et réduction des méfaits", "Naloxone and harm reduction")}</h2>
+ <p>{e(p["extra"])} {T(f'Voyez comment <a href="{u("article:naloxone-overdose-response")}">intervenir lors d\'une surdose</a>.', f'See how to <a href="{u("article:naloxone-overdose-response")}">respond to an overdose</a>.')}</p>
+ <h2 id="national">{T("Services nationaux", "National services")}</h2>
+ {resource_list(national(qc))}
+ <h2 id="faq">{T("Questions fréquentes", "Frequently asked questions")}</h2>
+ {faq_html(faq)}
+ {f'<h2 id="nearby">{T(f"Autres villes {ip}", f"Other cities in {e(pn)}")}</h2><div class="grid2">' + "".join(city_card(k, x) for x in others) + "</div>" if others else ""}
+ <p class="note">{T(f"Information révisée en décembre 2026. Les services, numéros et heures changent — confirmez auprès du service avant de vous déplacer. Une ressource manque? <a href=\"{u('contact')}\">Écrivez-nous</a>.", f"Information reviewed {REVIEWED}. Services, phone numbers and hours change — confirm with the service before you go. Missing a resource? <a href=\"{u('contact')}\">Tell us</a>.")}</p>
+</article>
+<aside>
+ <div class="card sticky"><h3>{T("Sur cette page", "On this page")}</h3><a href="#help-now">{T("Aide immédiate", "Get help now")}</a><a href="#local">{T("Ressources locales", "Local resources")}</a><a href="#provincial">{T("Lignes provinciales", "Provincial lines")}</a><a href="#detox">{T("Désintoxication", "Detox and rehab")}</a><a href="#oat">Suboxone &amp; {T("méthadone", "methadone")}</a><a href="#faq">FAQ</a>
+  <hr><a class="btn btn-sm" href="{u("province:" + k)}">{T("Toute la province", "All of")} {e(pn)}</a></div>
+ {f'<div class="card"><h3>{T("Autres villes", "Other cities")}</h3>' + "".join(f'<a href="{u(f"city:{k}:{x["slug"]}")}">{e(cname(x))}</a>' for x in others) + "</div>" if others else ""}
+</aside>
+</div></section>"""
+    schema = [crumb,
+              {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": T(f"Ressources en dépendance à {n}", f"Addiction help and rehab in {n}"), "url": SITE + u(key),
+               "about": {"@type": "MedicalCondition", "name": T("Trouble lié à l'usage de substances", "Substance use disorder")},
+               "spatialCoverage": {"@type": "City", "name": n, "containedInPlace": {"@type": "AdministrativeArea", "name": f"{pn}, Canada"}},
+               "lastReviewed": TODAY, "inLanguage": T("fr-CA", "en-CA")}, faq_ld(faq)]
+    page(key, T(f"Dépendance et désintox à {n} : ressources | Addicto.ca", f"Addiction help, detox and rehab in {n} | Addicto.ca"),
+         T(f"Ressources en dépendance à {n} ({pn}) : lignes de crise, hôpitaux, désintoxication, thérapie, Suboxone et méthadone.",
+           f"Addiction resources in {n}, {pn}: crisis lines, hospitals, detox, rehab, Suboxone and methadone, and free public services."),
+         body, schema, "0.8", "provinces", qc=qc)
+
+
+# ---------- articles ----------
+def articles_index():
+    cats = []
+    for a in ARTICLES:
+        c = art(a["slug"])["cat"]
+        if c not in cats:
+            cats.append(c)
+    slug = lambda c: re.sub(r"[^a-z]+", "-", c.lower().replace("é", "e").replace("ï", "i")).strip("-")
+    nav, crumb = trail(("Articles", "articles"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<h1>{T("Articles sur la dépendance, la consommation et le traitement", "Articles on addiction, substance use and treatment")}</h1>
+<p class="lede">{T("Des guides fondés sur les données probantes sur les opioïdes, l'alcool, les stimulants, le cannabis et les benzodiazépines — leurs risques, complications et traitements, d'après les lignes directrices canadiennes.", "Evidence-based guides on opioids, alcohol, stimulants, cannabis and benzodiazepines — their risks, complications and treatments, written from Canadian guidelines.")}</p>
+<nav class="chips" aria-label="{T("Sujets", "Topics")}">{"".join(f'<a href="#{slug(c)}">{e(c)}</a>' for c in cats)}</nav></div></section>
+<section class="sec"><div class="wrap">
+{"".join(f'<h2 class="group" id="{slug(c)}">{e(c)}</h2><div class="grid3">' + "".join(article_card(art(a["slug"])) for a in ARTICLES if art(a["slug"])["cat"] == c) + "</div>" for c in cats)}
+</div></section>"""
+    page("articles", T("Articles sur la dépendance : opioïdes, alcool, Suboxone", "Addiction articles: opioids, alcohol, Suboxone & methadone"),
+         T("Articles fondés sur les données probantes : crise des opioïdes, alcool, sevrage, Suboxone, méthadone, naloxone, stimulants, cannabis et traitement au Canada.",
+           "Evidence-based articles on the opioid crisis, alcohol, withdrawal, Suboxone, methadone, naloxone, stimulants, cannabis and addiction treatment in Canada."),
+         body, [crumb], "0.9", "articles")
+
+
+def article_page(k, i):
+    a = art(k)
+    body_html = resolve(a["body"])
+    heads = re.findall(r"<h2>(.*?)</h2>", body_html)
+    ids = [re.sub(r"[^a-z0-9]+", "-", h.lower().translate(str.maketrans("àâçéèêëîïôûùü", "aaceeeeiiouuu"))).strip("-") for h in heads]
+    for h, hid in zip(heads, ids):
+        body_html = body_html.replace(f"<h2>{h}</h2>", f'<h2 id="{hid}">{h}</h2>', 1)
+    words = len(re.sub(r"<[^>]+>", " ", body_html).split())
+    prev_a, next_a = art(ARTICLES[i - 1]["slug"]), art(ARTICLES[(i + 1) % len(ARTICLES)]["slug"])
+    src_rel, src = cover(a)
+    sources = sorted({(CHARTS_FR[m]["source"] if L == "fr" else CHARTS[m]["source"]) for m in re.findall(r"\[\[chart:([^\]]+)\]\]", a["body"])})
+    month = (["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][date.today().month - 1] + f" {date.today().year}") if L == "fr" else date.today().strftime("%B %Y")
+    nav, crumb = trail(("Articles", "articles"), (short_title(a), "article:" + k))
+    body = f"""<section class="page-head art-head"><div class="wrap narrow">{nav}
+<span class="tag">{e(a["cat"])}</span>
+<h1>{e(a["title"])}</h1>
+<p class="lede">{e(a["desc"])}</p>
+<p class="meta">{words // 200 or 2} {T("min de lecture", "min read")} · {T("Mis à jour en", "Updated")} <time datetime="{TODAY}">{month}</time> · {T("Par l'équipe éditoriale d'", "By the ")}{BRAND}{T("", " editorial team")}</p>
+</div></section>
+<section class="sec art-sec"><div class="wrap doc">
+<article class="prose">
+ <figure class="cover"><img src="{src}" width="1200" height="630" alt="{T("Illustration :", "Illustration:")} {e(short_title(a))}"></figure>
+ <div class="stats3">{"".join(f'<div><b>{e(v)}</b><span>{e(t)}</span></div>' for v, t in a["stats"])}</div>
+ {body_html}
+ {f'<h2 id="sources">Sources</h2><ul class="sources">' + "".join(f"<li>{e(s)}</li>" for s in sources) + "</ul>" if sources else ""}
+ <p class="note">{disclaimer()} {suicide_line(False)}</p>
+ <nav class="prevnext" aria-label="{T("Autres articles", "More articles")}">
+  <a href="{u("article:" + prev_a["key"])}"><small>← {T("Précédent", "Previous")}</small><b>{e(prev_a["title"])}</b></a>
+  <a href="{u("article:" + next_a["key"])}" class="next"><small>{T("Suivant", "Next")} →</small><b>{e(next_a["title"])}</b></a>
+ </nav>
+ <h2 id="related">{T("Articles liés", "Related articles")}</h2>
+ <div class="grid2">{"".join(article_card(art(s)) for s in a["related"])}</div>
+ <h2 id="find-help">{T("Trouver de l'aide dans votre province", "Find help in your province")}</h2>
+ <nav class="chips" aria-label="Provinces">{"".join(f'<a href="{u("province:" + p["slug"])}">{e(prov(p["slug"])["name"])}</a>' for p in PROVINCES)}</nav>
+</article>
+<aside>
+ <div class="card sticky"><h3>{T("Dans cet article", "In this article")}</h3>{"".join(f'<a href="#{hid}">{h}</a>' for h, hid in zip(heads, ids))}
+  <hr><div class="help-box"><b>{T("Besoin d'aide maintenant?", "Need help now?")}</b><span>{T('Crise : <a href="tel:988">988</a> (Québec : <a href="tel:811">811</a>) · Urgence <a href="tel:911">911</a>', 'Crisis: <a href="tel:988">988</a> (Quebec: <a href="tel:811">811</a>) · Emergency <a href="tel:911">911</a>')}</span><a class="btn btn-sm" href="{u("provinces")}">{T("Trouver des services", "Find services")}</a></div></div>
+ <div class="card"><h3>{T("Tous les articles", "All articles")}</h3>{"".join(f'<a href="{u("article:" + x["slug"])}"{" aria-current=page" if x["slug"] == k else ""}>{e(short_title(art(x["slug"])))}</a>' for x in ARTICLES)}</div>
+</aside>
+</div></section>"""
+    schema = [crumb,
+              {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"],
+               "image": [f"{SITE}/{src_rel}" if src_rel.endswith(".jpg") else f"{SITE}/assets/og.png"],
+               "datePublished": TODAY, "dateModified": TODAY, "inLanguage": T("fr-CA", "en-CA"), "wordCount": words,
+               "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
+               "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/app/icon-512.png"}},
+               "mainEntityOfPage": SITE + u("article:" + k), "articleSection": a["cat"]}]
+    page("article:" + k, f"{a['title']} | {BRAND}", a["desc"], body, schema, "0.8", "articles",
+         image=f"{SITE}/{src_rel}" if src_rel.endswith(".jpg") else None, kind="article")
+
+
+# ---------- tools ----------
+def scale_card(s):
+    sl = SCALE_SLUG[s["id"]]
+    return (f'<a class="card link" href="{u("tool:" + sl)}"><span class="tag">{T(*GROUP[s["id"]])}</span>'
+            f'<h3>{e(loc(s["short"]))}</h3><p>{e(loc(s["description"]))}</p><span class="more">{len(s["items"])} items · {T("score", "score")} 0–{max_score(s)} →</span></a>')
+
+
+def calc_cards():
+    return f"""<a class="card link" href="{u("tool:diazepam")}">{icon("pill")}<h3>{T("Équivalence diazépam", "Diazepam equivalence")}</h3><p>{T("Convertissez la dose quotidienne de 16 benzodiazépines en équivalent diazépam (Manuel Ashton).", "Convert the daily dose of 16 benzodiazepines to the diazepam equivalent (Ashton Manual).")}</p><span class="more">{T("Calculer", "Calculate")} →</span></a>
+ <a class="card link" href="{u("tool:mme")}">{icon("calc")}<h3>{T("Équivalence morphine (MME)", "Morphine equivalence (MME)")}</h3><p>{T("Convertissez les opioïdes en milligrammes d'équivalent morphine orale par jour (CDC 2022).", "Convert opioids to oral morphine milligram equivalents per day (CDC 2022).")}</p><span class="more">{T("Calculer", "Calculate")} →</span></a>
+ <a class="card link" href="{u("tool:drinks")}">{icon("glass")}<h3>{T("Verres standard", "Standard drinks")}</h3><p>{T("Comptez les verres standard de bière, de vin et de spiritueux et comparez aux repères canadiens.", "Count standard drinks of beer, wine and spirits and compare with Canada's guidance.")}</p><span class="more">{T("Calculer", "Calculate")} →</span></a>
+ <a class="card link" href="{u("tool:timelines")}">{icon("brain")}<h3>{T("Délais de sevrage", "Withdrawal timelines")}</h3><p>{T("Début, pic et durée du sevrage pour 7 classes de drogues.", "Onset, peak and duration of withdrawal for 7 drug classes.")}</p><span class="more">{T("Voir", "View")} →</span></a>"""
+
+
+def tools_hub():
+    groups = {}
+    for s in C["scales"]:
+        groups.setdefault(T(*GROUP[s["id"]]), []).append(s)
+    nav, crumb = trail((T("Outils cliniques", "Clinical tools"), "tools"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<h1>{T("Outils cliniques pour l'évaluation du sevrage", "Clinical tools for withdrawal assessment")}</h1>
+<p class="lede">{T("Calculateurs d'équivalence et échelles de sevrage validées, interactifs et gratuits, pour les infirmières, médecins, pharmaciens et étudiants. Rien n'est enregistré ni envoyé.", "Free interactive equivalence calculators and validated withdrawal scales for nurses, physicians, pharmacists and students. Nothing is saved or sent.")}</p></div></section>
+<section class="sec"><div class="wrap">
+<h2 class="group">{T("Calculateurs", "Calculators")}</h2><div class="grid2">{calc_cards()}</div>
+{"".join(f'<h2 class="group">{T("Échelles", "Scales")} — {g}</h2><div class="grid3">' + "".join(scale_card(s) for s in lst) + "</div>" for g, lst in groups.items())}
+</div></section>"""
+    page("tools", T("Outils cliniques : CIWA-Ar, COWS, équivalences | Addicto.ca", "Clinical tools: CIWA-Ar, COWS & equivalence calculators | Addicto.ca"),
+         T("Outils cliniques gratuits : CIWA-Ar, COWS, CIWA-B et 6 autres échelles, calculateurs d'équivalence diazépam et morphine (MME) et verres standard.",
+           "Free clinical tools: CIWA-Ar, COWS, CIWA-B and 6 more scales, diazepam and morphine (MME) equivalence calculators, and a standard drink counter."),
+         body, [crumb], "0.9", "tools")
+
+
+def max_score(s):
+    return sum(max(o["value"] for o in (i.get("options") or s["options"])) for i in s["items"])
+
+
+def band_panel(b):
+    if "note" in b:
+        what = f"<p>{e(loc(b['note']))}</p>"
+    else:
+        what = (("<p class=\"alert\">" + e(T("Risque de convulsions — maintenir les précautions contre les convulsions : ridelles rembourrées, aspiration et oxygène à portée de main, déambulation supervisée. Les convulsions de sevrage peuvent survenir sans avertissement.",
+                                              "Seizure risk — keep seizure precautions in place: padded bed rails, suction and oxygen at hand, supervised ambulation. Withdrawal seizures can occur without warning.")) + "</p>" if b.get("seizure") else "")
+                + f"<h4>{T('Quoi faire', 'What to do')}</h4><ul>" + "".join(f"<li>{e(a)}</li>" for a in b["actions"][L]) + "</ul>"
+                f"<p><strong>{T('Aviser / escalader :', 'Notify / escalate:')}</strong> {e(loc(b['notify']))}</p><p><strong>{T('Surveillance :', 'Monitoring:')}</strong> {e(loc(b['monitoring']))}</p>")
+    return what
+
+
+def scale_page(s):
+    sl = SCALE_SLUG[s["id"]]
+    short, name = loc(s["short"]), loc(s["name"])
+    mx, n = max_score(s), len(s["items"])
+    related = [x for x in C["scales"] if GROUP[x["id"]] == GROUP[s["id"]] and x is not s] or C["scales"][:3]
+    qs = []
+    for i, it in enumerate(s["items"]):
+        opts = it.get("options") or s["options"]
+        hint = f'<p class="hint">{e(loc(it["hint"]))}</p>' if it.get("hint") else ""
+        if s["input"] == "select":
+            qs.append(f'<div class="q q-sel"><label for="q{i}"><span class="n">{i + 1}</span>{e(loc(it["label"]))}</label>'
+                      f'<select id="q{i}" name="q{i}"><option value="">—</option>' + "".join(f'<option value="{o["value"]}">{o["value"]} — {e(loc(o["label"]))}</option>' for o in opts) + "</select></div>")
+        else:
+            row = not it.get("options") and all(len(loc(o["label"])) < 14 for o in opts)
+            qs.append(f'<fieldset class="q"><legend><span class="n">{i + 1}</span>{e(loc(it["label"]))}</legend>{hint}<div class="opts{" opts-row" if row else ""}">'
+                      + "".join(f'<label class="opt"><input type="radio" name="q{i}" value="{o["value"]}"><span class="v">{o["value"]}</span><span class="t">{e(loc(o["label"]))}</span></label>' for o in opts)
+                      + "</div></fieldset>")
+    bands = "".join(f'<div class="sband" data-band data-min="{b["min"]}" data-max="{b["max"]}" hidden><span class="pill t-{b["tone"]}">{e(loc(b["label"]))}</span>{band_panel(b)}</div>' for b in s["bands"])
+    table = "".join(f'<tr><td class="num">{b["min"] if b["min"] == b["max"] else str(b["min"]) + "–" + str(b["max"])}</td><td><span class="pill t-{b["tone"]}">{e(loc(b["label"]))}</span></td><td>'
+                    + (e(loc(b["note"])) if "note" in b else e("; ".join(b["actions"][L][:2]))) + "</td></tr>" for b in s["bands"])
+    nav, crumb = trail((T("Outils cliniques", "Clinical tools"), "tools"), (short, "tool:" + sl))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<span class="tag">{T(*GROUP[s["id"]])}</span>
+<h1>{T(f"Calculateur {e(short)}", f"{e(short)} calculator")}</h1>
+<p class="lede">{e(name)}. {e(loc(s["description"]))}</p>
+<div class="facts"><div><b>{n}</b><span>items</span></div><div><b>0–{mx}</b><span>{T("score", "score range")}</span></div><div><b>{len(s["bands"])}</b><span>{T("niveaux", "risk bands")}</span></div></div></div></section>
+<section class="sec"><div class="wrap doc tool">
+<article>
+ <p class="howto"><strong>{T("Comment coter :", "How to score:")}</strong> {e(loc(s["howTo"]))}</p>
+ <form id="scale" class="scale-form" data-scale data-items="{n}" autocomplete="off">{"".join(qs)}</form>
+ <a class="minibar" href="#result" aria-hidden="true" tabindex="-1">Score <b data-total>0</b> / {mx}</a>
+ <h2 id="interpretation">{T(f"Interprétation du score {e(short)}", f"{e(short)} score interpretation")}</h2>
+ <div class="table"><table><thead><tr><th scope="col">Score</th><th scope="col">{T("Niveau", "Band")}</th><th scope="col">{T("Conduite", "Summary")}</th></tr></thead><tbody>{table}</tbody></table></div>
+ <p class="note">{disclaimer()}</p>
+</article>
+<aside>
+ <div class="card sticky result" id="result" aria-live="polite">
+  <h3>{T("Résultat", "Result")}</h3>
+  <p class="total"><b data-total>0</b> <span class="dim">/ {mx}</span></p>
+  <p class="dim small"><span data-count>0</span> / {n} {T("items cotés", "items scored")}</p>
+  <p class="dim small" data-empty>{T("Cotez les items pour voir le niveau et les interventions.", "Score the items to see the band and actions.")}</p>
+  {bands}
+  <button class="btn btn-ghost btn-sm" type="reset" form="scale">{T("Tout effacer", "Clear all")}</button>
+  <p class="dim small">{T("Rien n'est enregistré ni envoyé.", "Nothing is saved or sent.")}</p>
+ </div>
+ <div class="card"><h3>{T("Échelles liées", "Related scales")}</h3>{"".join(f'<a href="{u("tool:" + SCALE_SLUG[x["id"]])}">{e(loc(x["short"]))}</a>' for x in related)}<a href="{u("tools")}">{T("Tous les outils", "All tools")}</a></div>
+</aside>
+</div></section>"""
+    schema = [crumb, {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": name, "url": SITE + u("tool:" + sl),
+                      "about": {"@type": "MedicalRiskScore", "name": name}, "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"},
+                      "lastReviewed": TODAY, "inLanguage": T("fr-CA", "en-CA"), "description": loc(s["description"])}]
+    page("tool:" + sl, T(f"Calculateur {short} : échelle et interprétation | Addicto.ca", f"{short} calculator: scoring and interpretation | Addicto.ca"),
+         T(f"Calculateur {short} en ligne : {n} items, score de 0 à {mx}, niveau de sévérité et interventions infirmières en direct. Gratuit, rien n'est enregistré.",
+           f"Free online {short} calculator: {n} items, score 0–{mx}, with the severity band and nursing actions shown as you go. Nothing is saved."),
+         body, schema, "0.8", "tools", scripts=("tools.js",))
+
+
+def equiv_page(kind):
+    benzo = kind == "diazepam"
+    rows = C["benzo"] if benzo else C["opioid"]
+    unit = T("mg de diazépam/jour", "mg diazepam/day") if benzo else T("MME/jour", "MME/day")
+    opts = "".join(f'<option value="{x["id"]}" data-r="{x["ratio"]}" data-t="{x["type"]}">{e(x[L])}</option>' for x in rows)
+
+    def factor(x):
+        if x["type"] == "special":
+            return T("Ne pas convertir", "Do not convert")
+        return (f"× {x['ratio']}" if x["type"] == "mul" else f"÷ {x['ratio']}").replace(".", "," if L == "fr" else ".")
+
+    def ex(x):
+        if x["type"] == "special":
+            return "—"
+        v = round(10 / x["ratio"], 2) if x["type"] == "mul" else round(10 * x["ratio"], 2)
+        return f"{fmt(v)} mg ≈ 10 mg {T('de diazépam', 'diazepam') if benzo else T('de morphine orale', 'oral morphine')}"
+    table = "".join(f'<tr><td>{e(x[L])}</td><td class="num">{factor(x)}</td><td>{ex(x)}</td></tr>' for x in rows)
+    if benzo:
+        title, h1 = T("Calculateur d'équivalence diazépam (benzodiazépines)", "Diazepam equivalence calculator for benzodiazepines"), T("Calculateur d'équivalence en diazépam", "Benzodiazepine to diazepam equivalence calculator")
+        lede = T("Entrez chaque benzodiazépine, la dose et le nombre de prises par jour : l'équivalent quotidien en diazépam s'affiche, avec le total. Facteurs du Manuel Ashton (équivalents de 10 mg de diazépam).",
+                 "Enter each benzodiazepine, the dose and the times per day to get the daily diazepam equivalent and the total. Factors from the Ashton Manual (diazepam 10 mg equivalents).")
+        extra = T(f'<h2 id="use">Utilisation clinique</h2><p>L\'équivalence en diazépam sert surtout à planifier une <a href="{u("article:benzodiazepine-dependence-and-tapering")}">diminution graduelle</a> : on passe souvent au diazépam, à longue action, puis on réduit d\'environ 10 % toutes les 1 à 4 semaines. Les symptômes se suivent avec l\'<a href="{u("tool:ciwa-b")}">échelle CIWA-B</a>.</p>',
+                  f'<h2 id="use">Clinical use</h2><p>Diazepam equivalence is mainly used to plan a <a href="{u("article:benzodiazepine-dependence-and-tapering")}">gradual taper</a>: patients are often switched to long-acting diazepam, then reduced by about 10% every 1 to 4 weeks. Symptoms are tracked with the <a href="{u("tool:ciwa-b")}">CIWA-B scale</a>.</p>')
+        desc = T("Convertissez l'alprazolam, le lorazépam, le clonazépam et 13 autres benzodiazépines en équivalent diazépam quotidien (Manuel Ashton). Gratuit, en ligne.",
+                 "Convert alprazolam, lorazepam, clonazepam and 13 other benzodiazepines to the daily diazepam equivalent (Ashton Manual). Free online calculator.")
+        thresholds = ""
+    else:
+        title, h1 = T("Calculateur d'équivalence morphine (MME) des opioïdes", "Opioid morphine equivalent (MME) calculator"), T("Calculateur d'équivalence morphine (MME)", "Opioid to oral morphine equivalent (MME) calculator")
+        lede = T("Entrez chaque opioïde, la dose et le nombre de prises par jour pour obtenir les milligrammes d'équivalent morphine orale par jour (MME). Facteurs du guide clinique du CDC (2022). Timbre de fentanyl : entrez les mcg/h et 1 fois par jour.",
+                 "Enter each opioid, the dose and the times per day to get oral morphine milligram equivalents per day (MME). Factors from the CDC Clinical Practice Guideline (2022). Fentanyl patch: enter mcg/h and 1 time per day.")
+        extra = T(f'<h2 id="use">Seuils de risque</h2><p>Le risque de surdose augmente avec la dose quotidienne : à partir d\'environ 50 MME/jour, réévaluez les bienfaits et les risques et offrez de la <a href="{u("article:naloxone-overdose-response")}">naloxone</a>; évitez d\'augmenter au-delà de 90 MME/jour sans justification. La méthadone et la buprénorphine ne se convertissent pas de façon linéaire — voyez le <a href="{u("article:suboxone-buprenorphine-treatment")}">Suboxone</a> et la <a href="{u("article:methadone-treatment")}">méthadone</a>.</p>',
+                  f'<h2 id="use">Risk thresholds</h2><p>Overdose risk rises with the daily dose: from about 50 MME/day, reassess benefits and risks and offer <a href="{u("article:naloxone-overdose-response")}">naloxone</a>; avoid increasing beyond 90 MME/day without careful justification. Methadone and buprenorphine do not convert linearly — see <a href="{u("article:suboxone-buprenorphine-treatment")}">Suboxone</a> and <a href="{u("article:methadone-treatment")}">methadone</a>.</p>')
+        desc = T("Convertissez l'oxycodone, l'hydromorphone, le fentanyl et d'autres opioïdes en milligrammes d'équivalent morphine orale par jour (CDC 2022). Gratuit.",
+                 "Convert oxycodone, hydromorphone, fentanyl patches and other opioids to oral morphine milligram equivalents per day (CDC 2022). Free online calculator.")
+        thresholds = (f'<p class="alert" data-mme="90" hidden>{T("90 MME/jour ou plus : risque de surdose élevé. Évitez d’augmenter sans justification; offrez de la naloxone.", "90 MME/day or more: high overdose risk. Avoid increasing without justification; offer naloxone.")}</p>'
+                      f'<p class="warn" data-mme="50" hidden>{T("50 MME/jour ou plus : risque accru. Réévaluez et offrez de la naloxone.", "50 MME/day or more: increased risk. Reassess and offer naloxone.")}</p>')
+    nav, crumb = trail((T("Outils cliniques", "Clinical tools"), "tools"), (h1, "tool:" + kind))
+    row = (f'<div class="eq-row" data-row><label><span>{T("Médicament", "Medication")}</span><select name="drug"><option value="">{T("Choisir…", "Choose…")}</option>{opts}</select></label>'
+           f'<label><span>{T("Dose (mg)", "Dose (mg)")}</span><input name="dose" type="number" inputmode="decimal" min="0" step="any"></label>'
+           f'<label><span>{T("Fois / jour", "Times / day")}</span><input name="n" type="number" inputmode="numeric" min="0" step="1" value="1"></label>'
+           f'<output class="eq-out" data-out>—</output><button class="x" type="button" data-remove aria-label="{T("Retirer", "Remove")}">×</button></div>')
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<span class="tag">{T("Calculateur", "Calculator")}</span>
+<h1>{h1}</h1>
+<p class="lede">{lede}</p></div></section>
+<section class="sec"><div class="wrap doc tool">
+<article>
+ <form id="calc" class="calc" data-equiv data-dnc="{T("Ne pas convertir", "Do not convert")}" data-unit="{unit}" autocomplete="off">
+  <div data-rows>{row}</div>
+  <button class="btn btn-ghost btn-sm" type="button" data-add>+ {T("Ajouter un médicament", "Add a medication")}</button>
+ </form>
+ <a class="minibar" href="#result" aria-hidden="true" tabindex="-1">Total <b data-total>0</b> {unit}</a>
+ {extra}
+ <h2 id="table">{T("Tableau des facteurs de conversion", "Conversion factor table")}</h2>
+ <div class="table"><table><thead><tr><th scope="col">{T("Médicament", "Medication")}</th><th scope="col">{T("Facteur", "Factor")}</th><th scope="col">{T("Équivalence", "Equivalent")}</th></tr></thead><tbody>{table}</tbody></table></div>
+ <p class="note">{T("Les équivalences sont approximatives et servent à estimer l'exposition totale seulement — jamais à substituer un médicament dose pour dose; individualisez avec le prescripteur et le pharmacien.", "Equivalences are approximate and estimate total exposure only — never use them to switch one drug for another dose-for-dose; individualize with the prescriber and pharmacist.")} {disclaimer()}</p>
+</article>
+<aside>
+ <div class="card sticky result" id="result" aria-live="polite"><h3>Total</h3><p class="total"><b data-total>0</b> <span class="dim">{unit}</span></p>{thresholds}
+  <button class="btn btn-ghost btn-sm" type="reset" form="calc">{T("Tout effacer", "Clear all")}</button><p class="dim small">{T("Rien n'est enregistré ni envoyé.", "Nothing is saved or sent.")}</p></div>
+ <div class="card"><h3>{T("Autres outils", "Other tools")}</h3><a href="{u("tool:mme" if benzo else "tool:diazepam")}">{T("Équivalence morphine (MME)", "Morphine equivalence (MME)") if benzo else T("Équivalence diazépam", "Diazepam equivalence")}</a><a href="{u("tool:drinks")}">{T("Verres standard", "Standard drinks")}</a><a href="{u("tool:ciwa-b" if benzo else "tool:cows")}">{"CIWA-B" if benzo else "COWS"}</a><a href="{u("tools")}">{T("Tous les outils", "All tools")}</a></div>
+</aside>
+</div></section>"""
+    schema = [crumb, {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": h1, "url": SITE + u("tool:" + kind),
+                      "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"}, "lastReviewed": TODAY, "inLanguage": T("fr-CA", "en-CA")}]
+    page("tool:" + kind, title, desc, body, schema, "0.9", "tools", scripts=("tools.js",))
+
+
+def drinks_page():
+    groups = "".join(f'<fieldset class="dgroup"><legend>{e(loc(g["label"]))}</legend>' + "".join(
+        f'<label class="dr"><span>{e(loc(f["label"]))}<small>{fmt(f["units"])} {T("verre(s) standard", "standard drink(s)")}</small></span><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" data-u="{f["units"]}" aria-label="{e(loc(f["label"]))}"></label>'
+        for f in g["formats"]) + "</fieldset>" for g in C["alcohol"])
+    bands = [(0, 2, "low", T("Risque faible", "Low risk")), (3, 6, "moderate", T("Risque modéré", "Moderate risk")), (7, 9999, "severe", T("Risque de plus en plus élevé", "Increasingly high risk"))]
+    h1 = T("Calculateur de verres standard d'alcool", "Standard drink calculator")
+    nav, crumb = trail((T("Outils cliniques", "Clinical tools"), "tools"), (h1, "tool:drinks"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<span class="tag">{T("Calculateur", "Calculator")}</span>
+<h1>{h1}</h1>
+<p class="lede">{T("Entrez le nombre de chaque format consommé pour obtenir le total en verres standard canadiens (13,45 g d'alcool) et le comparer aux Repères canadiens sur l'alcool et la santé.", "Enter how many of each format were consumed to get the total in Canadian standard drinks (13.45 g of alcohol) and compare it with Canada's Guidance on Alcohol and Health.")}</p></div></section>
+<section class="sec"><div class="wrap doc tool">
+<article>
+ <form id="calc" class="calc" data-drinks autocomplete="off">
+  <label class="period"><span>{T("Période", "Period")}</span><select name="period"><option value="week">{T("Par semaine", "Per week")}</option><option value="day">{T("Par jour", "Per day")}</option></select></label>
+  {groups}
+ </form>
+ <a class="minibar" href="#result" aria-hidden="true" tabindex="-1">Total <b data-total>0</b> {T("verres", "drinks")}</a>
+ <h2 id="guidance">{T("Repères canadiens sur l'alcool et la santé", "Canada's Guidance on Alcohol and Health")}</h2>
+ {chart("alcohol-guidance")}
+ <p>{T(f'Une consommation quotidienne importante peut entraîner un <a href="{u("article:alcohol-withdrawal-symptoms")}">sevrage dangereux</a>. Pour évaluer le risque, utilisez l\'<a href="{u("tool:audit-c")}">AUDIT-C</a> et la <a href="{u("tool:pawss")}">PAWSS</a>; en savoir plus sur le <a href="{u("article:alcohol-use-disorder")}">trouble lié à l\'usage d\'alcool</a>.', f'Heavy daily drinking can lead to <a href="{u("article:alcohol-withdrawal-symptoms")}">dangerous withdrawal</a>. To assess risk, use the <a href="{u("tool:audit-c")}">AUDIT-C</a> and <a href="{u("tool:pawss")}">PAWSS</a>; read about <a href="{u("article:alcohol-use-disorder")}">alcohol use disorder</a>.')}</p>
+ <p class="note">{disclaimer()}</p>
+</article>
+<aside>
+ <div class="card sticky result" id="result" aria-live="polite"><h3>Total</h3>
+  <p class="total"><b data-total>0</b> <span class="dim" data-unit-week>{T("verres / semaine", "drinks / week")}</span><span class="dim" data-unit-day hidden>{T("verres / jour", "drinks / day")}</span></p>
+  <p class="dim small" data-weekly hidden>≈ <b data-week>0</b> {T("verres par semaine", "drinks per week")}</p>
+  {"".join(f'<div class="sband" data-band data-min="{a}" data-max="{b}" hidden><span class="pill t-{t}">{e(lab)}</span></div>' for a, b, t, lab in bands)}
+  <button class="btn btn-ghost btn-sm" type="reset" form="calc">{T("Tout effacer", "Clear all")}</button><p class="dim small">{T("Rien n'est enregistré ni envoyé.", "Nothing is saved or sent.")}</p></div>
+ <div class="card"><h3>{T("Autres outils", "Other tools")}</h3><a href="{u("tool:audit-c")}">AUDIT-C</a><a href="{u("tool:ciwa-ar")}">CIWA-Ar</a><a href="{u("tool:pawss")}">PAWSS</a><a href="{u("tools")}">{T("Tous les outils", "All tools")}</a></div>
+</aside>
+</div></section>"""
+    schema = [crumb, {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": h1, "url": SITE + u("tool:drinks"), "lastReviewed": TODAY, "inLanguage": T("fr-CA", "en-CA")}]
+    page("tool:drinks", T("Calculateur de verres standard d'alcool | Addicto.ca", "Standard drink calculator: beer, wine, spirits | Addicto.ca"),
+         T("Convertissez la bière, le vin, les spiritueux et les prêts-à-boire en verres standard canadiens et comparez aux repères canadiens de 2023 sur l'alcool.",
+           "Convert beer, wine, spirits and coolers into Canadian standard drinks and compare your weekly total with Canada's 2023 Guidance on Alcohol and Health."),
+         body, schema, "0.8", "tools", scripts=("tools.js",))
+
+
+def timelines_page():
+    cards = []
+    for x in C["drugs"]:
+        t = x["timeline"]
+        watch = x["watchFor"][L]
+        cards.append(f"""<article class="card drug" id="{x['id']}"><div class="drug-head"><h2>{e(loc(x['name']))}</h2><span class="tag">{e(loc(x['drugClass']))}</span></div>
+<p class="risk"><strong>{T("Risque principal :", "Main risk:")}</strong> {e(loc(x['risk']))}</p>
+<div class="timeline"><div><span>{T("Début", "Starts")}</span>{e(loc(t['onset']))}</div><div><span>{T("Pic", "Peaks")}</span>{e(loc(t['peak']))}</div><div><span>{T("Durée", "Lasts")}</span>{e(loc(t['duration']))}</div></div>
+<div class="cols"><div><h3>{T("Effets", "Effects")}</h3><ul>{"".join(f"<li>{e(i)}</li>" for i in x['effects'][L])}</ul></div>
+<div><h3>{T("Sevrage", "Withdrawal")}</h3><p>{e(loc(x['withdrawal']))}</p></div>
+<div><h3>{T("À surveiller", "Watch for")}</h3>{"<ul>" + "".join(f"<li>{e(i)}</li>" for i in watch) + "</ul>" if isinstance(watch, list) else f"<p>{e(watch)}</p>"}</div></div></article>""")
+    h1 = T("Délais de sevrage des drogues et signes à surveiller", "Drug withdrawal timelines and what to watch for")
+    nav, crumb = trail((T("Outils cliniques", "Clinical tools"), "tools"), (T("Délais de sevrage", "Withdrawal timelines"), "tool:timelines"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<h1>{h1}</h1>
+<p class="lede">{T("Quand le sevrage commence, culmine et se résorbe pour la cocaïne, le cannabis, les hallucinogènes, les amphétamines, les solvants, le GHB et le PCP — avec les principaux risques et les signes qui exigent une escalade.", "When withdrawal starts, peaks and settles for cocaine, cannabis, hallucinogens, amphetamines, inhalants, GHB and PCP — with the main risks and the signs that need escalation.")}</p>
+<nav class="chips" aria-label="{T("Substances", "Substances")}">{"".join(f'<a href="#{x["id"]}">{e(loc(x["name"]))}</a>' for x in C["drugs"])}</nav></div></section>
+<section class="sec"><div class="wrap stack">{"".join(cards)}<p class="note">{T(f'Pour l\'alcool et les opioïdes, voyez le <a href="{u("article:alcohol-withdrawal-symptoms")}">sevrage d\'alcool</a> et le <a href="{u("article:opioid-withdrawal-timeline")}">sevrage d\'opioïdes</a>.', f'For alcohol and opioids, see <a href="{u("article:alcohol-withdrawal-symptoms")}">alcohol withdrawal</a> and <a href="{u("article:opioid-withdrawal-timeline")}">opioid withdrawal</a>.')} {disclaimer()}</p></div></section>"""
+    page("tool:timelines", T("Délais de sevrage : cocaïne, cannabis, GHB et plus | Addicto.ca", "Drug withdrawal timelines: cocaine, cannabis, GHB & more | Addicto.ca"),
+         T("Début, pic et durée du sevrage de la cocaïne, du cannabis, des hallucinogènes, des amphétamines, des solvants, du GHB et du PCP, et signes d'alerte.",
+           "Withdrawal onset, peak and duration for cocaine, cannabis, hallucinogens, amphetamines, inhalants, GHB and PCP, with main risks and warning signs."),
+         body, [crumb], "0.7", "tools")
+
+
+# ---------- about, contact, privacy, sitemap ----------
+def about():
+    nav, crumb = trail((T("À propos", "About"), "about"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<h1>{T("À propos d'", "About ")}{BRAND}</h1><p class="lede">{T(f"{BRAND} aide les personnes au Canada à trouver des services en dépendance, à comprendre la consommation et ses traitements, et offre aux cliniciens des outils d'évaluation rapides et validés.", f"{BRAND} helps people in Canada find addiction services, understand substance use and its treatments, and gives clinicians fast, validated assessment tools.")}</p></div></section>
+<section class="sec"><div class="wrap narrow prose">
+<h2>{T("Ce que nous faisons", "What we do")}</h2><ul><li><strong>{T("Trouver de l'aide", "Find help")} :</strong> {T("une page pour chaque province, territoire et grande ville, avec les lignes d'aide publiques, la désintoxication, la thérapie et le soutien à long terme.", "a page for every province, territory and major city listing public helplines, detox, rehab and long-term support.")}</li>
+<li><strong>{T("Comprendre", "Understand")} :</strong> {T("des articles clairs sur la crise des opioïdes, l'alcool, les stimulants, le cannabis, les benzodiazépines et les traitements comme le Suboxone et la méthadone.", "plain-language articles on the opioid crisis, alcohol, stimulants, cannabis, benzodiazepines and treatments such as Suboxone and methadone.")}</li>
+<li><strong>{T("Évaluer", "Assess")} :</strong> {T("des calculateurs gratuits et neuf échelles de sevrage validées, en français et en anglais.", "free calculators and nine validated withdrawal scales, in French and English.")}</li></ul>
+<h2>{T("Notre façon d'écrire", "How we write")}</h2><p>{T("Le contenu s'appuie sur les lignes directrices cliniques canadiennes (CRISM, CCDUS), l'Agence de la santé publique du Canada, l'Organisation mondiale de la Santé et la recherche évaluée par les pairs, citées sur chaque page. Nous listons d'abord les services publics et n'acceptons aucun paiement pour une inscription.", "Content is based on Canadian clinical guidelines (CRISM, CCSA), the Public Health Agency of Canada, the World Health Organization and peer-reviewed research, cited on each page. We list public services first and do not accept payment for listings.")}</p>
+<h2>{T("Sources cliniques des outils", "Clinical sources for the tools")}</h2><ul>
+<li>Sullivan JT et al. CIWA-Ar. Br J Addict. 1989.</li><li>Busto UE et al. CIWA-B. J Clin Psychopharmacol. 1989.</li><li>Wesson DR, Ling W. COWS. J Psychoactive Drugs. 2003.</li>
+<li>Handelsman L et al. SOWS. Am J Drug Alcohol Abuse. 1987.</li><li>Maldonado JR et al. PAWSS. Alcohol. 2014.</li><li>Bush K et al. AUDIT-C. Arch Intern Med. 1998.</li>
+<li>Ewing JA. CAGE. JAMA. 1984.</li><li>Allsop DJ et al. Cannabis Withdrawal Scale. Drug Alcohol Depend. 2011.</li><li>Hughes JR, Hatsukami D. MNWS. Arch Gen Psychiatry. 1986.</li>
+<li>Ashton CH. Benzodiazepines: How They Work and How to Withdraw. 2002.</li><li>Dowell D et al. CDC Clinical Practice Guideline for Prescribing Opioids for Pain, 2022. MMWR.</li></ul>
+<h2>{T("Important", "Important")}</h2><p>{disclaimer()}</p>
+<div class="actions"><a class="btn" href="{u("provinces")}">{T("Trouver de l'aide", "Find help")}</a><a class="btn btn-ghost" href="{u("contact")}">{T("Nous joindre", "Contact us")}</a></div></div></section>"""
+    page("about", T("À propos d'Addicto.ca — qui nous sommes", "About Addicto.ca — who we are and how we write"),
+         T("Qui nous sommes, notre façon d'écrire et les lignes directrices et recherches derrière les ressources, articles et outils cliniques d'Addicto.ca.",
+           "Who we are, how we write and the guidelines and research behind Addicto.ca's addiction resources, articles and clinical tools."),
+         body, [crumb], "0.5", "about")
+
+
+def contact():
+    mail = lambda subj: f"mailto:{EMAIL}?subject=" + subj.replace(" ", "%20")
+    nav, crumb = trail(("Contact", "contact"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<h1>{T("Joindre ", "Contact ")}{BRAND}</h1><p class="lede">{T("Une question, une correction ou une ressource à ajouter? Écrivez-nous — nous lisons chaque message.", "Questions, corrections or a resource we should list? Email us — we read every message.")}</p></div></section>
+<section class="sec"><div class="wrap narrow">
+<div class="callout warn">{icon("phone")}<div><b>{T("Cette boîte n'est pas surveillée pour les urgences.", "This inbox is not monitored for emergencies.")}</b><span>{T(f'Si vous ou une autre personne êtes en danger, composez le 911. En cas de crise suicidaire : 988, ou 811 (option 2) au Québec. Pour trouver un traitement, consultez la <a href="{u("provinces")}">page de votre province</a>.', f'If you or someone else is in danger, call 911. For a suicidal crisis, call or text 988 (811, option 2, in Quebec). To find treatment, see your <a href="{u("provinces")}">province page</a>.')}</span></div></div>
+<div class="grid2 mt">
+ <a class="card link" href="{mail(T("Question", "Question"))}"><h3>{T("Questions générales", "General questions")}</h3><p>{T("Sur le site, les articles ou les outils cliniques.", "About the site, the articles or the clinical tools.")}</p><span class="more">{EMAIL} →</span></a>
+ <a class="card link" href="{mail(T("Suggérer une ressource", "Suggest a resource"))}"><h3>{T("Suggérer une ressource", "Suggest a resource")}</h3><p>{T("Un service public ou agréé à ajouter dans votre province ou votre ville.", "A public or accredited service we should list in your province or city.")}</p><span class="more">{T("Écrivez-nous", "Email us")} →</span></a>
+ <a class="card link" href="{mail(T("Correction", "Correction"))}"><h3>{T("Signaler une erreur", "Report an error")}</h3><p>{T("Un numéro périmé, un lien brisé ou une correction clinique.", "An outdated phone number, a broken link or a clinical correction.")}</p><span class="more">{T("Écrivez-nous", "Email us")} →</span></a>
+ <a class="card link" href="{mail(T("Partenariat", "Partnership"))}"><h3>{T("Cliniciens et organismes", "Clinicians and organizations")}</h3><p>{T("Commentaires sur les outils, ou leur utilisation dans votre service.", "Feedback on the tools, or using them in your service.")}</p><span class="more">{T("Écrivez-nous", "Email us")} →</span></a>
+</div>
+<p class="dim mt">{T("Merci de ne pas envoyer de renseignements personnels sur la santé par courriel.", "Please don't send personal health information by email.")}</p></div></section>"""
+    page("contact", T("Nous joindre — Addicto.ca", "Contact Addicto.ca"),
+         T(f"Joignez Addicto.ca pour poser une question, suggérer une ressource en dépendance ou signaler une correction. Courriel : {EMAIL}.",
+           f"Contact Addicto.ca to ask a question, suggest an addiction resource or report a correction. Email {EMAIL}."),
+         body, [crumb, {"@context": "https://schema.org", "@type": "ContactPage", "name": T("Nous joindre", "Contact Addicto.ca"), "url": SITE + u("contact")}], "0.4", "contact")
+
+
+def privacy():
+    nav, crumb = trail((T("Confidentialité", "Privacy"), "privacy"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<h1>{T("Confidentialité", "Privacy")}</h1><p class="lede">{T("Addicto.ca ne recueille rien.", "Addicto.ca collects nothing.")}</p></div></section>
+<section class="sec"><div class="wrap narrow prose">
+<ul><li><strong>{T("Aucun compte.", "No account.")}</strong> {T("Il n'y a rien à créer.", "There is nothing to sign up for.")}</li>
+<li><strong>{T("Aucun suivi.", "No tracking.")}</strong> {T("Aucun outil d'analyse, de publicité ni script tiers. La politique de sécurité des pages bloque toute connexion vers un autre site.", "No analytics, advertising or third-party scripts. The pages' security policy blocks connections to any other site.")}</li>
+<li><strong>{T("Aucune donnée de patient ne quitte l'appareil.", "No patient data leaves the device.")}</strong> {T("Les scores et calculs existent seulement dans la page ouverte et s'effacent avec « Tout effacer » ou en la fermant.", "Scores and calculations exist only in the open page and are cleared with “Clear all” or by closing it.")}</li>
+<li><strong>{T("Une seule préférence est enregistrée sur votre appareil :", "One preference is saved on your device:")}</strong> {T("votre thème (jour ou nuit).", "your theme (day or night).")}</li></ul>
+<p>{T("Dernière mise à jour", "Last updated")} {TODAY}.</p></div></section>"""
+    page("privacy", T("Confidentialité — Addicto.ca ne recueille aucune donnée", "Privacy — Addicto.ca collects no data"),
+         T("Addicto.ca n'a aucun compte, aucun suivi et n'envoie aucune donnée de patient. Seul votre choix de thème est enregistré sur votre appareil.",
+           "Addicto.ca has no account, no tracking and sends no patient data anywhere. Only your theme choice is saved on your device."),
+         body, [crumb], "0.3")
+
+
+def sitemap_page():
+    groups = [(T("Pages principales", "Main pages"), [("home", T("Accueil", "Home")), ("provinces", T("Trouver de l'aide", "Find help")), ("articles", "Articles"), ("tools", T("Outils cliniques", "Clinical tools")), ("about", T("À propos", "About")), ("contact", "Contact"), ("privacy", T("Confidentialité", "Privacy"))])]
+    for p in PROVINCES:
+        q = prov(p["slug"])
+        groups.append((q["name"], [("province:" + q["key"], q["name"])] + [(f"city:{q['key']}:{c['slug']}", cname(c)) for c in CITIES[q["key"]]]))
+    groups.append(("Articles", [("article:" + a["slug"], art(a["slug"])["title"]) for a in ARTICLES]))
+    groups.append((T("Outils cliniques", "Clinical tools"), [("tool:diazepam", T("Équivalence diazépam", "Diazepam equivalence")), ("tool:mme", T("Équivalence morphine (MME)", "Morphine equivalence (MME)")),
+                   ("tool:drinks", T("Verres standard", "Standard drinks")), ("tool:timelines", T("Délais de sevrage", "Withdrawal timelines"))]
+                   + [("tool:" + SCALE_SLUG[s["id"]], loc(s["name"])) for s in C["scales"]]))
+    nav, crumb = trail((T("Plan du site", "Sitemap"), "sitemap"))
+    body = f"""<section class="page-head"><div class="wrap">{nav}<h1>{T("Plan du site", "Sitemap")}</h1><p class="lede">{T("Toutes les pages d'", "Every page on ")}{BRAND}.</p></div></section>
+<section class="sec"><div class="wrap sitemap">{"".join(f'<div><h2>{e(g)}</h2><ul>' + "".join(f'<li><a href="{u(k)}">{e(t)}</a></li>' for k, t in items) + "</ul></div>" for g, items in groups)}</div></section>"""
+    page("sitemap", T("Plan du site | Addicto.ca", "Sitemap | Addicto.ca"),
+         T("Toutes les pages d'Addicto.ca : ressources par province et par ville, articles sur la dépendance et le traitement, et outils cliniques.",
+           "All pages on Addicto.ca: resources by province and city, articles on addiction and treatment, and clinical tools."),
+         body, [crumb], "0.3")
+
+
+def notfound():
+    doc = f"""<!doctype html><html lang="fr-CA" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Page introuvable — Page not found | Addicto.ca</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js"></script></head><body><main id="main">
+<section class="page-head center"><div class="wrap"><a class="brand" href="/">{LOGO_MARK}<span>addicto<b>.ca</b></span></a>
+<h1>Page introuvable</h1><p class="lede">La page demandée n'existe pas ou a été déplacée.</p>
+<div class="actions"><a class="btn" href="/">Accueil</a><a class="btn btn-ghost" href="/provinces/">Trouver de l'aide</a><a class="btn btn-ghost" href="/outils/">Outils cliniques</a></div>
+<p class="lede mt" lang="en">Page not found. <a href="/en/">English home</a> · <a href="/en/provinces/">Find help</a> · <a href="/en/tools/">Clinical tools</a></p>
+<p class="dim">Urgence / Emergency : <a href="tel:911">911</a> · Crise / Crisis : <a href="tel:988">988</a> (Québec : <a href="tel:811">811</a>)</p></div></section></main></body></html>
+"""
+    open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(doc)
+
+
+def redirect(old, new):
+    """Old English URL -> new page (GitHub Pages has no server redirects)."""
+    out = os.path.join(ROOT, old, "index.html")
+    if os.path.exists(out):
+        return  # a real page lives here
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w", encoding="utf-8").write(
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | Addicto.ca</title><meta name="robots" content="noindex">'
+        f'<link rel="canonical" href="{SITE}{new}"><meta http-equiv="refresh" content="0; url={new}"></head>'
+        f'<body><p>This page has moved: <a href="{new}">{SITE}{new}</a></p></body></html>\n')
+
+
+# ---------- build ----------
+GENERATED = ["provinces", "articles", "outils", "en", "a-propos", "contact", "confidentialite", "plan-du-site",
+             "tools", "scales", "calculators", "substances", "about", "privacy", "sitemap", os.path.join("assets", "img")]
+for d in GENERATED:
+    shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
+os.makedirs(os.path.join(ROOT, "assets", "img"))
+
+for L in ("fr", "en"):
+    for a in ARTICLES:
+        x = art(a["slug"])
+        assert all(s in ART for s in x["related"]), a["slug"]
+        open(os.path.join(ROOT, "assets", "img", x["slug"] + ".svg"), "w", encoding="utf-8").write(cover_svg(x))
+    home(); provinces_index()
+    for p in PROVINCES:
+        province_page(p["slug"])
+        for c in CITIES[p["slug"]]:
+            city_page(p["slug"], c)
+    articles_index(); [article_page(a["slug"], i) for i, a in enumerate(ARTICLES)]
+    tools_hub(); [scale_page(s) for s in C["scales"]]; equiv_page("diazepam"); equiv_page("mme"); drinks_page(); timelines_page()
+    about(); contact(); privacy(); sitemap_page()
+notfound()
+
+# old English URLs from the first version of the site
+L = "en"
+for k, new in [("scales", "tools"), ("calculators", "tools"), ("substances", "tool:timelines"), ("about", "about"), ("privacy", "privacy"), ("sitemap", "sitemap"), ("tools", "tools")]:
+    redirect(k, u(new))
+for s in C["scales"]:
+    redirect(f"scales/{SCALE_SLUG[s['id']]}", u("tool:" + SCALE_SLUG[s["id"]]))
+for k in list(CALC) + list(SCALE_SLUG.values()):
+    redirect(f"tools/{tool_slug(k, 'en')}", u("tool:" + k))
+for p in PROVINCES:
+    redirect(f"provinces/{p['slug']}", u("province:" + p["slug"]))
+for a in ARTICLES:
+    redirect(f"articles/{a['slug']}", u("article:" + a["slug"]))
+
+for b in BAD:
+    print("SEO LENGTH", b)
+assert not BAD, f"{len(BAD)} titles/descriptions out of range"
+alt = lambda k: "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}/{path(k, lg)}"/>' for h, lg in (("fr-CA", "fr"), ("en-CA", "en"), ("x-default", "fr")))
+open(os.path.join(ROOT, "sitemap.xml"), "w").write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+    + "".join(f"  <url><loc>{SITE}/{path(k, lg)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority>{alt(k)}</url>\n" for k, pr in pages for lg in ("fr", "en"))
+    + "</urlset>\n")
+open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+print(f"{len(pages)} pages x 2 languages written")
