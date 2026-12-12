@@ -1,6 +1,6 @@
 {
-  "name": "WithdrawCheck",
-  "short_name": "WithdrawCheck",
+  "name": "Addicto",
+  "short_name": "Addicto",
   "description": "Bilingual withdrawal assessment: substance calculators and withdrawal scales. Works offline.",
   "start_url": "./",
   "scope": "./",

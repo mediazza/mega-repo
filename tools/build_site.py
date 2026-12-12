@@ -1,4 +1,4 @@
-"""Generate the WithdrawCheck marketing/reference website from tools/content.json.
+"""Generate the Addicto marketing/reference website from tools/content.json.
 
 Run from the repo root:  python3 tools/build_site.py
 Content (scales, substances, conversion tables) comes from the app's own data,
@@ -8,8 +8,8 @@ import json, os, html
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://withdrawcheck.nurseer.com"
-APP = "withdrawcheck/"
+SITE = "https://addicto.nurseer.com"
+APP = "app/"
 C = json.load(open(os.path.join(ROOT, "tools", "content.json"), encoding="utf-8"))
 TODAY = date.today().isoformat()
 
@@ -18,7 +18,7 @@ SLUG = {"ciwa-ar": "ciwa-ar", "ciwa-b": "ciwa-b", "cows": "cows", "pawss": "paws
 GROUP = {"ciwa-ar": "Alcohol", "ciwa-b": "Benzodiazepines", "cows": "Opioids", "pawss": "Alcohol", "auditc": "Alcohol",
          "cage": "Alcohol", "sows": "Opioids", "cws": "Cannabis", "mnws": "Nicotine"}
 TONE = {"low": "Low", "moderate": "Moderate", "high": "High", "severe": "Severe"}
-DISCLAIMER = ("Supporting guidance only. WithdrawCheck never replaces clinical judgment, a prescriber's order "
+DISCLAIMER = ("Supporting guidance only. Addicto never replaces clinical judgment, a prescriber's order "
               "or your facility's own protocol.")
 
 e = lambda s: html.escape(str(s), quote=True)
@@ -54,7 +54,7 @@ def page(path, title, desc, body, schema=(), priority="0.7", active=""):
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0b1220">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="WithdrawCheck">
+<meta property="og:site_name" content="Addicto">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/{path}">
@@ -62,8 +62,8 @@ def page(path, title, desc, body, schema=(), priority="0.7", active=""):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{r}withdrawcheck/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{r}withdrawcheck/icon-180.png">
+<link rel="icon" href="{r}app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{r}app/icon-180.png">
 <link rel="stylesheet" href="{r}assets/site.css">
 <script src="{r}assets/site.js"></script>
 {"".join(ld(s) for s in schema)}
@@ -72,7 +72,7 @@ def page(path, title, desc, body, schema=(), priority="0.7", active=""):
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
  <div class="wrap bar">
-  <a class="brand" href="{r}" aria-label="WithdrawCheck home"><span class="mark" aria-hidden="true">W</span>WithdrawCheck</a>
+  <a class="brand" href="{r}" aria-label="Addicto home"><span class="mark" aria-hidden="true">A</span>Addicto</a>
   <nav class="links" aria-label="Main">{links}</nav>
   <div class="bar-end">
    <button class="theme" type="button" data-theme-toggle aria-label="Switch between dark and day theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
@@ -86,12 +86,12 @@ def page(path, title, desc, body, schema=(), priority="0.7", active=""):
 </main>
 <footer class="foot">
  <div class="wrap foot-grid">
-  <div><a class="brand" href="{r}"><span class="mark" aria-hidden="true">W</span>WithdrawCheck</a>
+  <div><a class="brand" href="{r}"><span class="mark" aria-hidden="true">A</span>Addicto</a>
    <p class="dim">Free bilingual (English / Français) withdrawal assessment for nurses and clinicians. Works offline.</p></div>
   <div><h2>Scales</h2>{"".join(f'<a href="{r}scales/{SLUG[s["id"]]}/">{e(en(s["short"]))}</a>' for s in C["scales"][:5])}<a href="{r}scales/">All scales</a></div>
   <div><h2>Reference</h2><a href="{r}calculators/">Conversion calculators</a><a href="{r}substances/">Withdrawal timelines</a><a href="{r}about/">About &amp; sources</a><a href="{r}privacy/">Privacy</a></div>
  </div>
- <div class="wrap fine"><p>{DISCLAIMER}</p><p>© {date.today().year} WithdrawCheck</p></div>
+ <div class="wrap fine"><p>{DISCLAIMER}</p><p>© {date.today().year} Addicto</p></div>
 </footer>
 </body>
 </html>
@@ -160,10 +160,10 @@ def home():
              ("English & Français", "Fully bilingual. Switch language at any time; the app remembers your choice."),
              ("Works offline", "Install it on a phone or computer and it keeps working with no signal — on any unit, at any hour."),
              ("Private by design", "No account, no tracking, no data sent anywhere. Answers stay on the device and clear with one tap.")]
-    faq = [("Is WithdrawCheck free?", "Yes. It is free to use in any browser and free to install on a phone or computer."),
+    faq = [("Is Addicto free?", "Yes. It is free to use in any browser and free to install on a phone or computer."),
            ("Does it store patient information?", "No. There is no account and nothing is sent to a server. Answers stay on the device you are using and are cleared with “Clear all”."),
            ("Which scale should I use for alcohol withdrawal?", "Use PAWSS to predict who is at risk before withdrawal starts, and CIWA-Ar to measure and treat withdrawal once it begins. AUDIT-C and CAGE are screening tools for hazardous drinking."),
-           ("When is a patient ready for buprenorphine?", "Most protocols start buprenorphine when the COWS score is 8 or more (often 8–12) with objective signs of withdrawal. WithdrawCheck shows a readiness check under the COWS calculator; always confirm with the prescriber."),
+           ("When is a patient ready for buprenorphine?", "Most protocols start buprenorphine when the COWS score is 8 or more (often 8–12) with objective signs of withdrawal. Addicto shows a readiness check under the COWS calculator; always confirm with the prescriber."),
            ("Where do the conversion factors come from?", "Benzodiazepines use the Ashton Manual diazepam 10 mg equivalents; opioids use the CDC 2022 oral morphine milligram equivalent factors. Equivalences are approximate and estimate total exposure only."),
            ("Can I use it offline?", "Yes. Open the tool once, then add it to your home screen (iPhone: Share → Add to Home Screen; Android/desktop: Install app). It then works without internet.")]
     body = f"""
@@ -172,11 +172,11 @@ def home():
   <div>
    <p class="eyebrow">Free · Bilingual · Offline</p>
    <h1>Withdrawal assessment, scored and explained at the bedside</h1>
-   <p class="lede">WithdrawCheck brings nine validated withdrawal scales and the key substance calculators into one fast tool — with the risk band, nursing actions and reassessment interval at every score.</p>
+   <p class="lede">Addicto brings nine validated withdrawal scales and the key substance calculators into one fast tool — with the risk band, nursing actions and reassessment interval at every score.</p>
    <div class="actions">{cta(r)}<a class="btn btn-ghost" href="scales/">Browse the scales</a></div>
    <ul class="ticks"><li>CIWA-Ar · COWS · CIWA-B</li><li>No account, no tracking</li><li>English &amp; Français</li></ul>
   </div>
-  <figure class="phone"><img src="assets/app-screen.jpg" width="390" height="844" alt="WithdrawCheck showing the COWS opioid withdrawal scale with a live total score"></figure>
+  <figure class="phone"><img src="assets/app-screen.jpg" width="390" height="844" alt="Addicto showing the COWS opioid withdrawal scale with a live total score"></figure>
  </div>
 </section>
 
@@ -189,7 +189,7 @@ def home():
 
 <section class="sec">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Why WithdrawCheck</p><h2>Everything you need for a withdrawal assessment</h2></div>
+  <div class="sec-head"><p class="eyebrow">Why Addicto</p><h2>Everything you need for a withdrawal assessment</h2></div>
   <div class="grid3">{"".join(f'<div class="card"><h3>{e(t)}</h3><p>{e(x)}</p></div>' for t, x in feats)}</div>
  </div>
 </section>
@@ -227,14 +227,14 @@ def home():
  <div class="wrap cta-band"><h2>Ready for your next assessment?</h2><p>Free, bilingual and offline. No sign-up.</p>{cta(r)}</div>
 </section>"""
     schema = [
-        {"@context": "https://schema.org", "@type": "WebSite", "name": "WithdrawCheck", "url": SITE + "/", "inLanguage": ["en", "fr"]},
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "WithdrawCheck", "url": SITE + "/" + APP,
+        {"@context": "https://schema.org", "@type": "WebSite", "name": "Addicto", "url": SITE + "/", "inLanguage": ["en", "fr"]},
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "Addicto", "url": SITE + "/" + APP,
          "applicationCategory": "HealthApplication", "operatingSystem": "Any (web browser), iOS, Android, Windows, macOS",
          "inLanguage": ["en", "fr"], "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"},
          "description": "Bilingual withdrawal assessment tool with CIWA-Ar, COWS, CIWA-B and six more scales plus substance conversion calculators. Works offline."},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
-    page("", "WithdrawCheck — CIWA-Ar, COWS & withdrawal scales calculator for nurses",
+    page("", "Addicto — CIWA-Ar, COWS & withdrawal scales calculator for nurses",
          "Free bilingual withdrawal assessment tool: CIWA-Ar, COWS, CIWA-B, PAWSS, AUDIT-C, CAGE, SOWS, cannabis and nicotine scales, plus benzodiazepine and opioid conversion. Works offline.",
          body, schema, "1.0")
 
@@ -253,7 +253,7 @@ def scales_index():
 <section class="sec"><div class="wrap">
 {"".join(f'<h2 class="group">{g}</h2><div class="grid3">' + "".join(scale_card(r, s) for s in lst) + "</div>" for g, lst in groups.items())}
 </div></section>"""
-    page("scales/", "Withdrawal scales: CIWA-Ar, COWS, CIWA-B, PAWSS, SOWS & more | WithdrawCheck",
+    page("scales/", "Withdrawal scales: CIWA-Ar, COWS, CIWA-B, PAWSS, SOWS & more | Addicto",
          "Every validated withdrawal and screening scale in one place: CIWA-Ar, CIWA-B, COWS, PAWSS, AUDIT-C, CAGE, SOWS, Cannabis Withdrawal Scale and Minnesota Nicotine Withdrawal Scale.",
          body, [crumbs([("Home", ""), ("Scales", "scales/")])], "0.9", "scales/")
 
@@ -288,7 +288,7 @@ def scale_page(s):
               {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": name, "url": f"{SITE}/scales/{slug}/",
                "about": {"@type": "MedicalRiskScore", "name": name}, "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"},
                "lastReviewed": TODAY, "inLanguage": "en", "description": en(s["description"])}]
-    page(f"scales/{slug}/", f"{short} — score calculator, items & interpretation | WithdrawCheck",
+    page(f"scales/{slug}/", f"{short} — score calculator, items & interpretation | Addicto",
          f"{name}: {len(s['items'])} items, score 0–{mx}. {en(s['description'])}"[:300], body, schema, "0.8", "scales/")
 
 
@@ -316,7 +316,7 @@ def calculators():
     body = f"""<section class="page-head"><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="{r}">Home</a> / <span>Calculators</span></nav>
 <h1>Substance conversion calculators</h1>
-<p class="lede">Standard drinks, benzodiazepine to diazepam equivalents and opioid to oral morphine milligram equivalents (MME) — the reference tables behind the WithdrawCheck calculators.</p>
+<p class="lede">Standard drinks, benzodiazepine to diazepam equivalents and opioid to oral morphine milligram equivalents (MME) — the reference tables behind the Addicto calculators.</p>
 <div class="actions">{cta(r, "Use the calculators")}</div></div></section>
 <section class="sec"><div class="wrap doc">
 <article>
@@ -336,8 +336,8 @@ def calculators():
     schema = [crumbs([("Home", ""), ("Calculators", "calculators/")]),
               {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": "Substance conversion calculators", "url": f"{SITE}/calculators/",
                "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"}, "lastReviewed": TODAY}]
-    page("calculators/", "Benzodiazepine equivalence, opioid MME & standard drink tables | WithdrawCheck",
-         "Benzodiazepine to diazepam equivalence (Ashton Manual), opioid to oral morphine milligram equivalents (CDC 2022) and standard drink tables used in the WithdrawCheck calculators.",
+    page("calculators/", "Benzodiazepine equivalence, opioid MME & standard drink tables | Addicto",
+         "Benzodiazepine to diazepam equivalence (Ashton Manual), opioid to oral morphine milligram equivalents (CDC 2022) and standard drink tables used in the Addicto calculators.",
          body, schema, "0.8", "calculators/")
 
 
@@ -359,7 +359,7 @@ def substances():
 <p class="lede">When withdrawal starts, peaks and settles for cocaine, cannabis, hallucinogens, amphetamines, inhalants, GHB and PCP — with the main risks and the signs that need escalation.</p>
 <nav class="chips" aria-label="Substances">{"".join(f'<a href="#{x["id"]}">{e(en(x["name"]))}</a>' for x in C["drugs"])}</nav></div></section>
 <section class="sec"><div class="wrap stack">{"".join(cards)}<p class="note">{DISCLAIMER}</p></div></section>"""
-    page("substances/", "Drug withdrawal timelines: cocaine, cannabis, amphetamines, GHB & more | WithdrawCheck",
+    page("substances/", "Drug withdrawal timelines: cocaine, cannabis, amphetamines, GHB & more | Addicto",
          "Withdrawal onset, peak and duration for cocaine, cannabis, hallucinogens, amphetamines, inhalants, GHB and PCP, with effects, main risks and warning signs for nurses.",
          body, [crumbs([("Home", ""), ("Substances", "substances/")])], "0.7", "substances/")
 
@@ -367,10 +367,10 @@ def substances():
 def about():
     r = "../"
     body = f"""<section class="page-head"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="{r}">Home</a> / <span>About</span></nav>
-<h1>About WithdrawCheck</h1><p class="lede">A free, bilingual bedside tool that helps nurses and clinicians assess substance withdrawal consistently and act on the result.</p></div></section>
+<h1>About Addicto</h1><p class="lede">A free, bilingual bedside tool that helps nurses and clinicians assess substance withdrawal consistently and act on the result.</p></div></section>
 <section class="sec"><div class="wrap narrow prose">
 <h2>Who it is for</h2><p>Nurses, physicians, pharmacists and students working in emergency, inpatient, detox, mental health and community settings who assess or monitor withdrawal.</p>
-<h2>What it does</h2><p>WithdrawCheck scores nine validated scales, shows the risk band with nursing interventions, notification and monitoring guidance, and converts substance use into standard units: standard drinks, diazepam equivalents and oral morphine equivalents.</p>
+<h2>What it does</h2><p>Addicto scores nine validated scales, shows the risk band with nursing interventions, notification and monitoring guidance, and converts substance use into standard units: standard drinks, diazepam equivalents and oral morphine equivalents.</p>
 <h2>Sources</h2><ul>
 <li>Sullivan JT et al. Assessment of alcohol withdrawal: the revised Clinical Institute Withdrawal Assessment for Alcohol scale (CIWA-Ar). Br J Addict. 1989.</li>
 <li>Busto UE et al. A clinical scale to assess benzodiazepine withdrawal (CIWA-B). J Clin Psychopharmacol. 1989.</li>
@@ -385,29 +385,29 @@ def about():
 <li>Dowell D et al. CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022. MMWR.</li></ul>
 <h2>Important</h2><p>{DISCLAIMER} Conversion factors are approximate. Follow your facility's protocol and confirm medication decisions with the prescriber and pharmacist.</p>
 <div class="actions">{cta(r)}</div></div></section>"""
-    page("about/", "About WithdrawCheck — purpose, audience and clinical sources",
-         "Who WithdrawCheck is for, what it does and the published sources behind its withdrawal scales and conversion factors.",
+    page("about/", "About Addicto — purpose, audience and clinical sources",
+         "Who Addicto is for, what it does and the published sources behind its withdrawal scales and conversion factors.",
          body, [crumbs([("Home", ""), ("About", "about/")])], "0.5", "about/")
 
 
 def privacy():
     r = "../"
     body = f"""<section class="page-head"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="{r}">Home</a> / <span>Privacy</span></nav>
-<h1>Privacy</h1><p class="lede">WithdrawCheck collects nothing.</p></div></section>
+<h1>Privacy</h1><p class="lede">Addicto collects nothing.</p></div></section>
 <section class="sec"><div class="wrap narrow prose">
 <ul><li><strong>No account.</strong> There is nothing to sign up for.</li>
 <li><strong>No tracking.</strong> No analytics, advertising or third-party scripts. The pages' security policy blocks connections to any other site.</li>
 <li><strong>No patient data leaves the device.</strong> Scores and entries exist only in the open page and are cleared with “Clear all” or by closing it.</li>
 <li><strong>Two preferences are saved on your device:</strong> your theme (dark or day) and your language. Nothing else is stored.</li></ul>
 <p>Last updated {TODAY}.</p></div></section>"""
-    page("privacy/", "Privacy — WithdrawCheck collects no data", "WithdrawCheck has no account, no tracking and sends no patient data anywhere. Only your theme and language are saved on your device.",
+    page("privacy/", "Privacy — Addicto collects no data", "Addicto has no account, no tracking and sends no patient data anywhere. Only your theme and language are saved on your device.",
          body, [crumbs([("Home", ""), ("Privacy", "privacy/")])], "0.3")
 
 
 def notfound():
     body = """<section class="page-head center"><div class="wrap"><h1>Page not found</h1><p class="lede">The page you're looking for doesn't exist.</p>
-<div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn btn-ghost" href="/withdrawcheck/">Open the tool</a></div></div></section>"""
-    page("404", "Page not found | WithdrawCheck", "This page does not exist.", body)
+<div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn btn-ghost" href="/app/">Open the tool</a></div></div></section>"""
+    page("404", "Page not found | Addicto", "This page does not exist.", body)
 
 
 home(); scales_index(); [scale_page(s) for s in C["scales"]]; calculators(); substances(); about(); privacy(); notfound()
