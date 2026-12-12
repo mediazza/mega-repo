@@ -2,7 +2,7 @@
 
 Run from the repo root:  python3 _build/build_site.py
 - Clinical content (scales, substances, conversion tables) comes from content.json (bilingual).
-- Provinces: content_provinces.py (+ _fr). Cities: content_cities.py. Articles/charts: content_articles.py (+ _fr).
+- Site content (provinces, cities, articles, charts, therapy centres, settings): data/*.json, editable from /admin/.
 - Real article photos: drop assets/photos/<english-article-slug>.jpg (1200x630) and rebuild.
 - Folders starting with "_" are not published by GitHub Pages (Jekyll), so this folder stays private.
 """
@@ -11,12 +11,22 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "_build"))
-from content_provinces import P as PROVINCES, NATIONAL, REVIEWED
-from content_provinces_fr import P_FR, NATIONAL_FR
-from content_articles import A as ARTICLES, CHARTS
-from content_articles_fr import A_FR, CHARTS_FR
-from content_cities import CITIES, TYPES
-from content_therapy import CENTRES
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+
+
+def load(name):  # site content, edited by hand or from /admin/
+    return json.load(open(os.path.join(DATA, name + ".json"), encoding="utf-8"))
+
+
+SITE_CFG = load("site")
+REVIEWED = SITE_CFG["reviewed"]
+GC = SITE_CFG.get("goatcounter", "").strip().lower()  # GoatCounter site code (visitor statistics); empty = no tracking
+assert re.fullmatch(r"[a-z0-9-]{0,50}", GC), "site.json goatcounter must be a GoatCounter code like 'addicto'"
+GC_HOST = f" https://{GC}.goatcounter.com" if GC else ""
+GC_META = f'\n<meta name="gc" content="{GC}">' if GC else ""
+PROVINCES, P_FR, NATIONAL, NATIONAL_FR = load("provinces"), load("provinces_fr"), load("national"), load("national_fr")
+ARTICLES, A_FR, CHARTS, CHARTS_FR = load("articles"), load("articles_fr"), load("charts"), load("charts_fr")
+CITIES, TYPES, CENTRES = load("cities"), load("types"), load("therapy")
 import qc_outline as QCO
 
 SITE, BRAND, EMAIL = "https://addicto.ca", "Addicto.ca", "contact@addicto.ca"
@@ -211,8 +221,8 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:{GC_HOST}; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">{GC_META}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/{here}">
@@ -1195,14 +1205,16 @@ def contact():
 def privacy():
     nav, crumb = trail((T("Confidentialité", "Privacy"), "privacy"))
     body = f"""<section class="page-head"><div class="wrap">{nav}
-<h1>{T("Confidentialité", "Privacy")}</h1><p class="lede">{T("Addicto.ca ne recueille rien.", "Addicto.ca collects nothing.")}</p></div></section>
+<h1>{T("Confidentialité", "Privacy")}</h1><p class="lede">{T("Addicto.ca ne recueille aucune donnée personnelle.", "Addicto.ca collects no personal data.")}</p></div></section>
 <section class="sec"><div class="wrap narrow prose">
 <ul><li><strong>{T("Aucun compte.", "No account.")}</strong> {T("Il n'y a rien à créer.", "There is nothing to sign up for.")}</li>
-<li><strong>{T("Aucun suivi.", "No tracking.")}</strong> {T("Aucun outil d'analyse, de publicité ni script tiers. La politique de sécurité des pages bloque toute connexion vers un autre site.", "No analytics, advertising or third-party scripts. The pages' security policy blocks connections to any other site.")}</li>
+{T("<li><strong>Statistiques anonymes, sans témoins.</strong> Nous comptons les visites avec GoatCounter, un service respectueux de la vie privée : la page vue, le site d'où vous venez, le navigateur, le système, la taille d'écran, la langue et le pays (déduit de la connexion). Aucun témoin (cookie), aucun identifiant personnel, et l'adresse IP n'est pas conservée. Aucune publicité.</li>", "<li><strong>Anonymous statistics, no cookies.</strong> We count visits with GoatCounter, a privacy-friendly service: the page viewed, the site you came from, browser, operating system, screen size, language and country (derived from the connection). No cookies, no personal identifiers, and IP addresses are not stored. No advertising.</li>") if GC else T("<li><strong>Aucun suivi.</strong> Aucun outil d'analyse, de publicité ni script tiers. La politique de sécurité des pages bloque toute connexion vers un autre site.</li>", "<li><strong>No tracking.</strong> No analytics, advertising or third-party scripts. The pages' security policy blocks connections to any other site.</li>")}
 <li><strong>{T("Aucune donnée de patient ne quitte l'appareil.", "No patient data leaves the device.")}</strong> {T("Les scores et calculs existent seulement dans la page ouverte et s'effacent avec « Tout effacer » ou en la fermant.", "Scores and calculations exist only in the open page and are cleared with “Clear all” or by closing it.")}</li>
 <li><strong>{T("Une seule préférence est enregistrée sur votre appareil :", "One preference is saved on your device:")}</strong> {T("votre thème (jour ou nuit).", "your theme (day or night).")}</li></ul>
 <p>{T("Dernière mise à jour", "Last updated")} {TODAY}.</p></div></section>"""
-    page("privacy", T("Confidentialité — Addicto.ca ne recueille aucune donnée", "Privacy — Addicto.ca collects no data"),
+    page("privacy", T("Confidentialité — aucune donnée personnelle | Addicto.ca", "Privacy — no personal data | Addicto.ca"),
+         T("Addicto.ca n'a aucun compte, aucun témoin et n'envoie aucune donnée de patient. Statistiques de visite anonymes seulement.",
+           "Addicto.ca has no accounts, no cookies and sends no patient data anywhere. Only anonymous visit statistics.") if GC else
          T("Addicto.ca n'a aucun compte, aucun suivi et n'envoie aucune donnée de patient. Seul votre choix de thème est enregistré sur votre appareil.",
            "Addicto.ca has no account, no tracking and sends no patient data anywhere. Only your theme choice is saved on your device."),
          body, [crumb], "0.3")
@@ -1296,5 +1308,5 @@ open(os.path.join(ROOT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     + "".join(f"  <url><loc>{SITE}/{path(k, lg)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority>{alt(k)}</url>\n" for k, pr in pages for lg in ("fr", "en"))
     + "</urlset>\n")
-open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
 print(f"{len(pages)} pages x 2 languages written")

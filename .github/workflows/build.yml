@@ -1,0 +1,30 @@
+# Rebuilds the static site whenever its content or generator changes (for example after a save in /admin/).
+name: Rebuild site
+on:
+  push:
+    paths: ["_build/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-${{ github.ref }}   # one build at a time per branch, queued, so pushes never race
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # latest tip, including an earlier queued build's commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 _build/build_site.py
+      - name: Commit generated pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Rebuild site from content changes"
+          git push

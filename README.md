@@ -3,6 +3,8 @@
 Static bilingual website (French by default, English under `/en/`) served by GitHub Pages at https://addicto.ca.
 
 - Rebuild the site: `python3 _build/build_site.py` (writes every page, `sitemap.xml` and `robots.txt`).
-- Content: `_build/content_provinces*.py`, `_build/content_cities.py` (local resources, with verified phones and addresses in `CONTACTS`), `_build/content_therapy.py` (Quebec long-term therapy directory) and `_build/qc_outline.py` (map outline; zoom, popups and filters live in `assets/therapy.js`), `_build/content_articles*.py`, `_build/content.json` (scales and conversion tables).
+- Content: `_build/data/*.json` (articles, provinces, cities and their resources, Quebec long-term therapy centres, charts, settings) and `_build/content.json` (scales and conversion tables). `_build/qc_outline.py` is the map outline; the map's zoom, popups and filters live in `assets/therapy.js`.
+- Admin panel: https://addicto.ca/admin/ edits those JSON files through the GitHub API and shows visitor statistics. Sign in with a fine-grained GitHub token limited to this repository (Contents: read and write; Actions: read-only). The token stays in the browser. Each save is a commit; `.github/workflows/build.yml` then rebuilds the pages and commits them, and GitHub Pages publishes them in 1–3 minutes.
+- Visitor statistics: GoatCounter (no cookies, no stored IP addresses). Set the site code in Admin → Réglages; the build then adds the counter, allows its host in the CSP and updates the privacy page. The statistics tab needs a GoatCounter API key with "Read statistics".
 - `_build/` is not published (GitHub Pages skips folders starting with `_`).
 - `app/` is the original offline app (rebuild with `python3 _build/build_app.py`); the website's own tools live at `/outils/` and `/en/tools/`.

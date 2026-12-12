@@ -1,0 +1,38 @@
+{
+ "crisis": [
+  "24/7 local crisis line for mental health and substance use emergencies.",
+  "Ligne de crise locale 24 h/24 pour les urgences en santé mentale et en consommation."
+ ],
+ "intake": [
+  "Assessment and referral to detox, treatment and counselling.",
+  "Évaluation et orientation vers la désintoxication, le traitement et le counselling."
+ ],
+ "hospital": [
+  "Hospital with a 24/7 emergency department. Ask for the addiction medicine or mental health team.",
+  "Hôpital avec urgence 24 h/24. Demandez l'équipe de médecine des dépendances ou de santé mentale."
+ ],
+ "detox": [
+  "Withdrawal management (detox) to stop alcohol or drugs safely.",
+  "Gestion du sevrage (désintoxication) pour arrêter l'alcool ou les drogues en sécurité."
+ ],
+ "rehab": [
+  "Addiction treatment and rehabilitation programs.",
+  "Programmes de traitement et de réadaptation en dépendance."
+ ],
+ "oat": [
+  "Opioid agonist treatment (Suboxone, methadone) and rapid-access addiction care.",
+  "Traitement par agonistes opioïdes (Suboxone, méthadone) et soins d'accès rapide en dépendance."
+ ],
+ "harm": [
+  "Harm reduction: sterile supplies, naloxone, testing and support without judgment.",
+  "Réduction des méfaits : matériel stérile, naloxone, dépistage et soutien sans jugement."
+ ],
+ "mh": [
+  "Public mental health and substance use services for the region.",
+  "Services publics de santé mentale et de dépendance de la région."
+ ],
+ "counsel": [
+  "Walk-in or community counselling, no referral needed.",
+  "Counselling sans rendez-vous ou communautaire, sans référence."
+ ]
+}

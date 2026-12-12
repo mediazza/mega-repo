@@ -1,0 +1,466 @@
+{
+ "opioid-deaths": {
+  "type": "columns",
+  "title": "Apparent opioid toxicity deaths in Canada, by year",
+  "data": [
+   [
+    "2016",
+    3000
+   ],
+   [
+    "2017",
+    4100
+   ],
+   [
+    "2018",
+    4400
+   ],
+   [
+    "2019",
+    3900
+   ],
+   [
+    "2020",
+    6300
+   ],
+   [
+    "2021",
+    7600
+   ],
+   [
+    "2022",
+    7500
+   ],
+   [
+    "2023",
+    8000
+   ],
+   [
+    "2024",
+    7100
+   ]
+  ],
+  "unit": "deaths",
+  "source": "Public Health Agency of Canada, Opioid- and Stimulant-related Harms in Canada",
+  "note": "Values rounded to the nearest 100 and subject to revision; see the PHAC dashboard for current figures."
+ },
+ "auds-dsm": {
+  "type": "hbar",
+  "title": "Alcohol use disorder severity by number of DSM-5 criteria met (out of 11)",
+  "data": [
+   [
+    "Mild",
+    3,
+    "2–3 criteria"
+   ],
+   [
+    "Moderate",
+    5,
+    "4–5 criteria"
+   ],
+   [
+    "Severe",
+    11,
+    "6 or more criteria"
+   ]
+  ],
+  "unit": "criteria",
+  "source": "American Psychiatric Association, DSM-5-TR",
+  "note": "Bars show the upper end of each range."
+ },
+ "alcohol-guidance": {
+  "type": "hbar",
+  "title": "Canada's Guidance on Alcohol and Health: risk by standard drinks per week",
+  "data": [
+   [
+    "Low risk",
+    2,
+    "2 or fewer"
+   ],
+   [
+    "Moderate risk",
+    6,
+    "3 to 6"
+   ],
+   [
+    "Increasingly high risk",
+    10,
+    "7 or more"
+   ]
+  ],
+  "unit": "drinks per week",
+  "source": "Canadian Centre on Substance Use and Addiction (CCSA), 2023",
+  "note": "Bars show the top of each range (7+ shown as 10). One standard drink = 13.45 g of alcohol."
+ },
+ "alcohol-withdrawal-timeline": {
+  "type": "ranges",
+  "title": "When alcohol withdrawal symptoms usually appear (hours after the last drink)",
+  "data": [
+   [
+    "Tremor, anxiety, sweating, nausea",
+    6,
+    36
+   ],
+   [
+    "Withdrawal seizures",
+    6,
+    48
+   ],
+   [
+    "Alcoholic hallucinosis",
+    12,
+    48
+   ],
+   [
+    "Delirium tremens (DTs)",
+    48,
+    96
+   ]
+  ],
+  "unit": "hours",
+  "axis_max": 120,
+  "source": "Typical clinical course (e.g., ASAM Clinical Practice Guideline on Alcohol Withdrawal Management, 2020)",
+  "note": "Typical ranges; timing varies with the person, the amount of alcohol and other medical conditions."
+ },
+ "opioid-withdrawal-timeline": {
+  "type": "ranges",
+  "title": "Typical opioid withdrawal course (hours after the last dose)",
+  "data": [
+   [
+    "Short-acting opioids (heroin, oxycodone): onset",
+    8,
+    24
+   ],
+   [
+    "Short-acting: peak symptoms",
+    36,
+    72
+   ],
+   [
+    "Short-acting: acute phase ends",
+    120,
+    240
+   ],
+   [
+    "Methadone: onset",
+    24,
+    48
+   ],
+   [
+    "Methadone: acute phase",
+    48,
+    480
+   ]
+  ],
+  "unit": "hours",
+  "axis_max": 480,
+  "source": "Typical clinical course (e.g., CRISM National Guideline for the Clinical Management of Opioid Use Disorder)",
+  "note": "Typical ranges. Fentanyl withdrawal can start later and last longer than with other short-acting opioids."
+ },
+ "oat-mortality": {
+  "type": "hbar",
+  "title": "Deaths per 1,000 person-years, in and out of opioid agonist treatment",
+  "data": [
+   [
+    "Methadone — out of treatment",
+    36.1,
+    "36.1"
+   ],
+   [
+    "Methadone — in treatment",
+    11.3,
+    "11.3"
+   ],
+   [
+    "Buprenorphine — out of treatment",
+    9.5,
+    "9.5"
+   ],
+   [
+    "Buprenorphine — in treatment",
+    4.3,
+    "4.3"
+   ]
+  ],
+  "unit": "deaths per 1,000 person-years",
+  "source": "Sordo L et al. Mortality risk during and after opioid substitution treatment. BMJ 2017;357:j1550",
+  "note": "All-cause mortality, pooled cohort studies."
+ },
+ "who-alcohol-deaths": {
+  "type": "hbar",
+  "title": "Alcohol-attributable deaths worldwide in 2019, by cause",
+  "data": [
+   [
+    "Noncommunicable diseases",
+    1.6,
+    "1.6 million"
+   ],
+   [
+    "Injuries",
+    0.72,
+    "724,000"
+   ],
+   [
+    "Communicable diseases",
+    0.28,
+    "284,000"
+   ]
+  ],
+  "unit": "million deaths",
+  "source": "World Health Organization, Global status report on alcohol and health and treatment of substance use disorders, 2024",
+  "note": "Noncommunicable diseases include about 474,000 cardiovascular and 401,000 cancer deaths."
+ },
+ "stimulant-timeline": {
+  "type": "ranges",
+  "title": "Typical stimulant withdrawal phases (days after last use)",
+  "data": [
+   [
+    "Crash: exhaustion, low mood, hypersomnia",
+    0,
+    3
+   ],
+   [
+    "Withdrawal: cravings, irritability, poor sleep",
+    2,
+    14
+   ],
+   [
+    "Extinction: intermittent cravings",
+    14,
+    60
+   ]
+  ],
+  "unit": "days",
+  "axis_max": 60,
+  "source": "Typical clinical course of cocaine and methamphetamine withdrawal",
+  "note": "Cravings can return for months, especially with cues and stress."
+ },
+ "benzo-taper": {
+  "type": "columns",
+  "title": "Example only: diazepam dose during a gradual taper (mg/day, every 2 weeks)",
+  "data": [
+   [
+    "Start",
+    30
+   ],
+   [
+    "Wk 2",
+    27
+   ],
+   [
+    "Wk 4",
+    24
+   ],
+   [
+    "Wk 6",
+    21
+   ],
+   [
+    "Wk 8",
+    19
+   ],
+   [
+    "Wk 10",
+    17
+   ],
+   [
+    "Wk 12",
+    15
+   ],
+   [
+    "Wk 14",
+    13
+   ],
+   [
+    "Wk 16",
+    11
+   ]
+  ],
+  "unit": "mg/day",
+  "source": "Illustrative schedule based on the Ashton Manual approach (about 10% reductions)",
+  "note": "Illustrative, not a prescription. Taper speed is set with the prescriber and slowed if withdrawal symptoms appear."
+ },
+ "cannabis-risk": {
+  "type": "hbar",
+  "title": "Approximate share of people who use cannabis who develop cannabis use disorder",
+  "data": [
+   [
+    "All people who use cannabis",
+    9,
+    "about 1 in 10"
+   ],
+   [
+    "Starting in adolescence",
+    17,
+    "about 1 in 6"
+   ]
+  ],
+  "unit": "%",
+  "source": "Volkow ND et al. Adverse health effects of marijuana use. NEJM 2014;370:2219-27",
+  "note": "Risk is higher with daily use and high-THC products."
+ },
+ "care-intensity": {
+  "type": "hbar",
+  "title": "Typical hours of structured treatment per week, by level of care",
+  "data": [
+   [
+    "Outpatient counselling",
+    2,
+    "1–2 h"
+   ],
+   [
+    "Intensive outpatient",
+    12,
+    "9–19 h"
+   ],
+   [
+    "Day treatment",
+    20,
+    "20+ h"
+   ],
+   [
+    "Residential treatment",
+    168,
+    "24/7"
+   ]
+  ],
+  "unit": "hours per week",
+  "source": "Adapted from ASAM Criteria levels of care",
+  "note": "Ranges vary by program and province."
+ },
+ "relapse-rates": {
+  "type": "hbar",
+  "title": "Relapse rates: addiction compared with other chronic illnesses",
+  "data": [
+   [
+    "Type 1 diabetes",
+    50,
+    "30–50%"
+   ],
+   [
+    "Drug addiction",
+    60,
+    "40–60%"
+   ],
+   [
+    "Hypertension",
+    70,
+    "50–70%"
+   ],
+   [
+    "Asthma",
+    70,
+    "50–70%"
+   ]
+  ],
+  "unit": "%",
+  "source": "National Institute on Drug Abuse (NIDA), Drugs, Brains, and Behavior: The Science of Addiction; McLellan AT et al., JAMA 2000",
+  "note": "Bars show the top of each range."
+ },
+ "pgsi": {
+  "type": "hbar",
+  "title": "Problem Gambling Severity Index (PGSI): score categories",
+  "data": [
+   [
+    "Non-problem gambling",
+    0.4,
+    "0"
+   ],
+   [
+    "Low risk",
+    2,
+    "1–2"
+   ],
+   [
+    "Moderate risk",
+    7,
+    "3–7"
+   ],
+   [
+    "Problem gambling",
+    12,
+    "8 or more"
+   ]
+  ],
+  "unit": "PGSI score (0 to 27)",
+  "source": "Ferris J, Wynne H. The Canadian Problem Gambling Index: Final Report. Canadian Centre on Substance Abuse, 2001",
+  "note": "Bars show the top of each range (8+ shown as 12). The PGSI has nine questions scored 0 to 3."
+ },
+ "qc-centres": {
+  "type": "hbar",
+  "title": "Long-term residential therapy centres in Quebec, by funding and clientele",
+  "data": [
+   [
+    "Social assistance — men and mixed",
+    30,
+    "30"
+   ],
+   [
+    "Social assistance — women",
+    5,
+    "5"
+   ],
+   [
+    "First Nations and Inuit",
+    3,
+    "3"
+   ],
+   [
+    "Private (not covered)",
+    7,
+    "7"
+   ]
+  ],
+  "unit": "centres",
+  "source": "Addicto.ca map of long-term therapy centres, from a regional directory (December 2026)",
+  "note": "Centres offering residential programs of one month or more."
+ },
+ "craft": {
+  "type": "hbar",
+  "title": "Share of reluctant loved ones who entered treatment, by family approach",
+  "data": [
+   [
+    "Al-Anon facilitation",
+    13,
+    "13%"
+   ],
+   [
+    "Johnson-style confrontational intervention",
+    30,
+    "30%"
+   ],
+   [
+    "CRAFT (Community Reinforcement and Family Training)",
+    64,
+    "64%"
+   ]
+  ],
+  "unit": "%",
+  "source": "Miller WR, Meyers RJ, Tonigan JS. J Consult Clin Psychol 1999;67(5):688–697",
+  "note": "Randomized trial of 130 family members of treatment-refusing adults with alcohol problems."
+ },
+ "aud-nnt": {
+  "type": "hbar",
+  "title": "Number needed to treat (NNT) to prevent one person from returning to drinking",
+  "data": [
+   [
+    "Acamprosate — any drinking",
+    12,
+    "NNT 12"
+   ],
+   [
+    "Naltrexone 50 mg — heavy drinking",
+    12,
+    "NNT 12"
+   ],
+   [
+    "Naltrexone 50 mg — any drinking",
+    20,
+    "NNT 20"
+   ]
+  ],
+  "unit": "people treated",
+  "source": "Jonas DE et al. Pharmacotherapy for adults with alcohol use disorders in outpatient settings. JAMA 2014;311(18):1889–1900",
+  "note": "A lower NNT means a larger effect. Both medications work best combined with counselling or peer support."
+ }
+}
