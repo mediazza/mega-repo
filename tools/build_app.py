@@ -85,7 +85,7 @@ rep("L'équivalence en ${e} s'affiche à droite et le total reste en haut.`",
 # 10. Rename WithdrawCheck -> Addicto (visible name only; storage keys stay lowercase "withdrawcheck-*"
 #     so saved theme and language survive)
 h = h.replace("WithdrawCheck", "Addicto")
-rep("%3EW%3C", "%3EA%3C")  # favicon letter
+h = re.sub(r'<link rel="icon" href="data:[^"]*" />', '<link rel="icon" href="icon.svg" type="image/svg+xml" />', h)  # Addicto.ca logo
 # 9. Security: strict CSP (inline scripts pinned by hash), no network, no referrer
 hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
                   for s in re.findall(r"<script>(.*?)</script>", h, re.S))

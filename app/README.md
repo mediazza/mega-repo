@@ -3,7 +3,7 @@
 Installable, offline web app (PWA): bilingual EN/FR withdrawal calculators and scales.
 
 ## Install on a phone / computer
-1. Open `https://addicto.nurseer.com/app/`.
+1. Open `https://addicto.ca/app/`.
 2. Open it once while online.
    - iPhone/iPad (Safari): Share → **Add to Home Screen**.
    - Android (Chrome): menu → **Install app**.
