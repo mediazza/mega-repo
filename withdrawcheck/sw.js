@@ -1,5 +1,5 @@
 // Bump VERSION on every release so installed apps pick up the new files.
-const VERSION = "withdrawcheck-v1";
+const VERSION = "withdrawcheck-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
