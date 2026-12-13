@@ -324,9 +324,15 @@
       S.sel = null; changed(); drawList(); drawPane();
     }
     function publish() {
-      var errs = validate(sec);
-      if (errs.length) { flash('À corriger avant de publier : ' + errs.join(' · '), 'err'); return; }
-      pub.disabled = true; flash('Publication…');
+      pub.disabled = true; flash('Vérification…');
+      Promise.all(DATA_FILES.map(function (f) { return load(f); })).then(function () {
+        var errs = validate(sec).concat(crossCheck(sec));
+        if (errs.length) { refresh(); flash('À corriger avant de publier : ' + errs.slice(0, 12).join(' · ') + (errs.length > 12 ? ' · (+' + (errs.length - 12) + ')' : ''), 'err'); return; }
+        send();
+      }, function (e) { refresh(); flash('Vérification impossible : ' + e.message, 'err'); });
+    }
+    function send() {
+      flash('Publication…');
       var msg = 'Admin : mise à jour de « ' + sec.label + ' »';
       save(sec.file, msg).then(function () { return sec.pair ? save(sec.pair, msg + ' (FR)') : null; }).then(function () {
         refresh(); flash('Publié. Le site sera à jour dans 1 à 3 minutes.', 'ok'); setTimeout(buildStatus, 15000);
@@ -335,6 +341,47 @@
         flash(e.status === 409 ? 'Le fichier a changé ailleurs entre-temps. Copiez vos modifications, cliquez « Annuler les modifications » puis recommencez.' : 'Échec de la publication : ' + e.message, 'err');
       });
     }
+  }
+  // Links between files that the build (_build/build_site.py) relies on. Files of the section being saved are checked as
+  // edited; the others as published, since only this section is saved.
+  var DATA_FILES = ['articles', 'articles_fr', 'charts', 'charts_fr', 'provinces', 'provinces_fr', 'cities', 'types'].map(function (n) { return '_build/data/' + n + '.json'; });
+  // article and province keys the site's own templates link to (grep "article:" and "quebec" in build_site.py)
+  var REQUIRED_ARTICLES = ['addiction-recovery-and-relapse', 'addiction-treatment-options', 'alcohol-use-disorder', 'alcohol-withdrawal-symptoms',
+    'benzodiazepine-dependence-and-tapering', 'choosing-residential-therapy-quebec', 'methadone-treatment', 'naloxone-overdose-response',
+    'opioid-crisis-in-canada', 'opioid-withdrawal-timeline', 'suboxone-buprenorphine-treatment'];
+  var REQUIRED_PROVINCES = ['quebec', 'ontario'];
+  function crossCheck(sec) {
+    var e = [], mine = [sec.file, sec.pair];
+    function get(n) { var f = '_build/data/' + n + '.json', x = S.files[f]; return mine.indexOf(f) >= 0 ? x.data : JSON.parse(x.orig); }
+    var A = get('articles'), AF = get('articles_fr'), C = get('charts'), CF = get('charts_fr'), P = get('provinces'), PF = get('provinces_fr'), CI = get('cities'), TY = get('types');
+    var aSlugs = {}, pSlugs = {};
+    A.forEach(function (a) { aSlugs[a.slug] = 1; });
+    P.forEach(function (p) { pSlugs[p.slug] = 1; });
+    REQUIRED_ARTICLES.forEach(function (k) { if (!aSlugs[k]) e.push('l’article « ' + k + ' » est utilisé par les pages du site : modifiez-le au lieu de le supprimer ou de le renommer'); });
+    REQUIRED_PROVINCES.forEach(function (k) { if (!pSlugs[k]) e.push('la province « ' + k + ' » est utilisée par les pages du site'); });
+    A.forEach(function (a) {
+      [[a.body, 'EN'], [AF[a.slug] && AF[a.slug].body, 'FR']].forEach(function (b) {
+        String(b[0] || '').replace(/\[\[(a|p|chart):([^\]|]+)/g, function (m, t, k) {
+          if (t === 'a' && !aSlugs[k]) e.push(a.slug + ' (' + b[1] + ') : lien vers l’article inconnu « ' + k + ' »');
+          if (t === 'p' && !pSlugs[k]) e.push(a.slug + ' (' + b[1] + ') : lien vers la province inconnue « ' + k + ' »');
+          if (t === 'chart' && !(C[k] && CF[k] && CF[k].source)) e.push(a.slug + ' (' + b[1] + ') : graphique « ' + k + ' » manquant (ou sans source en français)');
+        });
+      });
+    });
+    P.forEach(function (p) {
+      if (!PF[p.slug]) e.push('province « ' + p.slug + ' » : version française manquante');
+      if (!CI[p.slug]) e.push('province « ' + p.slug + ' » : aucune entrée dans « Ressources par ville »');
+    });
+    Object.keys(CI).forEach(function (pk) {
+      if (!pSlugs[pk]) e.push('« Ressources par ville » : province inconnue « ' + pk + ' »');
+      var seen = {};
+      (CI[pk] || []).forEach(function (c) {
+        if (!/^[a-z0-9-]+$/.test(c.slug || '')) e.push(pk + ' : identifiant de ville invalide « ' + c.slug + ' »');
+        if (seen[c.slug]) e.push(pk + ' : ville en double « ' + c.slug + ' »'); seen[c.slug] = 1;
+        (c.res || []).forEach(function (r) { if (!TY[r.type]) e.push(pk + '/' + c.slug + ' : type de ressource inconnu « ' + r.type + ' » (voir « Types de ressources »)'); });
+      });
+    });
+    return e;
   }
   function renameKey(obj, oldK, newK) {  // keeps the key order
     if (oldK === newK || !(oldK in obj)) return;

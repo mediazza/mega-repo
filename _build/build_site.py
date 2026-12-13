@@ -56,6 +56,11 @@ L = "fr"  # current language while generating
 
 for _n, _d in (("cities", CITIES), ("therapy", CENTRES), ("provinces", PROVINCES), ("provinces_fr", P_FR)):
     check_links(_d, _n)
+# the admin refuses to delete articles the templates link to; keep its list in step with this file
+_src = open(__file__, encoding="utf-8").read()
+_adm = open(os.path.join(ROOT, "admin", "admin.js"), encoding="utf-8").read()
+_req = set(re.findall(r"'([a-z0-9-]+)'", re.search(r"REQUIRED_ARTICLES = \[(.*?)\];", _adm, re.S).group(1)))
+assert _req == set(re.findall(r"article:([a-z0-9-]+)", _src)) - {"x"}, "update REQUIRED_ARTICLES in admin/admin.js"
 for _a in ARTICLES + list(A_FR.values()):  # article bodies are HTML: no scripts, frames, inline handlers or javascript: links
     assert not re.search(r"<\s*(script|iframe|object|embed|form|meta|base|link)\b|\son\w+\s*=|javascript:", _a["body"], re.I), f"article {_a['slug']}: forbidden HTML"
 
