@@ -51,7 +51,7 @@ ARTICLES, A_FR, CHARTS, CHARTS_FR = load("articles"), load("articles_fr"), load(
 CITIES, TYPES, CENTRES = load("cities"), load("types"), load("therapy")
 import qc_outline as QCO
 
-SITE, BRAND, EMAIL = "https://addicto.ca", "Addicto.ca", "contact@addicto.ca"
+SITE, BRAND, EMAIL = "https://addicto.ca", "Addicto.ca", "egcamarketing@gmail.com"
 C = json.load(open(os.path.join(ROOT, "_build", "content.json"), encoding="utf-8"))
 TODAY = date.today().isoformat()
 L = "fr"  # current language while generating
