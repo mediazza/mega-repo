@@ -82,16 +82,22 @@
      "phone": "604-951-8855",
      "url": "https://www.fraserhealth.ca",
      "fr": "Ligne de crise de Fraser Health",
-     "note": null,
+     "note": [
+      "Fraser Health Access Line: connects you to the mental health and substance use service that fits, every day 8:30 a.m. to 8:30 p.m.",
+      "Ligne d’accès de Fraser Health : oriente vers le service en santé mentale et dépendance approprié, tous les jours de 8 h 30 à 20 h 30."
+     ],
      "addr": ""
     },
     {
      "type": "mh",
      "name": "Fraser Health Mental Health and Substance Use Services",
-     "phone": "",
+     "phone": "1-833-866-6478",
      "url": "https://www.fraserhealth.ca",
      "fr": "Services de santé mentale et de dépendance de Fraser Health",
-     "note": null,
+     "note": [
+      "Fraser Health Access Line: connects you to the mental health and substance use service that fits, every day 8:30 a.m. to 8:30 p.m.",
+      "Ligne d’accès de Fraser Health : oriente vers le service en santé mentale et dépendance approprié, tous les jours de 8 h 30 à 20 h 30."
+     ],
      "addr": ""
     },
     {
@@ -127,7 +133,7 @@
     {
      "type": "mh",
      "name": "Island Health Mental Health and Substance Use Services",
-     "phone": "",
+     "phone": "250-519-3485",
      "url": "https://www.islandhealth.ca",
      "fr": "Services de santé mentale et de dépendance d'Island Health",
      "note": null,
@@ -175,7 +181,7 @@
     {
      "type": "mh",
      "name": "Island Health Mental Health and Substance Use Services",
-     "phone": "",
+     "phone": "250-739-5710",
      "url": "https://www.islandhealth.ca",
      "fr": "Services de santé mentale et de dépendance d'Island Health",
      "note": null,
@@ -214,10 +220,13 @@
     {
      "type": "mh",
      "name": "Interior Health Mental Health and Substance Use Services",
-     "phone": "",
+     "phone": "310-6478",
      "url": "https://www.interiorhealth.ca",
      "fr": "Services de santé mentale et de dépendance d'Interior Health",
-     "note": null,
+     "note": [
+      "310-MHSU: toll-free access line for mental health and substance use services across the Interior Health region (no area code).",
+      "310-MHSU : ligne sans frais d’accès aux services en santé mentale et dépendance de la région d’Interior Health (sans indicatif régional)."
+     ],
      "addr": ""
     },
     {
@@ -253,10 +262,13 @@
     {
      "type": "mh",
      "name": "Interior Health Mental Health and Substance Use Services",
-     "phone": "",
+     "phone": "310-6478",
      "url": "https://www.interiorhealth.ca",
      "fr": "Services de santé mentale et de dépendance d'Interior Health",
-     "note": null,
+     "note": [
+      "310-MHSU: toll-free access line for mental health and substance use services across the Interior Health region (no area code).",
+      "310-MHSU : ligne sans frais d’accès aux services en santé mentale et dépendance de la région d’Interior Health (sans indicatif régional)."
+     ],
      "addr": ""
     },
     {
@@ -292,7 +304,7 @@
     {
      "type": "mh",
      "name": "Northern Health Mental Health and Substance Use Services",
-     "phone": "",
+     "phone": "250-615-2418",
      "url": "https://www.northernhealth.ca",
      "fr": "Services de santé mentale et de dépendance de Northern Health",
      "note": null,
@@ -476,7 +488,7 @@
     {
      "type": "rehab",
      "name": "Calder Centre",
-     "phone": "",
+     "phone": "306-655-4500",
      "url": "https://www.saskhealthauthority.ca",
      "fr": "Centre Calder",
      "note": [
@@ -578,7 +590,7 @@
     {
      "type": "hospital",
      "name": "Victoria Hospital (Prince Albert)",
-     "phone": "",
+     "phone": "306-765-6000",
      "url": "https://www.saskhealthauthority.ca",
      "fr": "Hôpital Victoria (Prince Albert)",
      "note": null,
@@ -643,7 +655,7 @@
     {
      "type": "hospital",
      "name": "Health Sciences Centre Winnipeg",
-     "phone": "",
+     "phone": "204-787-3661",
      "url": "https://sharedhealthmb.ca",
      "fr": "Centre des sciences de la santé de Winnipeg",
      "note": null,
@@ -1018,7 +1030,7 @@
     {
      "type": "detox",
      "name": "Withdrawal Management Services (St. Joseph's Care Group)",
-     "phone": "",
+     "phone": "807-623-6515",
      "url": "https://sjcg.net",
      "fr": "Services de gestion du sevrage (St. Joseph's Care Group)",
      "note": null,
@@ -1084,7 +1096,7 @@
     {
      "type": "harm",
      "name": "CACTUS Montréal",
-     "phone": "",
+     "phone": "514-847-0067",
      "url": "https://cactusmontreal.org",
      "fr": "CACTUS Montréal",
      "note": [
@@ -1131,7 +1143,7 @@
     {
      "type": "rehab",
      "name": "Centre de réadaptation en dépendance de Québec (CIUSSS de la Capitale-Nationale)",
-     "phone": "",
+     "phone": "418-663-5008",
      "url": "https://www.ciusss-capitalenationale.gouv.qc.ca",
      "fr": "Centre de réadaptation en dépendance de Québec (CIUSSS de la Capitale-Nationale)",
      "note": null,
@@ -1173,7 +1185,7 @@
     {
      "type": "mh",
      "name": "CISSS de Laval — services en dépendance",
-     "phone": "",
+     "phone": "450-975-4054",
      "url": "https://www.lavalensante.com",
      "fr": "CISSS de Laval — services en dépendance",
      "note": null,
@@ -1290,7 +1302,7 @@
     {
      "type": "rehab",
      "name": "Centre de réadaptation en dépendance de Pointe-du-Lac (CIUSSS MCQ)",
-     "phone": "",
+     "phone": "819-377-2441",
      "url": "https://ciusssmcq.ca",
      "fr": "Centre de réadaptation en dépendance de Pointe-du-Lac (CIUSSS MCQ)",
      "note": [
@@ -1376,7 +1388,7 @@
     {
      "type": "harm",
      "name": "Avenue B Harm Reduction",
-     "phone": "",
+     "phone": "506-652-2437",
      "url": "",
      "fr": "Avenue B Harm Reduction",
      "note": null,
@@ -1575,7 +1587,7 @@
     {
      "type": "hospital",
      "name": "Health Sciences Centre",
-     "phone": "",
+     "phone": "709-777-6300",
      "url": "",
      "fr": "Centre des sciences de la santé",
      "note": null,
@@ -1693,10 +1705,13 @@
     {
      "type": "counsel",
      "name": "Community Counselling Program",
-     "phone": "",
+     "phone": "867-767-9110",
      "url": "https://www.nthssa.ca",
      "fr": "Programme de counselling communautaire",
-     "note": null,
+     "note": [
+      "Call and press extension 3. Monday to Friday, 8:30 a.m. to 5 p.m.",
+      "Faites le poste 3. Du lundi au vendredi, de 8 h 30 à 17 h."
+     ],
      "addr": ""
     },
     {
