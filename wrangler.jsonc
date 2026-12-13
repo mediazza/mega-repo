@@ -1,0 +1,10 @@
+// Cloudflare Workers settings for the Addicto.ca site (static files built into dist/ by _build/dist.py).
+{
+  "name": "addicto-site",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

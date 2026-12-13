@@ -6,15 +6,14 @@
 //     Dans « Manage site », copiez le token du code JS (32 caractères) → Admin → Réglages → « Jeton Cloudflare ».
 //  2. Identifiant du compte : page d'accueil du compte Cloudflare → menu « ⋯ » du compte → « Copy account ID ».
 //  3. Clé d'API : My Profile → API Tokens → Create Token → Create Custom Token.
-//     Permissions : Account › Account Analytics › Read et Account › Cloudflare Pages › Read. Créez-la et copiez-la (elle ne s'affiche qu'une fois).
+//     Permissions : Account › Account Analytics › Read et Account › Workers Scripts › Read. Créez-la et copiez-la (elle ne s'affiche qu'une fois).
 //  4. Workers & Pages → Create → Create Worker → nommez-le (ex. addicto-stats) → Deploy → Edit code.
 //     Remplacez tout le code par ce fichier → Deploy.
 //  5. Le Worker → Settings → Variables and Secrets → Add :
 //       CF_ACCOUNT_ID  (Text)   = l'identifiant de l'étape 2
 //       CF_API_TOKEN   (Secret) = la clé de l'étape 3
 //       CF_SITE_TAG    (Text, facultatif) = seulement si ce compte Cloudflare suit plusieurs sites
-//       CF_PAGES_PROJECT (Text, facultatif) = nom du projet Pages du site, « addicto-site » par défaut
-//     La clé de l'étape 3 doit aussi avoir la permission Account › Cloudflare Pages › Read (état des publications).
+//       CF_SITE_WORKER (Text, facultatif) = nom du Worker du site, « addicto-site » par défaut
 //  6. Copiez l'adresse du Worker (https://addicto-stats.VOTRE-COMPTE.workers.dev)
 //     → Admin → Réglages → « Adresse du Worker de statistiques » → Publier.
 //
@@ -46,15 +45,14 @@ export default {
     if (!env.CF_API_TOKEN) return out({ error: 'CF_API_TOKEN manquant dans les réglages du Worker' }, 500);
 
     const params = new URL(req.url).searchParams;
-    if (params.has('deploy')) {  // latest Cloudflare Pages publication, for the admin's status line
-      const project = String(env.CF_PAGES_PROJECT || 'addicto-site').trim();
-      if (!/^[a-z0-9-]{1,58}$/.test(project)) return out({ error: 'CF_PAGES_PROJECT invalide' }, 500);
-      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${project}/deployments?per_page=1&env=production`, { headers: { Authorization: 'Bearer ' + env.CF_API_TOKEN } });
+    if (params.has('deploy')) {  // latest publication of the site Worker, for the admin's status line
+      const script = String(env.CF_SITE_WORKER || 'addicto-site').trim();
+      if (!/^[a-z0-9-]{1,63}$/.test(script)) return out({ error: 'CF_SITE_WORKER invalide' }, 500);
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${script}/deployments`, { headers: { Authorization: 'Bearer ' + env.CF_API_TOKEN } });
       const j = await r.json().catch(() => ({}));
-      const d = j.result && j.result[0];
+      const d = j.result && j.result.deployments && j.result.deployments[0];
       if (!r.ok || !d) return out({ error: 'publication introuvable' + (j.errors && j.errors[0] ? ' : ' + j.errors[0].message : '') }, 502);
-      const st = d.latest_stage || {};
-      return out({ stage: st.name, status: st.status, at: st.ended_on || st.started_on || d.created_on, url: `https://dash.cloudflare.com/${account}/pages/view/${project}/${d.id}` });
+      return out({ stage: 'deploy', status: 'success', at: d.created_on, url: `https://dash.cloudflare.com/${account}/workers/services/view/${script}/production/deployments` });
     }
     const days = Math.min(184, Math.max(1, parseInt(params.get('days'), 10) || 30));
     const end = new Date(), start = new Date(end - days * 864e5), pstart = new Date(start - days * 864e5);

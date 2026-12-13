@@ -1,10 +1,10 @@
-"""Cloudflare Pages build output: copy the generated site to dist/, leaving out the sources.
-Pages build command: python3 _build/build_site.py && python3 _build/dist.py   (output directory: dist)"""
+"""Cloudflare build output: copy the generated site to dist/, leaving out the sources.
+Build command: python3 _build/build_site.py && python3 _build/dist.py ; deploy command: npx wrangler deploy (see wrangler.jsonc)"""
 import os, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
-SKIP = {".git", ".github", "_build", "dist", "README.md", "CNAME", ".gitignore", "__pycache__"}
+SKIP = {".git", ".github", "_build", "dist", "README.md", "CNAME", ".gitignore", "__pycache__", "wrangler.jsonc"}
 HEADERS = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
