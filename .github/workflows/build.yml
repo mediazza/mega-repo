@@ -1,4 +1,4 @@
-# Rebuilds the static site whenever its content or generator changes (for example after a save in /admin/).
+# Rebuilds the static site whenever its content or generator changes (for example after a save in /gestion/admin/).
 name: Rebuild site
 on:
   push:

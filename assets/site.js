@@ -10,7 +10,7 @@
   });
 })();
 
-// Anonymous visit counter (GoatCounter, no cookies); only when a site code is set in /admin/ settings.
+// Anonymous visit counter (GoatCounter, no cookies); only when a site code is set in /gestion/admin/ settings.
 (function () {
   var m = document.querySelector('meta[name="gc"]');
   if (!m || navigator.webdriver || !/^[a-z0-9-]+$/.test(m.content) || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;

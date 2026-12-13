@@ -2,7 +2,7 @@
 
 Run from the repo root:  python3 _build/build_site.py
 - Clinical content (scales, substances, conversion tables) comes from content.json (bilingual).
-- Site content (provinces, cities, articles, charts, therapy centres, settings): data/*.json, editable from /admin/.
+- Site content (provinces, cities, articles, charts, therapy centres, settings): data/*.json, editable from /gestion/admin/.
 - Real article photos: drop assets/photos/<english-article-slug>.jpg (1200x630) and rebuild.
 - Folders starting with "_" are not published by GitHub Pages (Jekyll), so this folder stays private.
 """
@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "_build"))
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
-def load(name):  # site content, edited by hand or from /admin/
+def load(name):  # site content, edited by hand or from /gestion/admin/
     return json.load(open(os.path.join(DATA, name + ".json"), encoding="utf-8"))
 
 
@@ -26,7 +26,7 @@ GC_HOST = f" https://{GC}.goatcounter.com" if GC else ""
 
 
 def check_links(v, where="data"):
-    """Content can be edited from /admin/: refuse link values that could run code or point to an odd scheme."""
+    """Content can be edited from /gestion/admin/: refuse link values that could run code or point to an odd scheme."""
     if isinstance(v, dict):
         for k, x in v.items():
             if isinstance(x, str) and x:
@@ -58,9 +58,9 @@ for _n, _d in (("cities", CITIES), ("therapy", CENTRES), ("provinces", PROVINCES
     check_links(_d, _n)
 # the admin refuses to delete articles the templates link to; keep its list in step with this file
 _src = open(__file__, encoding="utf-8").read()
-_adm = open(os.path.join(ROOT, "admin", "admin.js"), encoding="utf-8").read()
+_adm = open(os.path.join(ROOT, "gestion", "admin", "admin.js"), encoding="utf-8").read()
 _req = set(re.findall(r"'([a-z0-9-]+)'", re.search(r"REQUIRED_ARTICLES = \[(.*?)\];", _adm, re.S).group(1)))
-assert _req == set(re.findall(r"article:([a-z0-9-]+)", _src)) - {"x"}, "update REQUIRED_ARTICLES in admin/admin.js"
+assert _req == set(re.findall(r"article:([a-z0-9-]+)", _src)) - {"x"}, "update REQUIRED_ARTICLES in gestion/admin/admin.js"
 for _a in ARTICLES + list(A_FR.values()):  # article bodies are HTML: no scripts, frames, inline handlers or javascript: links
     assert not re.search(r"<\s*(script|iframe|object|embed|form|meta|base|link)\b|\son\w+\s*=|javascript:", _a["body"], re.I), f"article {_a['slug']}: forbidden HTML"
 
@@ -1340,5 +1340,5 @@ open(os.path.join(ROOT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     + "".join(f"  <url><loc>{SITE}/{path(k, lg)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority>{alt(k)}</url>\n" for k, pr in pages for lg in ("fr", "en"))
     + "</urlset>\n")
-open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
+open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /gestion/\nSitemap: {SITE}/sitemap.xml\n")
 print(f"{len(pages)} pages x 2 languages written")
