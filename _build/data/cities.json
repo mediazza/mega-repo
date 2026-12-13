@@ -137,7 +137,7 @@
      "url": "https://www.islandhealth.ca",
      "fr": "Services de santé mentale et de dépendance d'Island Health",
      "note": null,
-     "addr": ""
+     "addr": "1119 Pembroke Street, Victoria, BC V8T 1J3"
     },
     {
      "type": "hospital",
@@ -185,7 +185,7 @@
      "url": "https://www.islandhealth.ca",
      "fr": "Services de santé mentale et de dépendance d'Island Health",
      "note": null,
-     "addr": ""
+     "addr": "203-2000 Island Highway North, Nanaimo, BC V9S 5W3"
     },
     {
      "type": "hospital",
@@ -227,7 +227,7 @@
       "310-MHSU: toll-free access line for mental health and substance use services across the Interior Health region (no area code).",
       "310-MHSU : ligne sans frais d’accès aux services en santé mentale et dépendance de la région d’Interior Health (sans indicatif régional)."
      ],
-     "addr": ""
+     "addr": "505 Doyle Avenue, Kelowna, BC V1Y 0C5"
     },
     {
      "type": "hospital",
@@ -269,7 +269,7 @@
       "310-MHSU: toll-free access line for mental health and substance use services across the Interior Health region (no area code).",
       "310-MHSU : ligne sans frais d’accès aux services en santé mentale et dépendance de la région d’Interior Health (sans indicatif régional)."
      ],
-     "addr": ""
+     "addr": "100-235 Lansdowne Street, Kamloops, BC V2C 1X8"
     },
     {
      "type": "hospital",
@@ -1184,12 +1184,12 @@
    "res": [
     {
      "type": "mh",
-     "name": "CISSS de Laval — services en dépendance",
+     "name": "Centre de réadaptation en dépendance de Laval (CISSS de Laval)",
      "phone": "450-975-4054",
      "url": "https://www.lavalensante.com",
-     "fr": "CISSS de Laval — services en dépendance",
+     "fr": "Centre de réadaptation en dépendance de Laval (CISSS de Laval)",
      "note": null,
-     "addr": ""
+     "addr": "312, boulevard Cartier Ouest, Laval (Québec) H7N 2J2"
     },
     {
      "type": "hospital",
@@ -1301,15 +1301,15 @@
    "res": [
     {
      "type": "rehab",
-     "name": "Centre de réadaptation en dépendance de Pointe-du-Lac (CIUSSS MCQ)",
+     "name": "Centre de réadaptation en dépendance Loranger (CIUSSS MCQ)",
      "phone": "819-377-2441",
      "url": "https://ciusssmcq.ca",
-     "fr": "Centre de réadaptation en dépendance de Pointe-du-Lac (CIUSSS MCQ)",
+     "fr": "Centre de réadaptation en dépendance Loranger (CIUSSS MCQ)",
      "note": [
       "Public addiction rehabilitation for Mauricie and Centre-du-Québec (formerly Domrémy). Call 811, option 2, for access.",
       "Réadaptation publique en dépendance pour la Mauricie et le Centre-du-Québec (anciennement Domrémy). Appelez le 811, option 2, pour l'accès."
      ],
-     "addr": ""
+     "addr": "166, rue Loranger, Trois-Rivières (Québec) G8T 3T5"
     },
     {
      "type": "hospital",
@@ -1391,7 +1391,10 @@
      "phone": "506-652-2437",
      "url": "",
      "fr": "Avenue B Harm Reduction",
-     "note": null,
+     "note": [
+      "Mobile outreach while its new space at 157 Waterloo Street is being completed. Phone line Monday to Thursday 10 a.m.–3 p.m., Friday 10 a.m.–noon.",
+      "Service mobile en attendant l’ouverture de ses nouveaux locaux au 157, rue Waterloo. Téléphone du lundi au jeudi de 10 h à 15 h, le vendredi de 10 h à midi."
+     ],
      "addr": ""
     },
     {
@@ -1582,7 +1585,7 @@
      "url": "",
      "fr": "Counselling sans rendez-vous Doorways",
      "note": null,
-     "addr": ""
+     "addr": "20 Crosbie Place, Suite 502, St. John's, NL"
     },
     {
      "type": "hospital",
@@ -1656,19 +1659,19 @@
      "url": "https://yukon.ca",
      "fr": "Services de mieux-être mental et de toxicomanie",
      "note": null,
-     "addr": ""
+     "addr": "Sarah Steele Building, 609 Steele Street, Whitehorse, YT Y1A 1M9"
     },
     {
      "type": "oat",
      "name": "Referred Care Clinic",
-     "phone": "867-456-3838",
+     "phone": "867-668-2552",
      "url": "",
      "fr": "Referred Care Clinic",
      "note": [
       "Clinic for adults with complex substance use and mental health needs; by referral from Mental Wellness and Substance Use Services.",
       "Clinique pour adultes ayant des besoins complexes en consommation et en santé mentale; sur référence des Services de mieux-être mental et de consommation."
      ],
-     "addr": ""
+     "addr": "210 Elliott Street, Whitehorse, YT Y1A 2A2"
     },
     {
      "type": "harm",

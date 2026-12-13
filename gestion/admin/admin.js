@@ -727,12 +727,13 @@
       return h('a', { class: 'tile', href: '#' + t[0], onclick: function (ev) { ev.preventDefault(); open(t[0]); } }, [icon(t[3]), h('b', { text: String(t[1]) }), h('span', { text: t[2] })]);
     }));
   }
+  var PHONE_ONLY = { crisis: 1, intake: 1 };  // phone lines: no public address to list
   function healthCard() {  // things worth a look, each a link to its section
     var cities = D('cities'), noPhone = 0, noAddr = 0, A = D('articles'), AF = D('articles_fr'), T = D('therapy');
-    Object.keys(cities).forEach(function (k) { cities[k].forEach(function (c) { (c.res || []).forEach(function (r) { if (!r.phone) noPhone++; if (!r.addr) noAddr++; }); }); });
+    Object.keys(cities).forEach(function (k) { cities[k].forEach(function (c) { (c.res || []).forEach(function (r) { if (!r.phone) noPhone++; if (!r.addr && !PHONE_ONLY[r.type]) noAddr++; }); }); });
     var seo = A.filter(function (a) { var f = AF[a.slug] || {}; return [a, f].some(function (x) { return !x.title || x.title.length > 65 || !x.desc || x.desc.length < 70 || x.desc.length > 160; }); }).length;
     var rows = [
-      [noPhone, 'ressources sans téléphone', 'cities'], [noAddr, 'ressources sans adresse', 'cities'],
+      [noPhone, 'ressources sans téléphone', 'cities'], [noAddr, 'ressources sans adresse (hors lignes téléphoniques)', 'cities'],
       [T.filter(function (c) { return !c.phone; }).length, 'centres de thérapie sans téléphone', 'therapy'],
       [T.filter(function (c) { return !c.addr; }).length, 'centres de thérapie sans adresse', 'therapy'],
       [A.filter(function (a) { return !AF[a.slug]; }).length, 'articles sans version française', 'articles'],

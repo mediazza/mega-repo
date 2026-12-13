@@ -865,9 +865,9 @@
   "sec": "notcovered",
   "region": "Laurentides",
   "drive": "2 h",
-  "addr": "",
-  "phone": "",
-  "email": "",
+  "addr": "3050, rang 1 Doncaster, Val-David (Québec) J0T 2N0",
+  "phone": "819-322-3555 poste 1",
+  "email": "infohomme@lesmaisonspeladeau.com",
   "web": "lesmaisonspeladeau.com",
   "hours": "Admission : du lundi au jeudi de 9 h à 17 h",
   "clients": "Hommes de 18 ans et plus",
@@ -877,7 +877,7 @@
   "stay": "1 mois et moins",
   "lat": null,
   "lon": null,
-  "city": ""
+  "city": "Val-David"
  },
  {
   "id": "point-de-rencontre-therapie-interne",
