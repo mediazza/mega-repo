@@ -11,25 +11,56 @@
   var S = { token: null, branch: null, files: {}, sec: null, sel: null };
 
   var SECTIONS = [
-    { id: 'articles', label: 'Articles', file: '_build/data/articles.json', pair: '_build/data/articles_fr.json', key: 'slug',
-      title: function (a) { return a.title; },
-      help: 'Corps en HTML. Liens internes : [[a:slug|texte]] (article), [[p:slug|texte]] (province), [[t:tool:audit-c|texte]] (outil), graphique : [[chart:nom]]. Titre : 65 caractères max. Description : 70 à 160 caractères.' },
-    { id: 'cities', label: 'Ressources par ville', file: '_build/data/cities.json', title: function (v, k) { return k; },
-      help: 'Chaque province contient ses villes; chaque ville contient ses ressources (type, nom, téléphone, site, adresse, note EN/FR). Types possibles : voir « Types de ressources ».' },
-    { id: 'therapy', label: 'Thérapie longue durée (Québec)', file: '_build/data/therapy.json', key: 'id', title: function (c) { return c.name; },
-      help: 'sec : covered, women, indigenous ou notcovered. lat/lon : position sur la carte (ex. 45.50 / -73.57).' },
-    { id: 'provinces', label: 'Provinces et territoires', file: '_build/data/provinces.json', pair: '_build/data/provinces_fr.json', key: 'slug', title: function (p) { return p.name; } },
-    { id: 'national', label: 'Lignes nationales', file: '_build/data/national.json', pair: '_build/data/national_fr.json', title: function (n) { return n[0]; } },
-    { id: 'charts', label: 'Graphiques', file: '_build/data/charts.json', pair: '_build/data/charts_fr.json', title: function (c, k) { return k; },
-      help: 'type : hbar, columns ou ranges. La version française ne remplace que les champs qu’elle contient (titre, unité, source…).' },
-    { id: 'types', label: 'Types de ressources', file: '_build/data/types.json', title: function (v, k) { return k; } },
-    { id: 'clinical', label: 'Contenu clinique', file: '_build/content.json', title: function (v, k) { return k; },
+    { id: 'dashboard', label: 'Tableau de bord', ico: 'home', dash: true },
+    { group: 'Contenu' },
+    { id: 'articles', label: 'Articles', ico: 'doc', file: '_build/data/articles.json', pair: '_build/data/articles_fr.json', key: 'slug',
+      title: function (a) { return a.title; }, sub: function (a) { return a.cat; },
+      view: function (a, fr) { return fr && fr.slug ? '/articles/' + fr.slug + '/' : '/en/articles/' + a.slug + '/'; },
+      help: 'Titre : 65 caractères max. Description : 70 à 160 caractères. Utilisez la barre d’outils pour les titres, listes, liens vers d’autres articles et graphiques.' },
+    { id: 'cities', label: 'Ressources par ville', ico: 'pin', file: '_build/data/cities.json', title: function (v, k) { return provName(k); },
+      sub: function (v) { return v.length + ' villes · ' + v.reduce(function (n, c) { return n + (c.res || []).length; }, 0) + ' ressources'; },
+      help: 'Chaque province contient ses villes; chaque ville contient ses ressources. Cliquez une ressource pour la modifier.' },
+    { id: 'therapy', label: 'Thérapie longue durée', ico: 'bed', file: '_build/data/therapy.json', key: 'id', title: function (c) { return c.name; },
+      sub: function (c) { return [c.city, c.region].filter(Boolean).join(' · '); },
+      view: function (c) { return '/provinces/quebec/therapie-long-terme/#c-' + c.id; },
+      help: 'Latitude / longitude : position sur la carte (ex. 45.50 / -73.57).' },
+    { id: 'provinces', label: 'Provinces et territoires', ico: 'map', file: '_build/data/provinces.json', pair: '_build/data/provinces_fr.json', key: 'slug',
+      title: function (p) { return p.name; }, sub: function (p) { return p.abbr; }, view: function (p) { return '/en/provinces/' + p.slug + '/'; } },
+    { id: 'national', label: 'Lignes nationales', ico: 'phone', file: '_build/data/national.json', pair: '_build/data/national_fr.json', title: function (n) { return n[0]; }, sub: function (n) { return n[1]; } },
+    { group: 'Avancé' },
+    { id: 'charts', label: 'Graphiques', ico: 'chart', file: '_build/data/charts.json', pair: '_build/data/charts_fr.json', title: function (c, k) { return c.title || k; }, sub: function (c, k) { return k; },
+      help: 'Type : hbar, columns ou ranges. La version française ne remplace que les champs qu’elle contient (titre, unité, source…).' },
+    { id: 'types', label: 'Types de ressources', ico: 'tag', file: '_build/data/types.json', title: function (v, k) { return k; }, sub: function (v) { return v[1]; } },
+    { id: 'clinical', label: 'Contenu clinique', ico: 'pulse', file: '_build/content.json', title: function (v, k) { return k; },
       help: 'Échelles, substances et tables de conversion utilisées par les outils cliniques. Modifiez avec prudence.' },
-    { id: 'settings', label: 'Réglages', file: '_build/data/site.json', single: true },
-    { id: 'stats', label: 'Statistiques', stats: true }
+    { id: 'settings', label: 'Réglages', ico: 'gear', file: '_build/data/site.json', single: true }
   ];
+  var ICO = {  // 24×24 stroke icons
+    home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', pin: 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
+    bed: 'M3 18V7M3 13h18v5M21 18v-3a3 3 0 00-3-3h-7v1M7 11.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z', map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+    phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2', chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8',
+    tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', pulse: 'M3 12h4l2-6 4 12 2-6h6', gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
+    ext: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' };
+  function icon(name) {
+    var n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('class', 'ico'); n.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICO[name] || ''); n.appendChild(p); return n;
+  }
+  function provName(k) { var f = S.files['_build/data/provinces.json'], p = f && f.data.filter(function (x) { return x.slug === k; })[0]; return p ? p.name : k; }
+  // fields with a fixed set of values get a menu instead of free text
+  var ENUMS = {
+    sec: [['covered', 'Couvert par l’aide sociale'], ['women', 'Femmes'], ['indigenous', 'Premières Nations et Inuits'], ['notcovered', 'Privé (non couvert)']],
+    sex: [['Mixte', 'Mixte'], ['Hommes seulement', 'Hommes seulement'], ['Femmes seulement', 'Femmes seulement']],
+    kind: [['province', 'Province'], ['territory', 'Territoire']],
+    icon: ['chart', 'glass', 'clock', 'pill', 'shield', 'heart', 'brain', 'leaf', 'people', 'pin', 'phone', 'book', 'calc', 'building'].map(function (x) { return [x, x]; }),
+    type: function () {
+      if (S.sec.id === 'charts') return [['hbar', 'Barres horizontales'], ['columns', 'Colonnes'], ['ranges', 'Plages (min–max)']];
+      var t = S.files['_build/data/types.json']; return S.sec.id === 'cities' && t ? Object.keys(t.data).map(function (k) { return [k, k + ' — ' + t.data[k][1]]; }) : null;
+    }
+  };
+  var STAY = ['1 mois et moins', '1 à 3 mois', '3 mois et plus'];
+  var SUGGEST = { cat: 1, region: 1, city: 1, unit: 1, hours: 1, drive: 1, cap: 1 };
   var LABELS = { slug: 'Identifiant (URL)', name: 'Nom', fr: 'Nom en français', fr_name: 'Nom en français', title: 'Titre', desc: 'Description',
-    body: 'Contenu (HTML)', cat: 'Catégorie', icon: 'Icône', related: 'Articles liés (identifiants)', stats: 'Chiffres clés', phone: 'Téléphone',
+    body: 'Contenu', cat: 'Catégorie', icon: 'Icône', related: 'Articles liés (identifiants)', stats: 'Chiffres clés', phone: 'Téléphone',
     url: 'Site web', web: 'Site web', addr: 'Adresse', note: 'Note', type: 'Type', res: 'Ressources', auth: 'Autorité de santé', email: 'Courriel',
     hours: 'Heures', clients: 'Clientèle', cost: 'Coûts', cap: 'Places', sex: 'Sexe', stay: 'Durée du séjour', region: 'Région', city: 'Ville',
     drive: 'Temps de route depuis Gatineau', sec: 'Section', lat: 'Latitude', lon: 'Longitude', intro: 'Introduction', access: 'Accès aux services',
@@ -93,9 +124,14 @@
   function load(path, force) {
     if (S.files[path] && !force) return Promise.resolve(S.files[path]);
     return gh('/repos/' + REPO + '/contents/' + enc(path) + '?ref=' + encodeURIComponent(S.branch)).then(function (j) {
-      var t = b64decode(j.content);
-      S.files[path] = { data: JSON.parse(t), orig: t, sha: j.sha };
-      return S.files[path];
+      var t = b64decode(j.content), f = S.files[path] = { data: JSON.parse(t), orig: t, sha: j.sha };
+      var d = null; try { d = JSON.parse(localStorage.getItem('adm-draft:' + path)); } catch (e) {}
+      if (d && !force) {
+        if (d.sha === j.sha && d.text !== t && confirm('Des modifications non publiées de « ' + path.split('/').pop() + ' » (' + new Date(d.at).toLocaleString('fr-CA') + ') ont été retrouvées. Les reprendre?')) f.data = JSON.parse(d.text);
+        else localStorage.removeItem('adm-draft:' + path);
+      }
+      if (force) localStorage.removeItem('adm-draft:' + path);
+      return f;
     });
   }
   function dirty(path) { var f = S.files[path]; return !!f && text(f.data) !== f.orig; }
@@ -103,7 +139,7 @@
     var f = S.files[path], t = text(f.data);
     if (t === f.orig) return Promise.resolve();
     return gh('/repos/' + REPO + '/contents/' + enc(path), { method: 'PUT', body: { message: message, content: b64encode(t), sha: f.sha, branch: S.branch } })
-      .then(function (j) { f.sha = j.content.sha; f.orig = t; });
+      .then(function (j) { f.sha = j.content.sha; f.orig = t; try { localStorage.removeItem('adm-draft:' + path); } catch (e) {} });
   }
 
   // ---------- login ----------
@@ -195,7 +231,7 @@
       gh('/user').then(function (u) { document.getElementById('who').textContent = u.login; }).catch(function () {});
       document.getElementById('logout').hidden = false;
       shell();
-      open(location.hash.slice(1) || 'articles');
+      open(location.hash.slice(1) || 'dashboard');
     }, function (e) {
       if (e.status === 401) throw new Error('Jeton refusé par GitHub (invalide ou expiré).');
       if (e.status === 404) throw new Error('Dépôt introuvable avec ce jeton : vérifiez qu’il donne accès à ' + REPO + '.');
@@ -210,33 +246,44 @@
 
   // ---------- layout ----------
   function shell() {
-    var nav = h('nav', { class: 'side' }, SECTIONS.map(function (s) {
-      return h('a', { href: '#' + s.id, 'data-id': s.id, text: s.label, onclick: function (ev) { ev.preventDefault(); open(s.id); } });
-    }).concat([h('hr'), h('a', { href: 'https://github.com/' + REPO + '/actions', target: '_blank', rel: 'noopener', text: 'Publications (GitHub) ↗' }), h('p', { id: 'build', class: 'muted small' })]));
-    app.replaceChildren(h('div', { class: 'layout' }, [nav, h('section', { id: 'main', class: 'main' })]));
+    var nav = h('nav', { class: 'side', 'aria-label': 'Sections' }, SECTIONS.map(function (s) {
+      if (s.group) return h('p', { class: 'side-g', text: s.group });
+      return h('a', { href: '#' + s.id, 'data-id': s.id, onclick: function (ev) { ev.preventDefault(); open(s.id); } }, [icon(s.ico), h('span', { text: s.label }), h('i', { class: 'dot', title: 'Modifications non publiées' })]);
+    }).concat([h('hr'), h('a', { href: '/', target: '_blank', rel: 'noopener' }, [icon('ext'), h('span', { text: 'Voir le site' })]),
+      h('a', { href: 'https://github.com/' + REPO + '/actions', target: '_blank', rel: 'noopener' }, [icon('ext'), h('span', { text: 'Publications (GitHub)' })]), h('p', { id: 'build', class: 'muted small' })]));
+    app.replaceChildren(h('div', { class: 'layout' }, [nav, h('section', { id: 'main', class: 'main' })]), h('div', { id: 'toasts', class: 'toasts', 'aria-live': 'polite' }));
     buildStatus();
   }
+  function toast(msg, kind) {
+    var t = h('div', { class: 'toast ' + (kind || ''), text: msg }), box = document.getElementById('toasts');
+    if (!box) return; box.appendChild(t); setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, kind === 'err' ? 8000 : 3500);
+  }
+  function markNav() { SECTIONS.forEach(function (s) { var a = document.querySelector('.side a[data-id="' + s.id + '"]'); if (a && s.file) a.classList.toggle('dirty', secDirty(s)); }); }
   function anyDirty() { return Object.keys(S.files).some(dirty); }
   function open(id) {
-    var sec = SECTIONS.filter(function (s) { return s.id === id; })[0] || SECTIONS[0];
+    var sec = SECTIONS.filter(function (s) { return s.id === id && !s.group; })[0] || SECTIONS[0];
     if (S.sec && S.sec !== sec && secDirty(S.sec) && !confirm('Des modifications de « ' + S.sec.label + ' » ne sont pas publiées. Changer de section quand même? (Elles restent en mémoire jusqu’à la fermeture de la page.)')) return;
     S.sec = sec; S.sel = null;
     history.replaceState(null, '', '#' + sec.id);
     [].forEach.call(document.querySelectorAll('.side a[data-id]'), function (a) { a.classList.toggle('on', a.dataset.id === sec.id); });
     var main = document.getElementById('main');
     main.replaceChildren(h('p', { class: 'muted', text: 'Chargement…' }));
-    if (sec.stats) return statsView(main);
-    Promise.all([load(sec.file), sec.pair ? load(sec.pair) : null]).then(function () { sectionView(main); },
+    if (sec.dash) return dashboard(main);
+    Promise.all([load(sec.file), sec.pair ? load(sec.pair) : null].concat(DATA_FILES.map(function (f) { return load(f); }))).then(function () { sectionView(main); },
       function (e) { main.replaceChildren(h('p', { class: 'flash err', text: 'Impossible de charger : ' + e.message })); });
   }
-  function secDirty(sec) { return !sec.stats && (dirty(sec.file) || (!!sec.pair && dirty(sec.pair))); }
+  function secDirty(sec) { return !!sec.file && (dirty(sec.file) || (!!sec.pair && dirty(sec.pair))); }
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); if (S.publish && S.sec && S.sec.file) S.publish(); }
+  });
   window.addEventListener('beforeunload', function (ev) { if (anyDirty()) { ev.preventDefault(); ev.returnValue = ''; } });
 
   // ---------- collections ----------
   function items(sec) {  // [{k, v, label}] for a list or a dict root
     var d = S.files[sec.file].data;
-    if (Array.isArray(d)) return d.map(function (v, i) { return { k: i, v: v, label: String(sec.title(v, i) || '(sans titre)') }; });
-    return Object.keys(d).map(function (k) { return { k: k, v: d[k], label: String(sec.title(d[k], k) || k) }; });
+    function sub(v, k) { try { return sec.sub ? String(sec.sub(v, k) || '') : ''; } catch (e) { return ''; } }
+    if (Array.isArray(d)) return d.map(function (v, i) { return { k: i, v: v, label: String(sec.title(v, i) || '(sans titre)'), sub: sub(v, i) }; });
+    return Object.keys(d).map(function (k) { return { k: k, v: d[k], label: String(sec.title(d[k], k) || k), sub: sub(d[k], k) }; });
   }
   function pairOf(sec, k) {  // the French object that goes with item k, or undefined
     if (!sec.pair) return undefined;
@@ -253,9 +300,10 @@
       if (!confirm('Revenir à la version publiée?')) return;
       Promise.all([load(sec.file, true), sec.pair ? load(sec.pair, true) : null]).then(function () { S.sel = null; sectionView(main); flash(''); });
     } });
-    function refresh() { var d = secDirty(sec); status.textContent = d ? 'Modifications non publiées' : 'À jour'; status.classList.toggle('dirty', d); pub.disabled = !d; undo.disabled = !d; }
-    S.refresh = refresh;
-    var head = h('div', { class: 'head' }, [h('h1', { text: sec.label }), h('span', { class: 'sp' }), status, undo, pub]);
+    function refresh() { var d = secDirty(sec); status.textContent = d ? '● Modifications non publiées' : '✓ À jour'; status.classList.toggle('dirty', d); pub.disabled = !d; undo.disabled = !d; markNav(); }
+    S.refresh = refresh; S.publish = function () { if (!pub.disabled) publish(); };
+    var count = sec.single ? null : h('span', { class: 'pill', text: String(items(sec).length) });
+    var head = h('div', { class: 'head sticky' }, [h('h1', {}, [sec.label + ' ', count]), h('span', { class: 'sp' }), status, undo, pub]);
     var kids = [head, h('p', { id: 'flash', class: 'flash', hidden: true })];
     if (sec.help) kids.push(h('p', { class: 'help', text: sec.help }));
     if (sec.single) {
@@ -268,21 +316,25 @@
       drawList = function () {
         var t = q.value.trim().toLowerCase();
         list.replaceChildren.apply(list, items(sec).filter(function (it) { return !t || (it.label + ' ' + it.k).toLowerCase().indexOf(t) >= 0; }).map(function (it) {
-          return h('button', { type: 'button', class: 'item' + (S.sel === it.k ? ' on' : ''), onclick: function () { S.sel = it.k; drawList(); drawPane(); } },
-            [h('span', { text: it.label }), typeof it.k === 'string' && it.k !== it.label ? h('small', { text: it.k }) : null]);
+          return h('button', { type: 'button', class: 'item' + (S.sel === it.k ? ' on' : ''), onclick: function () { S.sel = it.k; drawList(); drawPane(); pane.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
+            [h('span', { text: it.label }), it.sub ? h('small', { text: it.sub }) : null]);
         }));
       };
       drawPane = function () {
         if (S.sel == null) { pane.replaceChildren(h('p', { class: 'muted', text: 'Choisissez un élément à gauche, ou « + Nouveau ».' })); return; }
         var d = S.files[sec.file].data, v = d[S.sel], pr = pairOf(sec, S.sel);
         var del = h('button', { type: 'button', class: 'danger', text: 'Supprimer', onclick: remove });
+        var url = null; try { url = sec.view ? sec.view(v, pr && pr.obj[pr.key]) : null; } catch (e) {}
+        var view = url ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, [icon('ext'), ' Voir sur le site']) : null;
+        var title = items(sec).filter(function (x) { return x.k === S.sel; })[0];
         var cols = [h('div', { class: 'card' }, [sec.pair ? h('h2', { text: 'English' }) : null, valueEditor(d, S.sel, TUPLES[sec.id], sec.key ? onKey : null)])];
         if (pr) {
           if (pr.obj[pr.key] === undefined) cols.push(h('div', { class: 'card' }, [h('h2', { text: 'Français' }), h('p', { class: 'muted', text: 'Pas de version française.' }),
             h('button', { type: 'button', text: 'Créer la version française', onclick: function () { pr.obj[pr.key] = blank(Object.values(pr.obj)[0], S.sec.id); changed(); drawPane(); } })]));
           else cols.push(h('div', { class: 'card' }, [h('h2', { text: 'Français' }), valueEditor(pr.obj, pr.key, TUPLES[sec.id])]));
         }
-        pane.replaceChildren(h('div', { class: 'row end' }, [del]), h('div', { class: 'cols' + (cols.length > 1 ? ' two' : '') }, cols));
+        pane.replaceChildren(h('div', { class: 'pane-head' }, [h('div', {}, [h('h2', { text: title ? title.label : '' }), title && title.sub ? h('small', { class: 'muted', text: title.sub }) : null]), h('span', { class: 'sp' }), view, del]),
+          h('div', { class: 'cols' + (cols.length > 1 ? ' two' : '') }, cols));
       };
       S.redraw = function () { drawList(); };
       drawList(); drawPane();
@@ -335,7 +387,7 @@
       flash('Publication…');
       var msg = 'Admin : mise à jour de « ' + sec.label + ' »';
       save(sec.file, msg).then(function () { return sec.pair ? save(sec.pair, msg + ' (FR)') : null; }).then(function () {
-        refresh(); flash('Publié. Le site sera à jour dans 1 à 3 minutes.', 'ok'); setTimeout(buildStatus, 15000);
+        refresh(); flash(''); toast('Publié ✓ — le site sera à jour dans 1 à 3 minutes.', 'ok'); setTimeout(buildStatus, 15000);
       }, function (e) {
         refresh();
         flash(e.status === 409 ? 'Le fichier a changé ailleurs entre-temps. Copiez vos modifications, cliquez « Annuler les modifications » puis recommencez.' : 'Échec de la publication : ' + e.message, 'err');
@@ -389,7 +441,15 @@
     keys.forEach(function (k) { delete obj[k]; });
     keys.forEach(function (k, i) { obj[k === oldK ? newK : k] = vals[i]; });
   }
-  function changed() { if (S.refresh) S.refresh(); }
+  var draftTimer = 0;
+  function changed() { if (S.refresh) S.refresh(); clearTimeout(draftTimer); draftTimer = setTimeout(saveDrafts, 600); }
+  // unpublished edits survive a closed tab or a crash: kept per file in this browser, tied to the version they started from
+  function saveDrafts() {
+    Object.keys(S.files).forEach(function (p) {
+      var f = S.files[p], t = text(f.data);
+      try { if (t !== f.orig) localStorage.setItem('adm-draft:' + p, JSON.stringify({ sha: f.sha, text: t, at: Date.now() })); else localStorage.removeItem('adm-draft:' + p); } catch (e) {}
+    });
+  }
 
   function validate(sec) {
     var e = [], d = S.files[sec.file].data;
@@ -449,9 +509,42 @@
   }
   function objEditor(o, onKey) {
     return h('div', { class: 'obj' }, Object.keys(o).map(function (k) {
-      var v = o[k], prim = v === null || typeof v !== 'object';
-      return h(prim ? 'label' : 'div', { class: 'field' + (prim ? '' : ' nested') }, [h('span', { class: 'lab', text: label(k) }), valueEditor(o, k, TUPLES[k], onKey && k === S.sec.key ? onKey : null)]);
+      var v = o[k], prim = v === null || typeof v !== 'object', ed;
+      if (k === 'body' && typeof v === 'string' && window.AdmRich) {
+        ed = AdmRich.create(v, function (html) { o[k] = html; changed(); }, refs());
+        return h('div', { class: 'field wide' }, [h('span', { class: 'lab', text: label(k) }), ed]);
+      }
+      if (k === 'stay' && typeof v === 'string') return h('fieldset', { class: 'field checks' }, [h('legend', { class: 'lab', text: label(k) })].concat(STAY.map(function (opt) {
+        var c = h('input', { type: 'checkbox', onchange: function () {
+          var cur = o[k].split(/;\s*/).filter(Boolean).filter(function (x) { return x !== opt; });
+          if (c.checked) cur.push(opt);
+          o[k] = STAY.filter(function (x) { return cur.indexOf(x) >= 0; }).join('; '); changed();
+        } });
+        c.checked = v.split(/;\s*/).indexOf(opt) >= 0;
+        return h('label', { class: 'chk' }, [c, ' ' + opt]);
+      })));
+      if (k === 'related' && Array.isArray(v)) return h('div', { class: 'field wide' }, [h('span', { class: 'lab', text: label(k) }), relatedEditor(o, k)]);
+      var wide = !prim || LONG[k] || (typeof v === 'string' && v.length > 60);
+      return h(prim ? 'label' : 'div', { class: 'field' + (prim ? '' : ' nested') + (wide ? ' wide' : '') }, [h('span', { class: 'lab', text: label(k) }), valueEditor(o, k, TUPLES[k], onKey && k === S.sec.key ? onKey : null)]);
     }));
+  }
+  function refs() {  // what the article editor can link to
+    function d(n) { var f = S.files['_build/data/' + n + '.json']; return f ? f.data : null; }
+    var A = d('articles') || [], P = d('provinces') || [], C = d('charts') || {};
+    return { articles: A.map(function (a) { return [a.slug, a.title]; }), provinces: P.map(function (p) { return [p.slug, p.name]; }), charts: Object.keys(C) };
+  }
+  function relatedEditor(o, k) {  // chips + a menu of the other articles
+    var box = h('div', { class: 'chips-ed' });
+    function draw() {
+      var all = refs().articles, title = {}; all.forEach(function (a) { title[a[0]] = a[1]; });
+      var sel = h('select', { 'aria-label': 'Ajouter un article lié' }, [h('option', { value: '', text: '+ Ajouter un article lié…' })].concat(all.filter(function (a) { return o[k].indexOf(a[0]) < 0 && a[0] !== o.slug; }).map(function (a) { return h('option', { value: a[0], text: a[1] }); })));
+      sel.addEventListener('change', function () { if (sel.value) { o[k].push(sel.value); changed(); draw(); } });
+      box.replaceChildren.apply(box, o[k].map(function (slug, i) {
+        return h('span', { class: 'chip-x' }, [title[slug] || slug, h('button', { type: 'button', 'aria-label': 'Retirer ' + (title[slug] || slug), text: '×', onclick: function () { o[k].splice(i, 1); changed(); draw(); } })]);
+      }).concat([sel]));
+    }
+    draw();
+    return box;
   }
   function primEditor(parent, k, onKey) {
     var v = parent[k], n;
@@ -460,12 +553,27 @@
     } else if (typeof v === 'number') {
       n = h('input', { type: 'number', step: 'any', value: v, oninput: function () { parent[k] = n.value === '' ? 0 : Number(n.value); changed(); } });
     } else {
-      var s = v == null ? '' : String(v), long = k === 'body' || LONG[k] || s.length > 90 || s.indexOf('\n') >= 0;
+      var s = v == null ? '' : String(v), long = LONG[k] || s.length > 90 || s.indexOf('\n') >= 0;
       var set = function () { parent[k] = (v === null && n.value === '') ? null : n.value; changed(); };
-      if (long) {
-        n = h('textarea', { rows: k === 'body' ? 22 : Math.min(8, Math.max(2, Math.ceil(s.length / 80))), class: k === 'body' ? 'code' : '', oninput: set });
+      var opts = typeof ENUMS[k] === 'function' ? ENUMS[k]() : ENUMS[k];
+      if (opts && typeof k === 'string') {
+        if (s && !opts.some(function (o) { return o[0] === s; })) opts = opts.concat([[s, s]]);
+        n = h('select', { onchange: set }, (s ? [] : [h('option', { value: '', text: '— choisir —' })]).concat(opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })));
         n.value = s;
-      } else n = h('input', { type: 'text', value: s, oninput: set });
+      } else if (long) {
+        n = h('textarea', { rows: Math.min(8, Math.max(2, Math.ceil(s.length / 80))), oninput: set });
+        n.value = s;
+      } else {
+        var type = k === 'email' ? 'email' : k === 'phone' ? 'tel' : k === 'url' ? 'url' : 'text';
+        n = h('input', { type: type, value: s, oninput: set, placeholder: k === 'url' ? 'https://…' : k === 'phone' ? '819-555-0123' : null });
+        if (SUGGEST[k]) {  // offer the values already used elsewhere in this section
+          var id = 'dl-' + k, vals = {}, dl = document.getElementById(id);
+          (function walk(x) { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') Object.keys(x).forEach(function (f) { if (f === k && typeof x[f] === 'string' && x[f]) vals[x[f]] = 1; else walk(x[f]); }); })(S.files[S.sec.file].data);
+          if (!dl) { dl = h('datalist', { id: id }); document.body.appendChild(dl); }
+          dl.replaceChildren.apply(dl, Object.keys(vals).sort().map(function (x) { return h('option', { value: x }); }));
+          n.setAttribute('list', id);
+        }
+      }
       if (onKey) {
         var old = s;
         n.addEventListener('change', function () { onKey(old, n.value); old = n.value; if (S.redraw) S.redraw(); changed(); });
@@ -517,79 +625,153 @@
     }).catch(function () { el.textContent = ''; });  // the token may not have Actions access; the status is optional
   }
 
-  // ---------- statistics (GoatCounter) ----------
-  var STATS = [['locations', 'Pays'], ['languages', 'Langues'], ['sizes', 'Appareils (taille d’écran)'], ['browsers', 'Navigateurs'],
-    ['systems', 'Systèmes d’exploitation'], ['toprefs', 'Provenance (sites référents)'], ['campaigns', 'Campagnes']];
-  function statsView(main) {
-    load('_build/data/site.json').then(function (f) {
-      var code = (f.data.goatcounter || '').trim();
+  // ---------- dashboard: content overview + visitor statistics (GoatCounter API) ----------
+  var RANGES = [[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']];
+  function dashboard(main) {
+    main.replaceChildren(h('p', { class: 'muted', text: 'Chargement…' }));
+    Promise.all(DATA_FILES.concat(['_build/data/site.json', '_build/data/therapy.json']).map(function (f) { return load(f); })).then(function () {
+      var days = +(localStorage.getItem('adm-range') || 30);
+      var code = (S.files['_build/data/site.json'].data.goatcounter || '').trim();
       if (!/^[a-z0-9-]{0,50}$/.test(code)) code = '';  // never send the API key to a host built from bad data
-      var kids = [h('div', { class: 'head' }, [h('h1', { text: 'Statistiques des visiteurs' })])];
-      if (!code) {
-        kids.push(h('div', { class: 'card' }, [h('h2', { text: 'Activer les statistiques' }), h('ol', {}, [
-          h('li', {}, ['Créez un compte gratuit sur ', h('a', { href: 'https://www.goatcounter.com/signup', target: '_blank', rel: 'noopener', text: 'goatcounter.com' }), ' et choisissez un code (ex. « addicto »).']),
-          h('li', {}, ['Dans ', h('a', { href: '#settings', onclick: function (ev) { ev.preventDefault(); open('settings'); }, text: 'Réglages' }), ', inscrivez ce code et cliquez « Publier ».']),
-          h('li', { text: 'Revenez ici et ajoutez une clé d’API GoatCounter pour voir les chiffres.' })]),
-          h('p', { class: 'help', text: 'GoatCounter ne dépose aucun témoin (cookie) et ne conserve pas les adresses IP : pas de bandeau de consentement nécessaire. Il ne fournit pas l’âge ni le sexe des visiteurs.' })]));
-        return main.replaceChildren.apply(main, kids);
-      }
-      var key = localStorage.getItem('adm-gc-key') || '';
-      var keyIn = h('input', { type: 'password', value: key, placeholder: 'Clé d’API GoatCounter', autocomplete: 'off' });
-      var range = h('select', {}, [['7', '7 derniers jours'], ['30', '30 derniers jours'], ['90', '90 derniers jours'], ['365', '12 derniers mois']].map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
-      range.value = '30';
-      var out = h('div', { class: 'stats' });
-      var go = function () { localStorage.setItem('adm-gc-key', keyIn.value.trim()); stats(code, keyIn.value.trim(), +range.value, out); };
-      range.addEventListener('change', go);
-      kids.push(h('div', { class: 'card row wrap' }, [keyIn, h('button', { type: 'button', class: 'primary', text: 'Afficher', onclick: go }), range,
-        h('a', { href: 'https://' + code + '.goatcounter.com', target: '_blank', rel: 'noopener', text: 'Tableau de bord GoatCounter ↗' })]),
-        h('p', { class: 'help' }, ['Clé d’API : GoatCounter → Settings → API → « Read statistics ». Elle reste dans ce navigateur. ',
-          'Données anonymes : pays, langue, appareil, navigateur et provenance. L’âge et le sexe ne sont pas recueillis (choix de confidentialité).']), out);
-      main.replaceChildren.apply(main, kids);
-      if (key) go();
-    });
+      var seg = h('div', { class: 'segctl', role: 'group', 'aria-label': 'Période' }, RANGES.map(function (r) {
+        return h('button', { type: 'button', class: r[0] === days ? 'on' : '', 'aria-pressed': String(r[0] === days), text: r[1], onclick: function () {
+          days = r[0]; localStorage.setItem('adm-range', days);
+          [].forEach.call(seg.children, function (b) { var on = b === this; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }, this);
+          statsBox.classList.add('loading'); visitStats(code, days, statsBox);
+        } });
+      }));
+      var statsBox = h('div', { class: 'statsbox' });
+      main.replaceChildren(
+        h('div', { class: 'head' }, [h('div', {}, [h('h1', { text: 'Tableau de bord' }), h('p', { class: 'muted', text: 'Addicto.ca · ' + new Date().toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) })]), h('span', { class: 'sp' }), code ? seg : null]),
+        contentTiles(), statsBox,
+        h('div', { class: 'grid2' }, [healthCard(), activityCard()]));
+      visitStats(code, days, statsBox);
+    }, function (e) { main.replaceChildren(h('p', { class: 'flash err', text: 'Impossible de charger : ' + e.message })); });
   }
-  function stats(code, key, days, out) {
-    if (!key) { out.replaceChildren(h('p', { class: 'flash err', text: 'Ajoutez la clé d’API GoatCounter.' })); return; }
-    var end = new Date(), startD = new Date(Date.now() - days * 864e5);
-    startD.setMinutes(0, 0, 0);
-    var iso = function (d) { return d.toISOString().replace(/\.\d+Z$/, 'Z'); };
-    var qs = 'start=' + encodeURIComponent(iso(startD)) + '&end=' + encodeURIComponent(iso(end));
-    var get = function (p, extra) {
-      return fetch('https://' + code + '.goatcounter.com/api/v0/' + p + '?' + qs + (extra || ''), { headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, cache: 'no-store' })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
-    };
-    out.replaceChildren(h('p', { class: 'muted', text: 'Chargement des statistiques…' }));
-    get('stats/total').then(function (t) {
-      var total = t.total || 0, daily = (t.stats || []).map(function (s) { return [s.day, s.daily || 0]; });
-      var max = Math.max.apply(null, daily.map(function (d) { return d[1]; }).concat([1]));
-      var chart = h('div', { class: 'daychart', role: 'img', 'aria-label': 'Visiteurs par jour' }, daily.map(function (d) {
-        var b = h('span', { title: d[0] + ' : ' + d[1] }); b.style.height = (d[1] / max * 100) + '%'; return b;
+  function D(n) { return S.files['_build/data/' + n + '.json'].data; }
+  function contentTiles() {
+    var cities = D('cities'), nCities = 0, nRes = 0;
+    Object.keys(cities).forEach(function (k) { nCities += cities[k].length; cities[k].forEach(function (c) { nRes += (c.res || []).length; }); });
+    return h('div', { class: 'tiles' }, [['articles', D('articles').length, 'Articles', 'doc'], ['cities', nCities, 'Villes', 'pin'], ['cities', nRes, 'Ressources locales', 'phone'],
+      ['therapy', D('therapy').length, 'Centres de thérapie', 'bed']].map(function (t) {
+      return h('a', { class: 'tile', href: '#' + t[0], onclick: function (ev) { ev.preventDefault(); open(t[0]); } }, [icon(t[3]), h('b', { text: String(t[1]) }), h('span', { text: t[2] })]);
+    }));
+  }
+  function healthCard() {  // things worth a look, each a link to its section
+    var cities = D('cities'), noPhone = 0, noAddr = 0, A = D('articles'), AF = D('articles_fr'), T = D('therapy');
+    Object.keys(cities).forEach(function (k) { cities[k].forEach(function (c) { (c.res || []).forEach(function (r) { if (!r.phone) noPhone++; if (!r.addr) noAddr++; }); }); });
+    var seo = A.filter(function (a) { var f = AF[a.slug] || {}; return [a, f].some(function (x) { return !x.title || x.title.length > 65 || !x.desc || x.desc.length < 70 || x.desc.length > 160; }); }).length;
+    var rows = [
+      [noPhone, 'ressources sans téléphone', 'cities'], [noAddr, 'ressources sans adresse', 'cities'],
+      [T.filter(function (c) { return !c.phone; }).length, 'centres de thérapie sans téléphone', 'therapy'],
+      [T.filter(function (c) { return !c.addr; }).length, 'centres de thérapie sans adresse', 'therapy'],
+      [A.filter(function (a) { return !AF[a.slug]; }).length, 'articles sans version française', 'articles'],
+      [seo, 'articles avec titre ou description hors limites', 'articles']];
+    return h('div', { class: 'card' }, [h('h2', { text: 'À vérifier' }), h('ul', { class: 'health' }, rows.map(function (r) {
+      return h('li', { class: r[0] ? 'warn' : 'ok' }, [h('b', { text: r[0] ? String(r[0]) : '✓' }), h('a', { href: '#' + r[2], text: r[1], onclick: function (ev) { ev.preventDefault(); open(r[2]); } })]);
+    }))]);
+  }
+  function activityCard() {
+    var list = h('ul', { class: 'activity' }, [h('li', { class: 'muted', text: 'Chargement…' })]);
+    gh('/repos/' + REPO + '/commits?per_page=7&path=_build/data&sha=' + encodeURIComponent(S.branch)).then(function (cs) {
+      list.replaceChildren.apply(list, cs.map(function (c) {
+        var who = c.author ? c.author.login : c.commit.author.name, when = ago(new Date(c.commit.author.date));
+        return h('li', {}, [h('a', { href: c.html_url, target: '_blank', rel: 'noopener', text: c.commit.message.split('\n')[0] }), h('small', { class: 'muted', text: who + ' · ' + when })]);
       }));
-      var best = daily.reduce(function (a, b) { return b[1] > a[1] ? b : a; }, ['', 0]);
-      out.replaceChildren(
-        h('div', { class: 'kpis' }, [kpi(total.toLocaleString('fr-CA'), 'visiteurs'), kpi(Math.round(total / Math.max(1, days)).toLocaleString('fr-CA'), 'par jour en moyenne'),
-          kpi(best[1].toLocaleString('fr-CA'), 'meilleure journée' + (best[0] ? ' (' + best[0] + ')' : ''))]),
-        h('div', { class: 'card' }, [h('h2', { text: 'Visiteurs par jour' }), chart]),
-        panel('Pages les plus vues', get('stats/hits', '&limit=15').then(function (j) { return (j.hits || []).map(function (x) { return { name: x.path + (x.title ? ' — ' + x.title : ''), count: x.count }; }); }), total));
-      var grid = h('div', { class: 'grid' }, STATS.map(function (s) {
-        return panel(s[1], get('stats/' + s[0], '&limit=10').then(function (j) { return j.stats || []; }), total);
-      }));
-      out.appendChild(grid);
+    }).catch(function () { list.replaceChildren(h('li', { class: 'muted', text: 'Historique indisponible.' })); });
+    return h('div', { class: 'card' }, [h('h2', { text: 'Modifications récentes' }), list]);
+  }
+  function ago(d) {
+    var m = Math.round((Date.now() - d) / 60000);
+    return m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : 'il y a ' + Math.round(m / 1440) + ' j';
+  }
+
+  function visitStats(code, days, box) {
+    if (!code) {
+      box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Activer les statistiques des visiteurs' }), h('ol', {}, [
+        h('li', {}, ['Créez un compte gratuit sur ', h('a', { href: 'https://www.goatcounter.com/signup', target: '_blank', rel: 'noopener', text: 'goatcounter.com' }), ' et choisissez un code (ex. « addicto »).']),
+        h('li', {}, ['Dans ', h('a', { href: '#settings', onclick: function (ev) { ev.preventDefault(); open('settings'); }, text: 'Réglages' }), ', inscrivez ce code et publiez.']),
+        h('li', { text: 'Revenez ici et ajoutez une clé d’API GoatCounter.' })])]));
+      return;
+    }
+    var key = localStorage.getItem('adm-gc-key') || '';
+    if (!key) {
+      var keyIn = h('input', { type: 'password', placeholder: 'Clé d’API GoatCounter', autocomplete: 'off' });
+      box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Connecter les statistiques' }),
+        h('p', { class: 'help' }, ['Sur ', h('a', { href: 'https://' + code + '.goatcounter.com/user/api', target: '_blank', rel: 'noopener', text: code + '.goatcounter.com → User → API' }), ', créez une clé avec « Read statistics » et collez-la ici. Elle reste dans ce navigateur.']),
+        h('div', { class: 'row' }, [keyIn, h('button', { type: 'button', class: 'primary', text: 'Connecter', onclick: function () { if (keyIn.value.trim()) { localStorage.setItem('adm-gc-key', keyIn.value.trim()); visitStats(code, days, box); } } })])]));
+      return;
+    }
+    var now = new Date(), start = new Date(now - days * 864e5); start.setMinutes(0, 0, 0);
+    var pstart = new Date(start - days * 864e5);
+    function iso(d) { return d.toISOString().replace(/\.\d+Z$/, 'Z'); }
+    function get(p, extra, from, to) {
+      var qs = 'start=' + encodeURIComponent(iso(from || start)) + '&end=' + encodeURIComponent(iso(to || now)) + (extra || '');
+      return fetch('https://' + code + '.goatcounter.com/api/v0/' + p + '?' + qs, { headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); });
+    }
+    function daily(t) { return (t.stats || []).map(function (x) { return [x.day, x.daily || 0]; }); }
+    Promise.all([get('stats/total'), get('stats/total', '', pstart, start).catch(function () { return null; })]).then(function (r) {
+      var cur = r[0], prev = r[1], total = cur.total || 0, ptotal = prev ? prev.total || 0 : null, series = daily(cur), pseries = prev ? daily(prev) : null;
+      var best = series.reduce(function (a, b) { return b[1] > a[1] ? b : a; }, ['', 0]);
+      var avg = total / Math.max(1, series.length || days), pavg = ptotal == null ? null : ptotal / Math.max(1, (pseries || []).length || days);
+      var devBox = h('div', { class: 'muted', text: '…' }), langBox = h('div', { class: 'muted', text: '…' });
+      var mobileTile = stat('Sur mobile', '…', null, null);
+      var chart = h('div', { class: 'chart' });
+      box.classList.remove('loading');
+      box.replaceChildren(
+        h('div', { class: 'kpis' }, [stat('Visiteurs', AdmCharts.fmt(total), delta(total, ptotal), series.map(function (d) { return d[1]; })),
+          stat('Par jour en moyenne', AdmCharts.fmt(avg), delta(avg, pavg), null),
+          stat('Meilleure journée', AdmCharts.fmt(best[1]), null, null, best[0] ? new Date(best[0] + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''),
+          mobileTile]),
+        h('div', { class: 'card' }, [h('div', { class: 'card-h' }, [h('h2', { text: 'Visiteurs par jour' }), h('span', { class: 'muted small', text: 'comparé à la période précédente' })]), chart]),
+        h('div', { class: 'grid3' }, [
+          panel('Pages les plus vues', get('stats/hits', '&limit=8').then(function (j) { return (j.hits || []).map(function (x) { return { name: x.title || x.path, sub: x.path, href: x.path, count: x.count }; }); }), total, { link: true }),
+          panel('Provenance', get('stats/toprefs', '&limit=8').then(function (j) { return (j.stats || []).map(function (x) { return { name: x.name || 'Accès direct', count: x.count }; }); }), total),
+          panel('Pays', get('stats/locations', '&limit=8').then(function (j) { return j.stats || []; }), total),
+          panel('Provinces canadiennes', get('stats/locations/CA', '&limit=13').then(function (j) { return j.stats || []; }), total),
+          h('div', { class: 'card' }, [h('h2', { text: 'Appareils' }), devBox]),
+          h('div', { class: 'card' }, [h('h2', { text: 'Langue du navigateur' }), langBox]),
+          panel('Navigateurs', get('stats/browsers', '&limit=6').then(function (j) { return j.stats || []; }), total),
+          panel('Systèmes', get('stats/systems', '&limit=6').then(function (j) { return j.stats || []; }), total)]),
+        h('p', { class: 'help' }, ['Statistiques anonymes (GoatCounter, sans témoins). L’âge et le sexe ne sont pas recueillis. ',
+          h('a', { href: 'https://' + code + '.goatcounter.com', target: '_blank', rel: 'noopener', text: 'Tableau de bord complet ↗' }), ' · ',
+          h('a', { href: '#', text: 'Changer la clé d’API', onclick: function (ev) { ev.preventDefault(); localStorage.removeItem('adm-gc-key'); visitStats(code, days, box); } })]));
+      AdmCharts.area(chart, { current: series, previous: pseries, names: ['Cette période', 'Période précédente'], label: 'Visiteurs par jour' });
+      get('stats/sizes', '&limit=10').then(function (j) {
+        var g = { Mobile: 0, Tablette: 0, Ordinateur: 0, Autre: 0 };
+        (j.stats || []).forEach(function (x) { var n = (x.id || '') + ' ' + (x.name || ''); g[/phone/i.test(n) ? 'Mobile' : /tablet/i.test(n) ? 'Tablette' : /monitor|computer|desktop|laptop/i.test(n) ? 'Ordinateur' : 'Autre'] += x.count; });
+        var rows = ['Mobile', 'Tablette', 'Ordinateur', 'Autre'].filter(function (k) { return g[k]; }).map(function (k) { return { name: k, count: g[k], other: k === 'Autre' }; });
+        devBox.replaceChildren(rows.length ? AdmCharts.segBar(rows) : h('p', { class: 'muted', text: 'Aucune donnée.' }));
+        var all = rows.reduce(function (a, r) { return a + r.count; }, 0);
+        mobileTile.replaceWith(stat('Sur mobile', all ? Math.round(g.Mobile / all * 100) + ' %' : '–', null, null, 'des visiteurs'));
+      }).catch(function (e) { devBox.textContent = 'Indisponible : ' + e.message; });
+      get('stats/languages', '&limit=10').then(function (j) {
+        var g = { Français: 0, Anglais: 0, Autre: 0 };
+        (j.stats || []).forEach(function (x) { var n = (x.id || '') + ' ' + (x.name || ''); g[/^fr|french|fran/i.test(n) ? 'Français' : /^en|english|anglais/i.test(n) ? 'Anglais' : 'Autre'] += x.count; });
+        var rows = ['Français', 'Anglais', 'Autre'].filter(function (k) { return g[k]; }).map(function (k) { return { name: k, count: g[k], other: k === 'Autre' }; });
+        langBox.replaceChildren(rows.length ? AdmCharts.segBar(rows) : h('p', { class: 'muted', text: 'Aucune donnée.' }));
+      }).catch(function (e) { langBox.textContent = 'Indisponible : ' + e.message; });
     }, function (e) {
-      out.replaceChildren(h('p', { class: 'flash err', text: 'GoatCounter a refusé la demande : ' + e.message + '. Vérifiez la clé d’API et le code du site.' }));
+      box.classList.remove('loading');
+      box.replaceChildren(h('div', { class: 'card' }, [h('p', { class: 'flash err', text: 'GoatCounter a refusé la demande : ' + e.message + (e.status === 401 || e.status === 403 ? ' (clé d’API invalide)' : '') }),
+        h('button', { type: 'button', text: 'Changer la clé d’API', onclick: function () { localStorage.removeItem('adm-gc-key'); visitStats(code, days, box); } })]));
     });
   }
-  function kpi(n, l) { return h('div', { class: 'kpi card' }, [h('b', { text: n }), h('span', { text: l })]); }
-  function panel(title, promise, total) {
-    var body = h('div', { class: 'bars' }, [h('p', { class: 'muted', text: '…' })]);
-    promise.then(function (rows) {
-      if (!rows.length) return body.replaceChildren(h('p', { class: 'muted', text: 'Aucune donnée pour cette période.' }));
-      var max = Math.max.apply(null, rows.map(function (r) { return r.count; }).concat([1]));
-      body.replaceChildren.apply(body, rows.map(function (r) {
-        var bar = h('i'); bar.style.width = (r.count / max * 100) + '%';
-        return h('div', { class: 'bar' }, [h('span', { class: 'n', text: r.name || '(inconnu)' }), h('span', { class: 'v', text: r.count + (total ? ' · ' + Math.round(r.count / total * 100) + ' %' : '') }), bar]);
-      }));
-    }, function (e) { body.replaceChildren(h('p', { class: 'muted', text: 'Indisponible : ' + e.message })); });
+  function delta(cur, prev) {
+    if (prev == null) return null;
+    if (!prev) return cur ? { text: 'nouveau', cls: 'up' } : null;
+    var p = (cur - prev) / prev * 100;
+    return { text: (p >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(p)) + ' %', cls: p >= 0 ? 'up' : 'down', title: 'par rapport à la période précédente' };
+  }
+  function stat(labelTxt, value, d, spark, note) {
+    return h('div', { class: 'kpi card' }, [h('span', { class: 'kpi-l', text: labelTxt }), h('b', { text: value }),
+      h('div', { class: 'kpi-f' }, [d ? h('span', { class: 'delta ' + d.cls, text: d.text, title: d.title || '' }) : null, note ? h('span', { class: 'muted', text: note }) : null, d ? h('span', { class: 'muted', text: 'vs période préc.' }) : null]),
+      spark && spark.length > 1 ? AdmCharts.spark(spark) : null]);
+  }
+  function panel(title, promise, total, opts) {
+    var body = h('div', {}, [h('p', { class: 'muted', text: '…' })]);
+    promise.then(function (rows) { body.replaceChildren(AdmCharts.meters(rows, total, opts)); }, function (e) { body.replaceChildren(h('p', { class: 'muted', text: 'Indisponible : ' + e.message })); });
     return h('div', { class: 'card' }, [h('h2', { text: title }), body]);
   }
 
