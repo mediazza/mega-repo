@@ -61,7 +61,7 @@
   var STAY = ['1 mois et moins', '1 à 3 mois', '3 mois et plus'];
   var SUGGEST = { cat: 1, region: 1, city: 1, unit: 1, hours: 1, drive: 1, cap: 1 };
   var LABELS = { slug: 'Identifiant (URL)', name: 'Nom', fr: 'Nom en français', fr_name: 'Nom en français', title: 'Titre', desc: 'Description',
-    body: 'Contenu', cat: 'Catégorie', icon: 'Icône', related: 'Articles liés (identifiants)', stats: 'Chiffres clés', phone: 'Téléphone',
+    body: 'Contenu', reviewer: 'Révisé par (nom et titre, ex. « Jeanne Roy, inf. clinicienne ») — facultatif', cat: 'Catégorie', icon: 'Icône', related: 'Articles liés (identifiants)', stats: 'Chiffres clés', phone: 'Téléphone',
     url: 'Site web', web: 'Site web', addr: 'Adresse', note: 'Note', type: 'Type', res: 'Ressources', auth: 'Autorité de santé', email: 'Courriel',
     hours: 'Heures', clients: 'Clientèle', cost: 'Coûts', cap: 'Places', sex: 'Sexe', stay: 'Durée du séjour', region: 'Région', city: 'Ville',
     drive: 'Temps de route depuis Gatineau', sec: 'Section', lat: 'Latitude', lon: 'Longitude', intro: 'Introduction', access: 'Accès aux services',

@@ -5,6 +5,7 @@
   "icon": "chart",
   "title": "The opioid crisis in Canada: deaths, fentanyl and what helps",
   "desc": "How severe is Canada's opioid crisis? Deaths by year, fentanyl's role, who is affected, and what works: naloxone, opioid agonist treatment and harm reduction.",
+  "reviewer": "",
   "stats": [
    [
     "50,000+",
@@ -33,6 +34,7 @@
   "icon": "glass",
   "title": "Alcohol use disorder: signs, risk levels and diagnosis",
   "desc": "The 11 DSM-5 criteria for alcohol use disorder, mild to severe, Canada's 2023 drinking guidance, and when it is dangerous to stop drinking on your own.",
+  "reviewer": "",
   "stats": [
    [
     "2 or fewer",
@@ -61,6 +63,7 @@
   "icon": "clock",
   "title": "Alcohol withdrawal: symptoms, timeline, seizures and DTs",
   "desc": "Alcohol withdrawal hour by hour, who is at risk of seizures and delirium tremens, and how CIWA-Ar, PAWSS and thiamine guide safe treatment.",
+  "reviewer": "",
   "stats": [
    [
     "6–12 h",
@@ -89,6 +92,7 @@
   "icon": "clock",
   "title": "Opioid withdrawal: symptoms, timeline and safe treatment",
   "desc": "Opioid withdrawal day by day for fentanyl, heroin, oxycodone and methadone, how the COWS score guides care, and why OAT is safer than detox alone.",
+  "reviewer": "",
   "stats": [
    [
     "8–24 h",
@@ -117,6 +121,7 @@
   "icon": "pill",
   "title": "Suboxone (buprenorphine): how it works, starting and safety",
   "desc": "How Suboxone treats opioid use disorder, why it is first-line in Canada, induction and micro-dosing, monthly injections, side effects and safety.",
+  "reviewer": "",
   "stats": [
    [
     "First-line",
@@ -145,6 +150,7 @@
   "icon": "pill",
   "title": "Methadone treatment for opioid addiction: what to expect",
   "desc": "Methadone treatment explained: daily dosing and carries, safe titration, side effects, QT and drug interactions, and how it compares with Suboxone.",
+  "reviewer": "",
   "stats": [
    [
     "≈ 3×",
@@ -173,6 +179,7 @@
   "icon": "shield",
   "title": "Naloxone: how to recognize and respond to an opioid overdose",
   "desc": "Signs of an opioid overdose, the SAVE ME steps, how to give nasal or injected naloxone, where to get a free kit in Canada, and the Good Samaritan Act.",
+  "reviewer": "",
   "stats": [
    [
     "2–5 min",
@@ -201,6 +208,7 @@
   "icon": "heart",
   "title": "Health complications of alcohol: liver, heart, brain, cancer",
   "desc": "How heavy drinking damages the liver, pancreas, heart and brain, the seven cancers linked to alcohol, Wernicke's encephalopathy and what improves.",
+  "reviewer": "",
   "stats": [
    [
     "2.6 million",
@@ -229,6 +237,7 @@
   "icon": "brain",
   "title": "Health complications of drug use: overdose, infections & more",
   "desc": "Medical complications of opioids, stimulants and other drugs: overdose, HIV and hepatitis C, endocarditis, heart attack, psychosis and harm reduction.",
+  "reviewer": "",
   "stats": [
    [
     "≈ 8 in 10",
@@ -257,6 +266,7 @@
   "icon": "brain",
   "title": "Cocaine and meth addiction: effects, withdrawal, treatment",
   "desc": "How cocaine and methamphetamine addiction develops, the crash and withdrawal timeline, psychosis and heart risks, and contingency management.",
+  "reviewer": "",
   "stats": [
    [
     "0–3 days",
@@ -285,6 +295,7 @@
   "icon": "pill",
   "title": "Benzodiazepine dependence: withdrawal and safe tapering",
   "desc": "Why benzodiazepines like lorazepam and alprazolam cause dependence, withdrawal symptoms and seizure risk, and how a gradual diazepam taper works.",
+  "reviewer": "",
   "stats": [
    [
     "2–4 weeks",
@@ -313,6 +324,7 @@
   "icon": "leaf",
   "title": "Cannabis use disorder: risk, withdrawal and getting help",
   "desc": "Who develops cannabis use disorder, withdrawal symptoms and timeline, cannabinoid hyperemesis syndrome, Canada's lower-risk guidelines and treatment.",
+  "reviewer": "",
   "stats": [
    [
     "≈ 1 in 10",
@@ -341,6 +353,7 @@
   "icon": "people",
   "title": "Addiction treatment in Canada: detox, rehab, long-term care",
   "desc": "The continuum of addiction treatment in Canada: detox, outpatient and intensive programs, residential rehab, medications, recovery housing and aftercare.",
+  "reviewer": "",
   "stats": [
    [
     "Free",
@@ -369,6 +382,7 @@
   "icon": "chart",
   "title": "Addiction recovery and relapse: what to expect long-term",
   "desc": "Addiction is a chronic, treatable condition. Relapse rates compared with diabetes and asthma, warning signs, relapse prevention and long-term recovery.",
+  "reviewer": "",
   "stats": [
    [
     "40–60%",
@@ -397,6 +411,7 @@
   "icon": "calc",
   "title": "Gambling addiction: signs, the PGSI test and where to get help",
   "desc": "Problem gambling is a treatable addiction. Warning signs, the Problem Gambling Severity Index (PGSI), treatment that works and free helplines in Canada.",
+  "reviewer": "",
   "stats": [
    [
     "9",
@@ -425,6 +440,7 @@
   "icon": "building",
   "title": "Choosing a long-term residential therapy in Quebec",
   "desc": "How residential addiction therapy works in Quebec: certified centres, social assistance coverage, what to ask before calling, and a map of 45 centres.",
+  "reviewer": "",
   "stats": [
    [
     "45",
@@ -453,6 +469,7 @@
   "icon": "people",
   "title": "How to help a loved one with addiction (the CRAFT approach)",
   "desc": "What helps when someone you love has an addiction: the evidence-based CRAFT approach, what to say, what to avoid, and support for families in Canada.",
+  "reviewer": "",
   "stats": [
    [
     "64%",
@@ -481,6 +498,7 @@
   "icon": "pill",
   "title": "Medications for alcohol use disorder: naltrexone, acamprosate",
   "desc": "Naltrexone and acamprosate reduce drinking, yet few people are offered them. How they work, how well, side effects and who can prescribe them in Canada.",
+  "reviewer": "",
   "stats": [
    [
     "12",

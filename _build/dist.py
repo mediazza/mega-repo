@@ -8,7 +8,7 @@ SKIP = {".git", ".github", "_build", "dist", "README.md", "CNAME", ".gitignore",
 HEADERS = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(), camera=(), microphone=(), interest-cohort=()
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), interest-cohort=()
 /gestion/*
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'

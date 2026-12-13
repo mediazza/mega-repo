@@ -3,6 +3,8 @@
   {
    "slug": "vancouver",
    "name": "Vancouver",
+   "lat": 49.28,
+   "lon": -123.12,
    "auth": [
     "Vancouver Coastal Health",
     "https://www.vch.ca"
@@ -67,6 +69,8 @@
   {
    "slug": "surrey",
    "name": "Surrey",
+   "lat": 49.19,
+   "lon": -122.85,
    "auth": [
     "Fraser Health",
     "https://www.fraserhealth.ca"
@@ -104,6 +108,8 @@
   {
    "slug": "victoria",
    "name": "Victoria",
+   "lat": 48.43,
+   "lon": -123.37,
    "auth": [
     "Island Health",
     "https://www.islandhealth.ca"
@@ -150,6 +156,8 @@
   {
    "slug": "nanaimo",
    "name": "Nanaimo",
+   "lat": 49.17,
+   "lon": -123.94,
    "auth": [
     "Island Health",
     "https://www.islandhealth.ca"
@@ -187,6 +195,8 @@
   {
    "slug": "kelowna",
    "name": "Kelowna",
+   "lat": 49.89,
+   "lon": -119.5,
    "auth": [
     "Interior Health",
     "https://www.interiorhealth.ca"
@@ -224,6 +234,8 @@
   {
    "slug": "kamloops",
    "name": "Kamloops",
+   "lat": 50.67,
+   "lon": -120.33,
    "auth": [
     "Interior Health",
     "https://www.interiorhealth.ca"
@@ -261,6 +273,8 @@
   {
    "slug": "prince-george",
    "name": "Prince George",
+   "lat": 53.92,
+   "lon": -122.75,
    "auth": [
     "Northern Health",
     "https://www.northernhealth.ca"
@@ -300,6 +314,8 @@
   {
    "slug": "calgary",
    "name": "Calgary",
+   "lat": 51.05,
+   "lon": -114.07,
    "auth": [
     "Recovery Alberta",
     "https://www.albertahealthservices.ca"
@@ -349,6 +365,8 @@
   {
    "slug": "edmonton",
    "name": "Edmonton",
+   "lat": 53.55,
+   "lon": -113.49,
    "auth": [
     "Recovery Alberta",
     "https://www.albertahealthservices.ca"
@@ -395,6 +413,8 @@
   {
    "slug": "red-deer",
    "name": "Red Deer",
+   "lat": 52.27,
+   "lon": -113.81,
    "auth": [
     "Recovery Alberta",
     "https://www.albertahealthservices.ca"
@@ -414,6 +434,8 @@
   {
    "slug": "lethbridge",
    "name": "Lethbridge",
+   "lat": 49.69,
+   "lon": -112.84,
    "auth": [
     "Recovery Alberta",
     "https://www.albertahealthservices.ca"
@@ -435,6 +457,8 @@
   {
    "slug": "saskatoon",
    "name": "Saskatoon",
+   "lat": 52.13,
+   "lon": -106.67,
    "auth": [
     "Saskatchewan Health Authority",
     "https://www.saskhealthauthority.ca"
@@ -493,6 +517,8 @@
   {
    "slug": "regina",
    "name": "Regina",
+   "lat": 50.45,
+   "lon": -104.62,
    "auth": [
     "Saskatchewan Health Authority",
     "https://www.saskhealthauthority.ca"
@@ -530,6 +556,8 @@
   {
    "slug": "prince-albert",
    "name": "Prince Albert",
+   "lat": 53.2,
+   "lon": -105.75,
    "auth": [
     "Saskatchewan Health Authority",
     "https://www.saskhealthauthority.ca"
@@ -563,6 +591,8 @@
   {
    "slug": "winnipeg",
    "name": "Winnipeg",
+   "lat": 49.9,
+   "lon": -97.14,
    "auth": [
     "Shared Health / Winnipeg Regional Health Authority",
     "https://sharedhealthmb.ca"
@@ -624,6 +654,8 @@
   {
    "slug": "brandon",
    "name": "Brandon",
+   "lat": 49.85,
+   "lon": -99.95,
    "auth": [
     "Prairie Mountain Health",
     "https://prairiemountainhealth.ca"
@@ -661,6 +693,8 @@
   {
    "slug": "thompson",
    "name": "Thompson",
+   "lat": 55.74,
+   "lon": -97.86,
    "auth": [
     "Northern Health Region",
     "https://sharedhealthmb.ca"
@@ -691,6 +725,8 @@
   {
    "slug": "toronto",
    "name": "Toronto",
+   "lat": 43.65,
+   "lon": -79.38,
    "auth": [
     "Ontario Health",
     "https://www.connexontario.ca"
@@ -740,6 +776,8 @@
   {
    "slug": "ottawa",
    "name": "Ottawa",
+   "lat": 45.42,
+   "lon": -75.7,
    "auth": [
     "Ontario Health",
     "https://www.connexontario.ca"
@@ -801,6 +839,8 @@
   {
    "slug": "hamilton",
    "name": "Hamilton",
+   "lat": 43.26,
+   "lon": -79.87,
    "auth": [
     "Ontario Health",
     "https://www.connexontario.ca"
@@ -832,6 +872,8 @@
   {
    "slug": "london",
    "name": "London",
+   "lat": 42.98,
+   "lon": -81.25,
    "auth": [
     "Ontario Health",
     "https://www.connexontario.ca"
@@ -860,6 +902,8 @@
   {
    "slug": "kitchener",
    "name": "Kitchener-Waterloo",
+   "lat": 43.45,
+   "lon": -80.49,
    "auth": [
     "Ontario Health",
     "https://www.connexontario.ca"
@@ -891,6 +935,8 @@
   {
    "slug": "windsor",
    "name": "Windsor",
+   "lat": 42.31,
+   "lon": -83.04,
    "auth": [
     "Ontario Health",
     "https://www.connexontario.ca"
@@ -919,6 +965,8 @@
   {
    "slug": "sudbury",
    "name": "Greater Sudbury",
+   "lat": 46.49,
+   "lon": -80.99,
    "fr_name": "Grand Sudbury",
    "auth": [
     "Ontario Health",
@@ -948,6 +996,8 @@
   {
    "slug": "thunder-bay",
    "name": "Thunder Bay",
+   "lat": 48.38,
+   "lon": -89.25,
    "auth": [
     "Ontario Health",
     "https://www.connexontario.ca"
@@ -990,6 +1040,8 @@
   {
    "slug": "montreal",
    "name": "Montreal",
+   "lat": 45.5,
+   "lon": -73.57,
    "fr_name": "Montréal",
    "auth": [
     "CIUSSS du Centre-Sud-de-l'Île-de-Montréal",
@@ -1068,6 +1120,8 @@
    "slug": "quebec-city",
    "slug_fr": "ville-de-quebec",
    "name": "Quebec City",
+   "lat": 46.81,
+   "lon": -71.21,
    "fr_name": "Québec (ville)",
    "auth": [
     "CIUSSS de la Capitale-Nationale",
@@ -1109,6 +1163,8 @@
   {
    "slug": "laval",
    "name": "Laval",
+   "lat": 45.61,
+   "lon": -73.71,
    "auth": [
     "CISSS de Laval",
     "https://www.lavalensante.com"
@@ -1137,6 +1193,8 @@
   {
    "slug": "gatineau",
    "name": "Gatineau",
+   "lat": 45.48,
+   "lon": -75.7,
    "auth": [
     "CISSS de l'Outaouais",
     "https://cisss-outaouais.gouv.qc.ca"
@@ -1192,6 +1250,8 @@
   {
    "slug": "sherbrooke",
    "name": "Sherbrooke",
+   "lat": 45.4,
+   "lon": -71.89,
    "auth": [
     "CIUSSS de l'Estrie – CHUS",
     "https://www.santeestrie.qc.ca"
@@ -1220,6 +1280,8 @@
   {
    "slug": "trois-rivieres",
    "name": "Trois-Rivières",
+   "lat": 46.35,
+   "lon": -72.55,
    "auth": [
     "CIUSSS de la Mauricie-et-du-Centre-du-Québec",
     "https://ciusssmcq.ca"
@@ -1253,6 +1315,8 @@
   {
    "slug": "moncton",
    "name": "Moncton",
+   "lat": 46.09,
+   "lon": -64.78,
    "auth": [
     "Horizon and Vitalité health networks",
     "https://www.vitalitenb.ca"
@@ -1290,6 +1354,8 @@
   {
    "slug": "saint-john",
    "name": "Saint John",
+   "lat": 45.27,
+   "lon": -66.06,
    "auth": [
     "Horizon Health Network",
     "https://horizonnb.ca"
@@ -1330,6 +1396,8 @@
   {
    "slug": "fredericton",
    "name": "Fredericton",
+   "lat": 45.96,
+   "lon": -66.64,
    "auth": [
     "Horizon Health Network",
     "https://horizonnb.ca"
@@ -1351,6 +1419,8 @@
   {
    "slug": "halifax",
    "name": "Halifax",
+   "lat": 44.65,
+   "lon": -63.58,
    "auth": [
     "Nova Scotia Health",
     "https://mha.nshealth.ca"
@@ -1400,6 +1470,8 @@
   {
    "slug": "sydney",
    "name": "Sydney (Cape Breton)",
+   "lat": 46.14,
+   "lon": -60.19,
    "fr_name": "Sydney (Cap-Breton)",
    "auth": [
     "Nova Scotia Health",
@@ -1422,6 +1494,8 @@
   {
    "slug": "charlottetown",
    "name": "Charlottetown",
+   "lat": 46.24,
+   "lon": -63.13,
    "auth": [
     "Health PEI",
     ""
@@ -1450,6 +1524,8 @@
   {
    "slug": "summerside",
    "name": "Summerside",
+   "lat": 46.39,
+   "lon": -63.79,
    "auth": [
     "Health PEI",
     ""
@@ -1471,6 +1547,8 @@
   {
    "slug": "st-johns",
    "name": "St. John's",
+   "lat": 47.56,
+   "lon": -52.71,
    "auth": [
     "NL Health Services",
     "https://nlhealthservices.ca"
@@ -1508,6 +1586,8 @@
   {
    "slug": "corner-brook",
    "name": "Corner Brook",
+   "lat": 48.95,
+   "lon": -57.95,
    "auth": [
     "NL Health Services",
     "https://nlhealthservices.ca"
@@ -1550,6 +1630,8 @@
   {
    "slug": "whitehorse",
    "name": "Whitehorse",
+   "lat": 60.72,
+   "lon": -135.06,
    "auth": [
     "Government of Yukon",
     "https://yukon.ca"
@@ -1601,6 +1683,8 @@
   {
    "slug": "yellowknife",
    "name": "Yellowknife",
+   "lat": 62.45,
+   "lon": -114.37,
    "auth": [
     "NWT Health and Social Services Authority",
     "https://www.nthssa.ca"
@@ -1631,6 +1715,8 @@
   {
    "slug": "iqaluit",
    "name": "Iqaluit",
+   "lat": 63.75,
+   "lon": -68.52,
    "auth": [
     "Government of Nunavut, Department of Health",
     "https://www.gov.nu.ca"

@@ -6,7 +6,8 @@ Run from the repo root:  python3 _build/build_site.py
 - Real article photos: drop assets/photos/<english-article-slug>.jpg (1200x630) and rebuild.
 - Folders starting with "_" are not published by GitHub Pages (Jekyll), so this folder stays private.
 """
-import json, os, re, html, sys, shutil
+import json, os, re, html, sys, shutil, unicodedata
+from urllib.parse import quote
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -123,6 +124,9 @@ def path(key, lang=None):
         p = f"articles/{A_FR[rest]['slug'] if fr else rest}/"
     elif kind == "qc-therapy":
         p = "provinces/quebec/therapie-long-terme/" if fr else "provinces/quebec/long-term-therapy/"
+    elif kind == "qc-region":
+        assert rest in REG, rest
+        p = ("provinces/quebec/therapie-long-terme/" if fr else "provinces/quebec/long-term-therapy/") + rest + "/"
     elif kind == "tools":
         p = "outils/" if fr else "tools/"
     elif kind == "tool":
@@ -166,6 +170,8 @@ BAD = []  # SEO length problems, reported at the end
 pages = []  # page keys, collected during the French pass, for the sitemap
 
 ICONS = {
+ "print": '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ "locate": '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',
  "chart": '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
  "glass": '<path d="M8 2h8l-1 7a3 3 0 0 1-6 0z"/><path d="M12 12v8M8 22h8"/>',
  "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -207,6 +213,11 @@ def tel(num):
     return "tel:" + re.sub(r"[^0-9]", "", num)
 
 
+def report_href(what):
+    """mailto link for 'this information is wrong'; nothing is collected by the site."""
+    return "mailto:" + EMAIL + "?subject=" + quote(T("Correction : ", "Correction: ") + what)
+
+
 def disclaimer():
     return T("Information seulement. Addicto.ca ne remplace pas un avis médical, le jugement clinique, l'ordonnance d'un prescripteur "
              "ni le protocole de votre établissement. En cas d'urgence, composez le 911.",
@@ -245,6 +256,13 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
     here, alt = path(key), path(key, other)
     links = "".join(f'<a href="{u(k)}"{" aria-current=page" if active == k else ""}>{T(*n)}</a>' for k, n in NAV)
     img = image or f"{SITE}/assets/og.png"
+    kind0 = key.split(":")[0]
+    if kind0 in ("article", "tool", "city", "province", "qc-therapy", "qc-region") and "</nav>" in body:
+        btn = f'<button type="button" class="print-btn" data-print hidden>{icon("print", "ico-sm")}{T("Imprimer", "Print")}</button>'
+        body = body.replace("</nav>", "</nav>" + btn, 1)  # right after the breadcrumb
+    if kind0 in ("city", "province", "qc-therapy", "qc-region"):
+        body += (f'<div class="wrap report-line"><p>{T("Un numéro, une adresse ou un service a changé?", "A phone number, address or service has changed?")} '
+                 f'<a href="{e(report_href(title.split(" | ")[0]))}">{T("Signalez-le-nous", "Let us know")}</a>.</p></div>')
     crisis = (T('Crise suicidaire : <a href="tel:811">811</a>, option 2', 'Suicidal crisis: <a href="tel:811">811</a>, option 2') if qc else
               T('Besoin d\'aide? Appelez ou textez le <a href="tel:988">988</a> (Québec : <a href="tel:811">811</a>, option 2)',
                 'Need help now? Call or text <a href="tel:988">988</a> (Quebec: <a href="tel:811">811</a>, option 2)'))
@@ -305,7 +323,7 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
   <div><h2>{T("Outils", "Tools")}</h2><a href="{u("tool:diazepam")}">{T("Équivalence diazépam", "Diazepam equivalence")}</a><a href="{u("tool:mme")}">{T("Équivalence morphine (MME)", "Morphine equivalence (MME)")}</a><a href="{u("tool:drinks")}">{T("Verres standard", "Standard drinks")}</a><a href="{u("tool:ciwa-ar")}">CIWA-Ar</a><a href="{u("tool:cows")}">COWS</a><a href="{u("tools")}">{T("Tous les outils", "All tools")}</a>
    <h2 class="mt">{BRAND}</h2><a href="{u("about")}">{T("À propos", "About")}</a><a href="{u("contact")}">Contact</a><a href="{u("sitemap")}">{T("Plan du site", "Sitemap")}</a><a href="{u("privacy")}">{T("Confidentialité", "Privacy")}</a><a href="/{alt}" hreflang="{other}" lang="{other}">{T("English", "Français")}</a></div>
  </div>
- <div class="wrap fine"><p>{disclaimer()}</p><p>© {date.today().year} {BRAND}</p></div>
+ <div class="wrap fine"><p class="print-only">{SITE}/{here}</p><p>{disclaimer()}</p><p>© {date.today().year} {BRAND}</p></div>
 </footer>
 </body>
 </html>
@@ -504,6 +522,7 @@ def home():
  <div class="wrap">
   <div class="sec-head"><p class="eyebrow">{T("Trouver de l'aide", "Find help")}</p><h2>{T("Traitement des dépendances par province et territoire", "Addiction treatment and rehab by province and territory")}</h2>
    <p class="dim">{T("Lignes d'aide, désintoxication, thérapie et suivi à long terme dans chaque province, territoire et grande ville, en commençant par les services publics.", "Helplines, detox, rehab and long-term therapy in each province, territory and major city, with public services first.")}</p></div>
+  {near_box()}
   <div class="grid-prov">{"".join(province_card(prov(p["slug"])) for p in PROVINCES)}</div>
  </div>
 </section>
@@ -555,10 +574,27 @@ def home():
     page("home", T("Addicto.ca — Aide et ressources en dépendance au Canada", "Addicto.ca — Addiction help and rehab resources across Canada"),
          T("Désintoxication, thérapie et rétablissement gratuits dans chaque province et ville du Canada, et articles sur l'alcool, les opioïdes et le Suboxone.",
            "Free addiction treatment, detox, rehab and recovery services in every Canadian province and city, plus articles on opioids, alcohol, Suboxone and methadone."),
-         body, schema, "1.0")
+         body, schema, "1.0", scripts=("near.js",))
 
 
 # ---------- provinces and cities ----------
+POSTAL = {"A": "newfoundland-and-labrador", "B": "nova-scotia", "C": "prince-edward-island", "E": "new-brunswick", "G": "quebec", "H": "quebec",
+          "J": "quebec", "K": "ontario", "L": "ontario", "M": "ontario", "N": "ontario", "P": "ontario", "R": "manitoba", "S": "saskatchewan",
+          "T": "alberta", "V": "british-columbia", "Y": "yukon", "X0A": "nunavut", "X0B": "nunavut", "X0C": "nunavut", "X": "northwest-territories"}
+
+
+def near_box():
+    """Postal code -> province (first letter, or X0A-X0C for Nunavut); location -> nearest city. Filled by assets/near.js."""
+    cities = [[cname(c), u(f"city:{pk}:{c['slug']}"), c["lat"], c["lon"], pk] for pk in CITIES for c in CITIES[pk] if isinstance(c.get("lat"), (int, float))]
+    provs = {k: [prov(v)["name"], u("province:" + v), v] for k, v in POSTAL.items()}
+    return (f'<div class="near card" data-near hidden data-cities="{e(json.dumps(cities, ensure_ascii=False))}" data-provs="{e(json.dumps(provs, ensure_ascii=False))}">'
+            f'<h2>{T("Trouver de l'aide près de chez moi", "Find help near me")}</h2>'
+            f'<div class="near-row"><label><span>{T("Code postal", "Postal code")}</span><input data-near-postal maxlength="7" autocomplete="postal-code" inputmode="text" placeholder="{T("ex. J8X 1A1", "e.g. M5V 2T6")}"></label>'
+            f'<button type="button" class="btn" data-near-go>{T("Chercher", "Search")}</button><span class="dim">{T("ou", "or")}</span>'
+            f'<button type="button" class="btn btn-ghost" data-near-geo>{icon("locate", "ico-sm")}{T("Utiliser ma position", "Use my location")}</button></div>'
+            f'<div class="near-out" aria-live="polite"></div><p class="dim small">{T("Rien n'est envoyé : la recherche se fait sur votre appareil.", "Nothing is sent: the search runs on your device.")}</p></div>')
+
+
 def provinces_index():
     nav, crumb = trail((T("Trouver de l'aide", "Find help"), "provinces"))
     ps = [prov(p["slug"]) for p in PROVINCES]
@@ -568,6 +604,7 @@ def provinces_index():
 <h1>{T("Aide en dépendance dans chaque province et territoire", "Addiction help in every province and territory")}</h1>
 <p class="lede">{T("Choisissez votre province, votre territoire ou votre ville pour trouver les lignes d'aide, la désintoxication (gestion du sevrage), la thérapie et le suivi à long terme — services publics gratuits en premier.", "Choose your province, territory or city for helplines, detox (withdrawal management), rehab and long-term therapy — public, free services first.")}</p></div></section>
 <section class="sec"><div class="wrap">
+{near_box()}
 <h2 class="group">Provinces</h2><div class="grid-prov">{"".join(province_card(p) for p in ps if p["kind"] == "province")}</div>
 <h2 class="group">{T("Territoires", "Territories")}</h2><div class="grid-prov">{"".join(province_card(p) for p in ps if p["kind"] == "territory")}</div>
 <h2 class="group" id="cities">{T("Par ville", "By city")}</h2><div class="city-index">{cities}</div>
@@ -576,7 +613,7 @@ def provinces_index():
     page("provinces", T("Traitement des dépendances par province et ville | Addicto.ca", "Addiction treatment & rehab by province and city | Addicto.ca"),
          T("Lignes d'aide, désintoxication, thérapie et rétablissement gratuits pour les 10 provinces, les 3 territoires et les grandes villes du Canada.",
            "Free addiction helplines, detox, rehab and long-term recovery services for all 10 provinces, 3 territories and major cities in Canada."),
-         body, [crumb], "0.9", "provinces")
+         body, [crumb], "0.9", "provinces", scripts=("near.js",))
 
 
 def province_page(k):
@@ -718,6 +755,20 @@ TH_ORDER = sorted(CENTRES, key=lambda c: ([s for s, _, _ in TH_SEC].index(c["sec
 TH_NUM = {c["id"]: n for n, c in enumerate(TH_ORDER, 1)}
 
 
+def region_slug(r):
+    return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", r).encode("ascii", "ignore").decode().lower()).strip("-")
+
+
+for _pk, _cs in CITIES.items():
+    for _c in _cs:
+        if "lat" in _c or "lon" in _c:
+            assert isinstance(_c.get("lat"), (int, float)) and isinstance(_c.get("lon"), (int, float)) and 41 < _c["lat"] < 84 and -142 < _c["lon"] < -52, \
+                f"cities.json {_pk}/{_c['slug']}: lat/lon must be numbers inside Canada"
+REG = {region_slug(r): r for r in TH_REGIONS if any(c["region"] == r for c in CENTRES)}
+for _c in CENTRES:
+    assert _c["region"] in TH_REGIONS, f"therapy centre {_c['name']}: unknown region {_c['region']!r} (add it to TH_REGIONS)"
+
+
 def th_xy(lon, lat):
     return ((lon - QCO.LON0) / (QCO.LON1 - QCO.LON0) * QCO.W, (QCO.LAT1 - lat) / (QCO.LAT1 - QCO.LAT0) * QCO.H)
 
@@ -788,7 +839,7 @@ def th_map():
 </svg>"""
 
 
-def th_card(c):
+def th_card(c, onmap=True):
     n = TH_NUM[c["id"]]
     tags = th_tags(c)
     web = c["web"]
@@ -804,10 +855,11 @@ def th_card(c):
     dl = "".join(f"<div><dt>{k}</dt><dd>{e(v)}</dd></div>" for k, v in rows if v)
     links = (f'<a class="web" href="https://{e(web)}" rel="noopener">{T("Site web", "Website")} ↗</a>' if web else "") + \
             (f'<a class="web" href="mailto:{e(c["email"])}">{e(c["email"])}</a>' if c["email"] else "") + \
-            (f'<a class="web onmap" href="#thmap" data-id="{c["id"]}">{icon("pin", "ico-sm")}{T("Voir sur la carte", "Show on map")}</a>' if c["lat"] else "")
+            (f'<a class="web onmap" href="#thmap" data-id="{c["id"]}">{icon("pin", "ico-sm")}{T("Voir sur la carte", "Show on map")}</a>' if c["lat"] and onmap else "") + \
+            f'<a class="web report" href="{e(report_href(c["name"]))}">{T("Signaler une erreur", "Report an error")}</a>'
     call = f'<a class="call" href="{tel(c["phone"].split(" ")[0])}">{icon("phone", "ico-sm")}{e(c["phone"])}</a>' if c["phone"] else ""
     search = " ".join([c["name"], c["city"], c["region"]]).lower()
-    return (f'<li class="tc" id="c-{c["id"]}" data-sec="{c["sec"]}" data-region="{e(c["region"])}" data-q="{e(search)}" data-n="{n}" data-name="{e(c["name"])}" '
+    return (f'<li class="tc" id="c-{c["id"]}" data-sec="{c["sec"]}" data-region="{e(c["region"])}" data-q="{e(search)}" data-n="{n}" data-name="{e(c["name"])}"{f' data-lat="{c["lat"]}" data-lon="{c["lon"]}"' if c["lat"] else ""} '
             f'data-city="{e(where)}" data-phone="{e(c["phone"])}" data-tel="{e(tel(c["phone"].split(" ")[0])) if c["phone"] else ""}" data-tags="{e(" · ".join(tags))}" data-addr="{e(c["addr"])}" data-sl="{T(*sec_short)}">'
             f'<details><summary><span class="num m-{c["sec"]}">{n}</span><span class="tc-name"><b>{e(c["name"])}</b><small>{e(where)} · {e(c["region"])}</small></span>'
             f'<span class="tc-tags">{"".join(f"<span>{e(t)}</span>" for t in tags)}</span><span class="tc-more" aria-hidden="true"></span></summary>'
@@ -849,6 +901,8 @@ def therapy_page():
 <p class="lede">{T(f"{len(CENTRES)} centres de thérapie avec hébergement d'un mois et plus, dont {n_cov} couverts par l'aide sociale. Filtrez par type ou par région, puis touchez un centre pour voir son téléphone et son adresse.", f"{len(CENTRES)} residential therapy centres (one month or more), {n_cov} of them covered by social assistance. Filter by type or region, then tap a centre to see its phone number and address.")}</p>
 </div></section>
 <section class="sec"><div class="wrap">
+{near_centres_box()}
+<nav class="chips th-regions" aria-label="{T("Centres par région", "Centres by region")}"><b>{T("Par région :", "By region:")}</b>{"".join(f'<a href="{u("qc-region:" + rs)}">{e(r)} <small>{sum(c["region"] == r for c in CENTRES)}</small></a>' for rs, r in REG.items())}</nav>
 <div class="thx" id="thx">
  <div class="thx-bar" hidden>
   <div class="chips" role="group" aria-label="{T("Type de centre", "Type of centre")}">{chips}</div>
@@ -880,7 +934,49 @@ def therapy_page():
     page(key, T("Thérapie à long terme au Québec : carte des centres | Addicto.ca", "Long-term addiction therapy in Quebec: centres map | Addicto.ca"),
          T("Carte des centres de thérapie en dépendance d'un mois et plus au Québec : adresses, téléphones, coûts, aide sociale, hommes, femmes, Autochtones.",
            "Map of Quebec residential addiction therapy centres (1 month+): addresses, phone numbers, costs, social assistance, men, women and Indigenous programs."),
-         body, schema, "0.8", "provinces", qc=True, scripts=("therapy.js",))
+         body, schema, "0.8", "provinces", qc=True, scripts=("therapy.js", "near.js"))
+
+
+def near_centres_box():
+    """Filled by assets/near.js from the centres' coordinates; hidden without JavaScript."""
+    return (f'<div class="near near-c card" data-near-centres hidden><div class="near-row"><p><b>{T("Quels centres sont les plus près de moi?", "Which centres are closest to me?")}</b></p>'
+            f'<button type="button" class="btn btn-sm" data-near-geo>{icon("locate", "ico-sm")}{T("Utiliser ma position", "Use my location")}</button></div>'
+            f'<ol class="near-out" aria-live="polite"></ol><p class="dim small">{T("Votre position reste sur votre appareil : rien n'est envoyé.", "Your location stays on your device: nothing is sent.")}</p></div>')
+
+
+def region_page(rs):
+    reg, key = REG[rs], "qc-region:" + rs
+    cs = [c for c in TH_ORDER if c["region"] == reg]
+    n, n_cov = len(cs), sum(c["sec"] in ("covered", "women") for c in cs)
+    pl = "s" if n > 1 else ""
+    nav, crumb = trail((T("Trouver de l'aide", "Find help"), "provinces"), (prov("quebec")["name"], "province:quebec"),
+                       (T("Thérapie à long terme", "Long-term therapy"), "qc-therapy"), (reg, key))
+    secs = "".join(f'<h2 id="{s}"><span class="k m-{s}"></span>{T(*lab)} <small>({len(x)})</small></h2><ul class="tclist">{"".join(th_card(c, False) for c in x)}</ul>'
+                   for s, lab, _ in TH_SEC for x in [[c for c in cs if c["sec"] == s]] if x)
+    others = "".join(f'<a href="{u("qc-region:" + o)}">{e(r)}</a>' for o, r in REG.items() if o != rs)
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<span class="tag">Québec · {e(reg)}</span>
+<h1>{T(f"Thérapie à long terme en dépendance — {reg}", f"Long-term addiction therapy — {reg}")}</h1>
+<p class="lede">{T(f"{n} centre{pl} de thérapie avec hébergement d'un mois et plus dans la région {reg}" + ((", tous couverts par l'aide sociale" if n > 1 else ", couvert par l'aide sociale") if n_cov == n else f", dont {n_cov} couvert{'s' if n_cov > 1 else ''} par l'aide sociale" if n_cov else "") + ". Touchez un centre pour voir son téléphone, son adresse et ses conditions.",
+                    f"{n} residential addiction therapy centre{pl} (one month or more) in the {reg} region" + ((", all covered by social assistance" if n > 1 else ", covered by social assistance") if n_cov == n else f", {n_cov} covered by social assistance" if n_cov else "") + ". Tap a centre to see its phone number, address and conditions.")}</p>
+</div></section>
+<section class="sec"><div class="wrap doc"><article class="prose th-region">
+{near_centres_box() if n > 1 else ""}
+<div class="th-list">{secs}</div>
+<p class="note"><b>{T("Avant d'appeler :", "Before you call:")}</b> {T('Une thérapie fermée ne remplace pas la désintoxication : le sevrage d\'alcool ou de benzodiazépines doit être encadré médicalement. Pour une évaluation publique et gratuite, appelez le centre de réadaptation en dépendance de votre région ou le <a href="tel:811">811</a>, option 2. Confirmez les coûts, places et conditions directement auprès du centre.', 'Residential therapy does not replace detox: alcohol or benzodiazepine withdrawal needs medical supervision. For a free public assessment, call your region\'s addiction rehabilitation centre or <a href="tel:811">811</a>, option 2. Confirm costs, beds and conditions directly with the centre.')}</p>
+<p><a class="btn" href="{u("qc-therapy")}">{T("Voir la carte de tous les centres du Québec", "See the map of all Quebec centres")}</a></p>
+<h2 id="regions">{T("Autres régions", "Other regions")}</h2>
+<nav class="chips" aria-label="{T("Autres régions", "Other regions")}">{others}</nav>
+</article>
+<aside><div class="card sticky"><div class="help-box"><b>{T("Besoin d'aide maintenant?", "Need help now?")}</b><span>{T('Crise suicidaire : <a href="tel:811">811</a>, option 2 · Urgence ou surdose : <a href="tel:911">911</a>', 'Suicidal crisis: <a href="tel:811">811</a>, option 2 · Emergency or overdose: <a href="tel:911">911</a>')}</span><a class="btn btn-sm" href="{u("province:quebec")}">{T("Toutes les ressources du Québec", "All Quebec resources")}</a></div></div></aside>
+</div></section>"""
+    schema = [crumb, {"@context": "https://schema.org", "@type": "ItemList", "name": T(f"Centres de thérapie en dépendance — {reg}", f"Addiction therapy centres — {reg}"), "url": SITE + u(key),
+                      "itemListElement": [{"@type": "ListItem", "position": i, "item": {"@type": "MedicalClinic", "name": c["name"], **({"telephone": c["phone"]} if c["phone"] else {}),
+                                           **({"address": c["addr"]} if c["addr"] else {})}} for i, c in enumerate(cs, 1)]}]
+    page(key, T(f"Thérapie en dépendance — {reg} | Addicto.ca", f"Addiction therapy centres — {reg}, Quebec | Addicto.ca"),
+         T(f"Centres de thérapie en dépendance avec hébergement — région {reg} ({n}) : téléphones, adresses, coûts, durée du séjour et aide sociale.",
+           f"Residential addiction therapy centres in the {reg} region of Quebec ({n}): phone numbers, addresses, costs, length of stay and social assistance."),
+         body, schema, "0.7", "provinces", qc=True, scripts=("near.js",))
 
 # ---------- articles ----------
 def articles_index():
@@ -921,7 +1017,7 @@ def article_page(k, i):
 <span class="tag">{e(a["cat"])}</span>
 <h1>{e(a["title"])}</h1>
 <p class="lede">{e(a["desc"])}</p>
-<p class="meta">{words // 200 or 2} {T("min de lecture", "min read")} · {T("Mis à jour en", "Updated")} <time datetime="{TODAY}">{month}</time> · {T("Par l'équipe éditoriale d'", "By the ")}{BRAND}{T("", " editorial team")}</p>
+<p class="meta">{words // 200 or 2} {T("min de lecture", "min read")} · {T("Mis à jour en", "Updated")} <time datetime="{TODAY}">{month}</time> · {(T("Révisé par ", "Reviewed by ") + e(a["reviewer"])) if a.get("reviewer") else T("Par l'équipe éditoriale d'", "By the ") + BRAND + T("", " editorial team")}</p>
 </div></section>
 <section class="sec art-sec"><div class="wrap doc">
 <article class="prose">
@@ -1257,6 +1353,7 @@ def sitemap_page():
     for p in PROVINCES:
         q = prov(p["slug"])
         groups.append((q["name"], [("province:" + q["key"], q["name"])] + [(f"city:{q['key']}:{c['slug']}", cname(c)) for c in CITIES[q["key"]]]))
+    groups.append((T("Thérapie à long terme au Québec", "Long-term therapy in Quebec"), [("qc-therapy", T("Carte de tous les centres", "Map of all centres"))] + [("qc-region:" + rs, r) for rs, r in REG.items()]))
     groups.append(("Articles", [("article:" + a["slug"], art(a["slug"])["title"]) for a in ARTICLES]))
     groups.append((T("Outils cliniques", "Clinical tools"), [("tool:diazepam", T("Équivalence diazépam", "Diazepam equivalence")), ("tool:mme", T("Équivalence morphine (MME)", "Morphine equivalence (MME)")),
                    ("tool:drinks", T("Verres standard", "Standard drinks")), ("tool:timelines", T("Délais de sevrage", "Withdrawal timelines"))]
@@ -1314,7 +1411,7 @@ for L in ("fr", "en"):
         province_page(p["slug"])
         for c in CITIES[p["slug"]]:
             city_page(p["slug"], c)
-    therapy_page()
+    therapy_page(); [region_page(rs) for rs in REG]
     articles_index(); [article_page(a["slug"], i) for i, a in enumerate(ARTICLES)]
     tools_hub(); [scale_page(s) for s in C["scales"]]; equiv_page("diazepam"); equiv_page("mme"); drinks_page(); timelines_page()
     about(); contact(); privacy(); sitemap_page()
