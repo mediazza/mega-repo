@@ -252,7 +252,7 @@
       if (s.group) return h('p', { class: 'side-g', text: s.group });
       return h('a', { href: '#' + s.id, 'data-id': s.id, onclick: function (ev) { ev.preventDefault(); open(s.id); } }, [icon(s.ico), h('span', { text: s.label }), h('i', { class: 'dot', title: 'Modifications non publiées' })]);
     }).concat([h('hr'), h('a', { href: '/', target: '_blank', rel: 'noopener' }, [icon('ext'), h('span', { text: 'Voir le site' })]),
-      h('a', { href: 'https://github.com/' + REPO + '/actions', target: '_blank', rel: 'noopener' }, [icon('ext'), h('span', { text: 'Publications (GitHub)' })]), h('p', { id: 'build', class: 'muted small' })]));
+      h('a', { href: 'https://dash.cloudflare.com/?to=/:account/workers-and-pages', target: '_blank', rel: 'noopener' }, [icon('ext'), h('span', { text: 'Publications (Cloudflare)' })]), h('p', { id: 'build', class: 'muted small' })]));
     app.replaceChildren(h('div', { class: 'layout' }, [nav, h('section', { id: 'main', class: 'main' })]), h('div', { id: 'toasts', class: 'toasts', 'aria-live': 'polite' }));
     buildStatus();
   }
@@ -618,14 +618,20 @@
   }
 
   // ---------- build status ----------
-  function buildStatus() {
+  function buildStatus() {  // latest Cloudflare Pages publication, read through the statistics Worker
     var el = document.getElementById('build'); if (!el) return;
-    gh('/repos/' + REPO + '/actions/runs?per_page=1&branch=' + encodeURIComponent(S.branch)).then(function (j) {
-      var r = j.workflow_runs && j.workflow_runs[0]; if (!r) { el.textContent = ''; return; }
-      var st = r.status !== 'completed' ? '⏳ Mise à jour du site en cours…' : r.conclusion === 'success' ? '✓ Dernière mise à jour réussie' : '✗ Dernière mise à jour échouée';
-      el.replaceChildren(h('a', { href: r.html_url, target: '_blank', rel: 'noopener', text: st }), h('br'), new Date(r.updated_at).toLocaleString('fr-CA'));
-      if (r.status !== 'completed') setTimeout(buildStatus, 15000);
-    }).catch(function () { el.textContent = ''; });  // the token may not have Actions access; the status is optional
+    var site = S.files['_build/data/site.json'], url = site && (site.data.stats_url || '').trim();
+    var ready = url ? Promise.resolve(url) : load('_build/data/site.json').then(function () { return (S.files['_build/data/site.json'].data.stats_url || '').trim(); });
+    ready.then(function (u) {
+      if (!STATS_URL.test(u)) { el.textContent = ''; return; }
+      return fetch(u.replace(/\/?$/, '/') + '?deploy=1', { headers: { Authorization: 'Bearer ' + S.token }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || !d.status) { el.textContent = ''; return; }
+        var done = d.stage === 'deploy' && d.status === 'success', bad = d.status === 'failure' || d.status === 'canceled';
+        var st = done ? '✓ Dernière mise à jour réussie' : bad ? '✗ Dernière mise à jour échouée' : '⏳ Mise à jour du site en cours…';
+        el.replaceChildren(h('a', { href: d.url, target: '_blank', rel: 'noopener', text: st }), h('br'), d.at ? new Date(d.at).toLocaleString('fr-CA') : '');
+        if (!done && !bad) setTimeout(buildStatus, 15000);
+      });
+    }).catch(function () { el.textContent = ''; });  // the status is optional
   }
 
   // ---------- dashboard: content overview + visitor statistics (Cloudflare Web Analytics, through our Worker) ----------
