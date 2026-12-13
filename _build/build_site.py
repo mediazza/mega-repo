@@ -20,9 +20,10 @@ def load(name):  # site content, edited by hand or from /gestion/admin/
 
 SITE_CFG = load("site")
 REVIEWED = SITE_CFG["reviewed"]
-GC = SITE_CFG.get("goatcounter", "").strip().lower()  # GoatCounter site code (visitor statistics); empty = no tracking
-assert re.fullmatch(r"[a-z0-9-]{0,50}", GC), "site.json goatcounter must be a GoatCounter code like 'addicto'"
-GC_HOST = f" https://{GC}.goatcounter.com" if GC else ""
+CF = SITE_CFG.get("cf_beacon", "").strip().lower()  # Cloudflare Web Analytics site token (visitor statistics); empty = no tracking
+assert re.fullmatch(r"([0-9a-f]{32})?", CF), "site.json cf_beacon must be the 32-character Cloudflare Web Analytics token"
+assert re.fullmatch(r"(https://[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev/?)?", SITE_CFG.get("stats_url", "")), "site.json stats_url must be a https://….workers.dev address"
+CF_SCRIPT, CF_CONNECT = (" https://static.cloudflareinsights.com", "; connect-src https://cloudflareinsights.com") if CF else ("", "")
 
 
 def check_links(v, where="data"):
@@ -43,7 +44,7 @@ def check_links(v, where="data"):
         if len(v) == 2 and all(isinstance(x, str) for x in v) and where.endswith(".auth") and v[1]:
             assert re.fullmatch(r"https?://\S+", v[1]), f"{where}: health authority link must start with https://"
 
-GC_META = f'\n<meta name="gc" content="{GC}">' if GC else ""
+CF_TAG = f"""\n<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{CF}"}}'></script>""" if CF else ""
 PROVINCES, P_FR, NATIONAL, NATIONAL_FR = load("provinces"), load("provinces_fr"), load("national"), load("national_fr")
 ARTICLES, A_FR, CHARTS, CHARTS_FR = load("articles"), load("articles_fr"), load("charts"), load("charts_fr")
 CITIES, TYPES, CENTRES = load("cities"), load("types"), load("therapy")
@@ -252,8 +253,8 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:{GC_HOST}; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">{GC_META}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'{CF_SCRIPT}; style-src 'self'; img-src 'self' data:{CF_CONNECT}; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">{CF_TAG}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/{here}">
@@ -1239,13 +1240,13 @@ def privacy():
 <h1>{T("Confidentialité", "Privacy")}</h1><p class="lede">{T("Addicto.ca ne recueille aucune donnée personnelle.", "Addicto.ca collects no personal data.")}</p></div></section>
 <section class="sec"><div class="wrap narrow prose">
 <ul><li><strong>{T("Aucun compte.", "No account.")}</strong> {T("Il n'y a rien à créer.", "There is nothing to sign up for.")}</li>
-{T("<li><strong>Statistiques anonymes, sans témoins.</strong> Nous comptons les visites avec GoatCounter, un service respectueux de la vie privée : la page vue, le site d'où vous venez, le navigateur, le système, la taille d'écran, la langue et le pays (déduit de la connexion). Aucun témoin (cookie), aucun identifiant personnel, et l'adresse IP n'est pas conservée. Aucune publicité.</li>", "<li><strong>Anonymous statistics, no cookies.</strong> We count visits with GoatCounter, a privacy-friendly service: the page viewed, the site you came from, browser, operating system, screen size, language and country (derived from the connection). No cookies, no personal identifiers, and IP addresses are not stored. No advertising.</li>") if GC else T("<li><strong>Aucun suivi.</strong> Aucun outil d'analyse, de publicité ni script tiers. La politique de sécurité des pages bloque toute connexion vers un autre site.</li>", "<li><strong>No tracking.</strong> No analytics, advertising or third-party scripts. The pages' security policy blocks connections to any other site.</li>")}
+{T("<li><strong>Statistiques anonymes, sans témoins.</strong> Nous comptons les visites avec Cloudflare Web Analytics, un outil sans témoins : la page vue, le site d'où vous venez, le navigateur, le système, le type d'appareil, le pays (déduit de la connexion) et la vitesse de chargement. Aucun témoin (cookie), aucun identifiant personnel, aucun suivi d'un site à l'autre. Aucune publicité.</li>", "<li><strong>Anonymous statistics, no cookies.</strong> We count visits with Cloudflare Web Analytics, a cookie-free tool: the page viewed, the site you came from, browser, operating system, device type, country (derived from the connection) and page load speed. No cookies, no personal identifiers, no tracking across sites. No advertising.</li>") if CF else T("<li><strong>Aucun suivi.</strong> Aucun outil d'analyse, de publicité ni script tiers. La politique de sécurité des pages bloque toute connexion vers un autre site.</li>", "<li><strong>No tracking.</strong> No analytics, advertising or third-party scripts. The pages' security policy blocks connections to any other site.</li>")}
 <li><strong>{T("Aucune donnée de patient ne quitte l'appareil.", "No patient data leaves the device.")}</strong> {T("Les scores et calculs existent seulement dans la page ouverte et s'effacent avec « Tout effacer » ou en la fermant.", "Scores and calculations exist only in the open page and are cleared with “Clear all” or by closing it.")}</li>
 <li><strong>{T("Une seule préférence est enregistrée sur votre appareil :", "One preference is saved on your device:")}</strong> {T("votre thème (jour ou nuit).", "your theme (day or night).")}</li></ul>
 <p>{T("Dernière mise à jour", "Last updated")} {TODAY}.</p></div></section>"""
     page("privacy", T("Confidentialité — aucune donnée personnelle | Addicto.ca", "Privacy — no personal data | Addicto.ca"),
          T("Addicto.ca n'a aucun compte, aucun témoin et n'envoie aucune donnée de patient. Statistiques de visite anonymes seulement.",
-           "Addicto.ca has no accounts, no cookies and sends no patient data anywhere. Only anonymous visit statistics.") if GC else
+           "Addicto.ca has no accounts, no cookies and sends no patient data anywhere. Only anonymous visit statistics.") if CF else
          T("Addicto.ca n'a aucun compte, aucun suivi et n'envoie aucune donnée de patient. Seul votre choix de thème est enregistré sur votre appareil.",
            "Addicto.ca has no account, no tracking and sends no patient data anywhere. Only your theme choice is saved on your device."),
          body, [crumb], "0.3")

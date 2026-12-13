@@ -1,7 +1,7 @@
 /* Addicto.ca administration.
    The site is static (GitHub Pages): this page edits the JSON content files in the GitHub repository through the
    GitHub API, with a personal access token that stays in this browser. A GitHub Action then rebuilds the pages.
-   Visitor statistics come from the GoatCounter API. */
+   Visitor statistics come from Cloudflare Web Analytics through gestion/cloudflare-worker.js. */
 (function () {
   'use strict';
   var REPO = 'mediazza/mega-repo', DEFAULT_BRANCH = 'claude/relaxed-hamilton-uao5e1', API = 'https://api.github.com';
@@ -57,6 +57,7 @@
       var t = S.files['_build/data/types.json']; return S.sec.id === 'cities' && t ? Object.keys(t.data).map(function (k) { return [k, k + ' — ' + t.data[k][1]]; }) : null;
     }
   };
+  var STATS_URL = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev\/?$/;
   var STAY = ['1 mois et moins', '1 à 3 mois', '3 mois et plus'];
   var SUGGEST = { cat: 1, region: 1, city: 1, unit: 1, hours: 1, drive: 1, cap: 1 };
   var LABELS = { slug: 'Identifiant (URL)', name: 'Nom', fr: 'Nom en français', fr_name: 'Nom en français', title: 'Titre', desc: 'Description',
@@ -65,7 +66,8 @@
     hours: 'Heures', clients: 'Clientèle', cost: 'Coûts', cap: 'Places', sex: 'Sexe', stay: 'Durée du séjour', region: 'Région', city: 'Ville',
     drive: 'Temps de route depuis Gatineau', sec: 'Section', lat: 'Latitude', lon: 'Longitude', intro: 'Introduction', access: 'Accès aux services',
     crisis: 'Lignes de crise', oat: 'Traitement par agonistes opioïdes', extra: 'Autres renseignements', abbr: 'Abréviation', kind: 'Genre',
-    reviewed: 'Date de révision affichée sur le site', goatcounter: 'Code GoatCounter (ex. « addicto » pour addicto.goatcounter.com)',
+    reviewed: 'Date de révision affichée sur le site', cf_beacon: 'Jeton Cloudflare Web Analytics (le « token » du code JS)',
+    stats_url: 'Adresse du Worker de statistiques (https://….workers.dev)',
     unit: 'Unité', source: 'Source', data: 'Données', labels: 'Libellés', disp: 'Valeurs affichées' };
   var TUPLES = { note: ['English', 'Français'], auth: ['Nom', 'Site web'], stats: ['Valeur', 'Libellé'], data: ['Libellé', 'Valeur'],
     crisis: ['Nom', 'Téléphone', 'Autre contact', 'Description'], national: ['Nom', 'Téléphone', 'Autre contact', 'Description'], types: ['English', 'Français'] };
@@ -308,7 +310,7 @@
     if (sec.help) kids.push(h('p', { class: 'help', text: sec.help }));
     if (sec.single) {
       kids.push(h('div', { class: 'card' }, [objEditor(S.files[sec.file].data)]));
-      kids.push(h('p', { class: 'help', text: 'Après avoir publié un code GoatCounter, le site compte les visites (sans témoins) et la page Confidentialité l’indique automatiquement.' }));
+      kids.push(h('p', { class: 'help', text: 'Après avoir publié le jeton Cloudflare, le site compte les visites (sans témoins) et la page Confidentialité l’indique automatiquement. L’adresse du Worker sert au tableau de bord.' }));
     } else {
       list = h('div', { class: 'list' }); q = h('input', { type: 'search', placeholder: 'Rechercher…', oninput: function () { drawList(); } });
       pane = h('div', { class: 'pane' });
@@ -474,7 +476,8 @@
         if (fs) { if (!/^[a-z0-9-]+$/.test(fs)) e.push('identifiant FR invalide « ' + fs + ' »'); if (frSeen[fs]) e.push('identifiant FR en double « ' + fs + ' »'); frSeen[fs] = 1; }
       });
     }
-    if (sec.id === 'settings' && !/^[a-z0-9-]{0,50}$/.test(d.goatcounter || '')) e.push('code GoatCounter : lettres minuscules, chiffres et tirets seulement');
+    if (sec.id === 'settings' && !/^([0-9a-f]{32})?$/i.test(d.cf_beacon || '')) e.push('jeton Cloudflare : 32 caractères (chiffres et lettres a à f)');
+    if (sec.id === 'settings' && d.stats_url && !STATS_URL.test(d.stats_url)) e.push('adresse du Worker : https://nom.compte.workers.dev');
     // same rules as the build (check_links): links must be http(s), article HTML may not contain scripts or frames
     [S.files[sec.file].data, sec.pair && S.files[sec.pair].data].forEach(function (root) { if (root) walk(root, ''); });
     function walk(v, where) {
@@ -625,14 +628,16 @@
     }).catch(function () { el.textContent = ''; });  // the token may not have Actions access; the status is optional
   }
 
-  // ---------- dashboard: content overview + visitor statistics (GoatCounter API) ----------
-  var RANGES = [[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']];
+  // ---------- dashboard: content overview + visitor statistics (Cloudflare Web Analytics, through our Worker) ----------
+  var RANGES = [[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [180, '6 mois']];  // Cloudflare keeps 6 months
   function dashboard(main) {
     main.replaceChildren(h('p', { class: 'muted', text: 'Chargement…' }));
     Promise.all(DATA_FILES.concat(['_build/data/site.json', '_build/data/therapy.json']).map(function (f) { return load(f); })).then(function () {
       var days = +(localStorage.getItem('adm-range') || 30);
-      var code = (S.files['_build/data/site.json'].data.goatcounter || '').trim();
-      if (!/^[a-z0-9-]{0,50}$/.test(code)) code = '';  // never send the API key to a host built from bad data
+      if (!RANGES.some(function (r) { return r[0] === days; })) days = 30;
+      localStorage.removeItem('adm-gc-key');  // left over from GoatCounter
+      var code = (S.files['_build/data/site.json'].data.stats_url || '').trim();
+      if (!STATS_URL.test(code)) code = '';  // the GitHub token only ever goes to a workers.dev address
       var seg = h('div', { class: 'segctl', role: 'group', 'aria-label': 'Période' }, RANGES.map(function (r) {
         return h('button', { type: 'button', class: r[0] === days ? 'on' : '', 'aria-pressed': String(r[0] === days), text: r[1], onclick: function () {
           days = r[0]; localStorage.setItem('adm-range', days);
@@ -686,77 +691,52 @@
     return m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : 'il y a ' + Math.round(m / 1440) + ' j';
   }
 
-  function visitStats(code, days, box) {
-    if (!code) {
-      box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Activer les statistiques des visiteurs' }), h('ol', {}, [
-        h('li', {}, ['Créez un compte gratuit sur ', h('a', { href: 'https://www.goatcounter.com/signup', target: '_blank', rel: 'noopener', text: 'goatcounter.com' }), ' et choisissez un code (ex. « addicto »).']),
-        h('li', {}, ['Dans ', h('a', { href: '#settings', onclick: function (ev) { ev.preventDefault(); open('settings'); }, text: 'Réglages' }), ', inscrivez ce code et publiez.']),
-        h('li', { text: 'Revenez ici et ajoutez une clé d’API GoatCounter.' })])]));
+  function visitStats(url, days, box) {
+    if (!url) {
+      box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Activer les statistiques des visiteurs (Cloudflare)' }), h('ol', { class: 'steps' }, [
+        h('li', {}, ['Dans ', h('a', { href: 'https://dash.cloudflare.com/?to=/:account/web-analytics', target: '_blank', rel: 'noopener', text: 'Cloudflare → Web Analytics' }), ', ajoutez le site « addicto.ca » et copiez le jeton (token) affiché dans le code JS.']),
+        h('li', {}, ['Créez le Worker de statistiques (code : ', h('a', { href: '/gestion/cloudflare-worker.js', target: '_blank', text: 'cloudflare-worker.js' }), ' — le guide est en tête du fichier).']),
+        h('li', {}, ['Dans ', h('a', { href: '#settings', onclick: function (ev) { ev.preventDefault(); open('settings'); }, text: 'Réglages' }), ', inscrivez le jeton et l’adresse du Worker, puis publiez.'])])]));
       return;
     }
-    var key = localStorage.getItem('adm-gc-key') || '';
-    if (!key) {
-      var keyIn = h('input', { type: 'password', placeholder: 'Clé d’API GoatCounter', autocomplete: 'off' });
-      box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Connecter les statistiques' }),
-        h('p', { class: 'help' }, ['Sur ', h('a', { href: 'https://' + code + '.goatcounter.com/user/api', target: '_blank', rel: 'noopener', text: code + '.goatcounter.com → User → API' }), ', créez une clé avec « Read statistics » et collez-la ici. Elle reste dans ce navigateur.']),
-        h('div', { class: 'row' }, [keyIn, h('button', { type: 'button', class: 'primary', text: 'Connecter', onclick: function () { if (keyIn.value.trim()) { localStorage.setItem('adm-gc-key', keyIn.value.trim()); visitStats(code, days, box); } } })])]));
-      return;
-    }
-    var now = new Date(), start = new Date(now - days * 864e5); start.setMinutes(0, 0, 0);
-    var pstart = new Date(start - days * 864e5);
-    function iso(d) { return d.toISOString().replace(/\.\d+Z$/, 'Z'); }
-    function get(p, extra, from, to) {
-      var qs = 'start=' + encodeURIComponent(iso(from || start)) + '&end=' + encodeURIComponent(iso(to || now)) + (extra || '');
-      return fetch('https://' + code + '.goatcounter.com/api/v0/' + p + '?' + qs, { headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, cache: 'no-store' })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); });
-    }
-    function daily(t) { return (t.stats || []).map(function (x) { return [x.day, x.daily || 0]; }); }
-    Promise.all([get('stats/total'), get('stats/total', '', pstart, start).catch(function () { return null; })]).then(function (r) {
-      var cur = r[0], prev = r[1], total = cur.total || 0, ptotal = prev ? prev.total || 0 : null, series = daily(cur), pseries = prev ? daily(prev) : null;
-      var best = series.reduce(function (a, b) { return b[1] > a[1] ? b : a; }, ['', 0]);
-      var avg = total / Math.max(1, series.length || days), pavg = ptotal == null ? null : ptotal / Math.max(1, (pseries || []).length || days);
-      var devBox = h('div', { class: 'muted', text: '…' }), langBox = h('div', { class: 'muted', text: '…' });
-      var mobileTile = stat('Sur mobile', '…', null, null);
-      var chart = h('div', { class: 'chart' });
-      box.classList.remove('loading');
-      box.replaceChildren(
-        h('div', { class: 'kpis' }, [stat('Visiteurs', AdmCharts.fmt(total), delta(total, ptotal), series.map(function (d) { return d[1]; })),
-          stat('Par jour en moyenne', AdmCharts.fmt(avg), delta(avg, pavg), null),
-          stat('Meilleure journée', AdmCharts.fmt(best[1]), null, null, best[0] ? new Date(best[0] + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''),
-          mobileTile]),
-        h('div', { class: 'card' }, [h('div', { class: 'card-h' }, [h('h2', { text: 'Visiteurs par jour' }), h('span', { class: 'muted small', text: 'comparé à la période précédente' })]), chart]),
-        h('div', { class: 'grid3' }, [
-          panel('Pages les plus vues', get('stats/hits', '&limit=8').then(function (j) { return (j.hits || []).map(function (x) { return { name: x.title || x.path, sub: x.path, href: x.path, count: x.count }; }); }), total, { link: true }),
-          panel('Provenance', get('stats/toprefs', '&limit=8').then(function (j) { return (j.stats || []).map(function (x) { return { name: x.name || 'Accès direct', count: x.count }; }); }), total),
-          panel('Pays', get('stats/locations', '&limit=8').then(function (j) { return j.stats || []; }), total),
-          panel('Provinces canadiennes', get('stats/locations/CA', '&limit=13').then(function (j) { return j.stats || []; }), total),
-          h('div', { class: 'card' }, [h('h2', { text: 'Appareils' }), devBox]),
-          h('div', { class: 'card' }, [h('h2', { text: 'Langue du navigateur' }), langBox]),
-          panel('Navigateurs', get('stats/browsers', '&limit=6').then(function (j) { return j.stats || []; }), total),
-          panel('Systèmes', get('stats/systems', '&limit=6').then(function (j) { return j.stats || []; }), total)]),
-        h('p', { class: 'help' }, ['Statistiques anonymes (GoatCounter, sans témoins). L’âge et le sexe ne sont pas recueillis. ',
-          h('a', { href: 'https://' + code + '.goatcounter.com', target: '_blank', rel: 'noopener', text: 'Tableau de bord complet ↗' }), ' · ',
-          h('a', { href: '#', text: 'Changer la clé d’API', onclick: function (ev) { ev.preventDefault(); localStorage.removeItem('adm-gc-key'); visitStats(code, days, box); } })]));
-      AdmCharts.area(chart, { current: series, previous: pseries, names: ['Cette période', 'Période précédente'], label: 'Visiteurs par jour' });
-      get('stats/sizes', '&limit=10').then(function (j) {
-        var g = { Mobile: 0, Tablette: 0, Ordinateur: 0, Autre: 0 };
-        (j.stats || []).forEach(function (x) { var n = (x.id || '') + ' ' + (x.name || ''); g[/phone/i.test(n) ? 'Mobile' : /tablet/i.test(n) ? 'Tablette' : /monitor|computer|desktop|laptop/i.test(n) ? 'Ordinateur' : 'Autre'] += x.count; });
-        var rows = ['Mobile', 'Tablette', 'Ordinateur', 'Autre'].filter(function (k) { return g[k]; }).map(function (k) { return { name: k, count: g[k], other: k === 'Autre' }; });
-        devBox.replaceChildren(rows.length ? AdmCharts.segBar(rows) : h('p', { class: 'muted', text: 'Aucune donnée.' }));
-        var all = rows.reduce(function (a, r) { return a + r.count; }, 0);
-        mobileTile.replaceWith(stat('Sur mobile', all ? Math.round(g.Mobile / all * 100) + ' %' : '–', null, null, 'des visiteurs'));
-      }).catch(function (e) { devBox.textContent = 'Indisponible : ' + e.message; });
-      get('stats/languages', '&limit=10').then(function (j) {
-        var g = { Français: 0, Anglais: 0, Autre: 0 };
-        (j.stats || []).forEach(function (x) { var n = (x.id || '') + ' ' + (x.name || ''); g[/^fr|french|fran/i.test(n) ? 'Français' : /^en|english|anglais/i.test(n) ? 'Anglais' : 'Autre'] += x.count; });
-        var rows = ['Français', 'Anglais', 'Autre'].filter(function (k) { return g[k]; }).map(function (k) { return { name: k, count: g[k], other: k === 'Autre' }; });
-        langBox.replaceChildren(rows.length ? AdmCharts.segBar(rows) : h('p', { class: 'muted', text: 'Aucune donnée.' }));
-      }).catch(function (e) { langBox.textContent = 'Indisponible : ' + e.message; });
-    }, function (e) {
-      box.classList.remove('loading');
-      box.replaceChildren(h('div', { class: 'card' }, [h('p', { class: 'flash err', text: 'GoatCounter a refusé la demande : ' + e.message + (e.status === 401 || e.status === 403 ? ' (clé d’API invalide)' : '') }),
-        h('button', { type: 'button', text: 'Changer la clé d’API', onclick: function () { localStorage.removeItem('adm-gc-key'); visitStats(code, days, box); } })]));
-    });
+    fetch(url.replace(/\/?$/, '/') + '?days=' + days, { headers: { Authorization: 'Bearer ' + S.token }, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); })
+      .then(function (j) {
+        var cur = j.current, prev = j.previous, hasV = j.visits !== false;
+        function pick(p) { return p ? (hasV ? p.visits : p.views) : null; }
+        var series = cur.series.map(function (d) { return [d[0], hasV ? d[2] : d[1]]; });
+        var pseries = prev ? prev.series.map(function (d) { return [d[0], hasV ? d[2] : d[1]]; }) : null;
+        var best = series.reduce(function (a, b) { return b[1] > a[1] ? b : a; }, ['', 0]);
+        var what = hasV ? 'Visites' : 'Pages vues', total = pick(cur);
+        var dev = { Mobile: 0, Tablette: 0, Ordinateur: 0, Autre: 0 };
+        (cur.devices || []).forEach(function (x) { dev[/mobile|phone/i.test(x[0]) ? 'Mobile' : /tablet/i.test(x[0]) ? 'Tablette' : /desktop/i.test(x[0]) ? 'Ordinateur' : 'Autre'] += x[1]; });
+        var devRows = ['Mobile', 'Tablette', 'Ordinateur', 'Autre'].filter(function (k) { return dev[k]; }).map(function (k) { return { name: k, count: dev[k], other: k === 'Autre' }; });
+        var devAll = devRows.reduce(function (a, r) { return a + r.count; }, 0);
+        var region = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['fr'], { type: 'region' }) : null;
+        function rows(list, map) { return Promise.resolve((list || []).map(function (x) { return map ? map(x) : { name: x[0] || '(inconnu)', count: x[1] }; })); }
+        var chart = h('div', { class: 'chart' });
+        box.classList.remove('loading');
+        box.replaceChildren(
+          h('div', { class: 'kpis' }, [stat(what, AdmCharts.fmt(total), delta(total, pick(prev)), series.map(function (d) { return d[1]; })),
+            hasV ? stat('Pages vues', AdmCharts.fmt(cur.views), delta(cur.views, prev ? prev.views : null), null) : stat('Par jour en moyenne', AdmCharts.fmt(total / Math.max(1, series.length)), null, null),
+            stat('Meilleure journée', AdmCharts.fmt(best[1]), null, null, best[0] ? new Date(best[0] + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''),
+            stat('Sur mobile', devAll ? Math.round(dev.Mobile / devAll * 100) + ' %' : '–', null, null, 'des pages vues')]),
+          h('div', { class: 'card' }, [h('div', { class: 'card-h' }, [h('h2', { text: what + ' par jour' }), h('span', { class: 'muted small', text: prev ? 'comparé à la période précédente' : '' })]), chart]),
+          h('div', { class: 'grid3' }, [
+            panel('Pages les plus vues', rows(cur.pages, function (x) { return { name: x[0] || '/', href: x[0] || '/', count: x[1] }; }), cur.views, { link: true }),
+            panel('Provenance', rows(cur.refs, function (x) { return { name: x[0] || 'Accès direct', count: x[1] }; }), cur.views),
+            panel('Pays', rows(cur.countries, function (x) { var n = x[0] || ''; return { name: region && /^[A-Z]{2}$/.test(n) ? region.of(n) : n || '(inconnu)', count: x[1] }; }), cur.views),
+            h('div', { class: 'card' }, [h('h2', { text: 'Appareils' }), devRows.length ? AdmCharts.segBar(devRows) : h('p', { class: 'muted', text: 'Aucune donnée.' })]),
+            panel('Navigateurs', rows(cur.browsers), cur.views),
+            panel('Systèmes', rows(cur.systems), cur.views)]),
+          h('p', { class: 'help' }, ['Statistiques anonymes de Cloudflare Web Analytics (sans témoins). L’âge et le sexe ne sont pas recueillis. ' + (cur.partial ? 'Une partie de la période n’a pas pu être chargée. ' : ''),
+            h('a', { href: 'https://dash.cloudflare.com/?to=/:account/web-analytics', target: '_blank', rel: 'noopener', text: 'Tableau de bord Cloudflare ↗' })]));
+        AdmCharts.area(chart, { current: series, previous: pseries, names: ['Cette période', 'Période précédente'], label: what + ' par jour' });
+      }, function (e) {
+        box.classList.remove('loading');
+        box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Statistiques indisponibles' }), h('p', { class: 'flash err', text: e.message }),
+          h('p', { class: 'help' }, ['Vérifiez l’adresse du Worker dans ', h('a', { href: '#settings', onclick: function (ev) { ev.preventDefault(); open('settings'); }, text: 'Réglages' }), ' et ses variables CF_API_TOKEN et CF_ACCOUNT_ID dans Cloudflare.'])]));
+      });
   }
   function delta(cur, prev) {
     if (prev == null) return null;
