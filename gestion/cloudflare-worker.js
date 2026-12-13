@@ -56,7 +56,7 @@ export default {
     }
     const days = Math.min(184, Math.max(1, parseInt(params.get('days'), 10) || 30));
     const end = new Date(), start = new Date(end - days * 864e5), pstart = new Date(start - days * 864e5);
-    const state = { visits: true };
+    const state = { visits: true, extra: true };
     async function gql(query) {
       const r = await fetch('https://api.cloudflare.com/client/v4/graphql', { method: 'POST', headers: { Authorization: 'Bearer ' + env.CF_API_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) });
       const j = await r.json().catch(() => ({}));
@@ -69,12 +69,17 @@ export default {
       const set = `rumPageloadEventsAdaptiveGroups(filter: ${f}`;
       let q = `series: ${set}, limit: 200, orderBy: [date_ASC]) { count ${state.visits ? 'sum { visits }' : ''} dimensions { date } }`;
       if (withLists) for (const [k, dim] of Object.entries(LISTS)) q += `\n${k}: ${set}, limit: 25, orderBy: [count_DESC]) { count dimensions { name: ${dim} } }`;
+      if (withLists && state.extra) {  // for the Audience page: every page (sections, languages, provinces) and the hour of each view
+        q += `\npaths: ${set}, limit: 1000, orderBy: [count_DESC]) { count dimensions { name: requestPath } }`;
+        q += `\nhours: ${set}, limit: 1000, orderBy: [datetimeHour_ASC]) { count dimensions { datetimeHour } }`;
+      }
       return `{ viewer { accounts(filter: {accountTag: "${account}"}) { ${q} } } }`;
     }
     async function run(from, to, withLists) {
       try { return await gql(query(from, to, withLists)); }
       catch (e) {  // older schemas have no visit count: fall back to page views only
-        if (state.visits && /visits/i.test(e.message)) { state.visits = false; return gql(query(from, to, withLists)); }
+        if (state.visits && /visits/i.test(e.message)) { state.visits = false; return run(from, to, withLists); }
+        if (state.extra && withLists && /datetimeHour|limit/i.test(e.message)) { state.extra = false; return run(from, to, withLists); }
         throw e;
       }
     }
@@ -92,23 +97,26 @@ export default {
       if (!ok.length) throw new Error(errors[0] || 'aucune donnée');
       const byDay = {};
       for (let d = new Date(from); d <= to; d = new Date(d.getTime() + 864e5)) byDay[d.toISOString().slice(0, 10)] = [0, 0];
-      const lists = {};
+      const lists = {}, paths = {}, hours = {};
       for (const r of ok) {
         for (const x of r.series || []) { const k = x.dimensions.date; byDay[k] = byDay[k] || [0, 0]; byDay[k][0] += x.count; byDay[k][1] += (x.sum && x.sum.visits) || 0; }
         if (withLists) for (const k of Object.keys(LISTS)) {
           lists[k] = lists[k] || {};
           for (const x of r[k] || []) { const n = x.dimensions.name || ''; lists[k][n] = (lists[k][n] || 0) + x.count; }
         }
+        for (const x of r.paths || []) paths[x.dimensions.name || '/'] = (paths[x.dimensions.name || '/'] || 0) + x.count;
+        for (const x of r.hours || []) hours[x.dimensions.datetimeHour] = (hours[x.dimensions.datetimeHour] || 0) + x.count;
       }
       const series = Object.keys(byDay).sort().map(k => [k, byDay[k][0], byDay[k][1]]);
       const o = { views: series.reduce((a, s) => a + s[1], 0), visits: state.visits ? series.reduce((a, s) => a + s[2], 0) : null, series, partial: errors.length > 0 };
       for (const k of Object.keys(lists)) o[k] = Object.entries(lists[k]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      if (withLists && state.extra) { o.paths = Object.entries(paths).sort((a, b) => b[1] - a[1]).slice(0, 1000); o.hours = Object.entries(hours).sort(); }
       return o;
     }
     try {
       const current = await period(start, end, true);
       const previous = await period(pstart, start, false).catch(() => null);  // may be older than the 6 months Cloudflare keeps
-      return out({ days, visits: state.visits, current, previous });
+      return out({ v: 2, days, visits: state.visits, current, previous });
     } catch (e) {
       return out({ error: 'Cloudflare : ' + e.message }, 502);
     }

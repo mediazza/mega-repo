@@ -130,5 +130,25 @@
     return box;
   }
 
-  window.AdmCharts = { area: area, spark: spark, segBar: segBar, meters: meters, fmt: fmt };
+  /* Heatmap: rows × columns of counts, one hue (darker = more). Each cell has its number as a tooltip and label. */
+  function heat(grid, rowNames, colNames, unit) {
+    var max = Math.max.apply(null, [].concat.apply([1], grid));
+    var box = h('div', 'heat'); box.setAttribute('role', 'table'); box.setAttribute('aria-label', 'Pages vues par jour et par heure');
+    var head = h('div', 'heat-r'); head.setAttribute('role', 'row'); head.appendChild(h('span', 'heat-n'));
+    colNames.forEach(function (c, j) { head.appendChild(h('span', 'heat-c', j % 3 ? '' : c)); });
+    box.appendChild(head);
+    grid.forEach(function (row, i) {
+      var r = h('div', 'heat-r'); r.setAttribute('role', 'row'); r.appendChild(h('span', 'heat-n', rowNames[i]));
+      row.forEach(function (v, j) {
+        var c = h('span', 'heat-x' + (v ? '' : ' zero')); c.setAttribute('role', 'cell');
+        if (v) c.style.opacity = (0.12 + 0.88 * v / max).toFixed(2);
+        c.title = rowNames[i] + ' ' + colNames[j] + ' : ' + fmt(v) + ' ' + unit; c.setAttribute('aria-label', c.title);
+        r.appendChild(c);
+      });
+      box.appendChild(r);
+    });
+    return box;
+  }
+
+  window.AdmCharts = { area: area, spark: spark, segBar: segBar, meters: meters, heat: heat, fmt: fmt };
 })();

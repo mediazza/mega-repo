@@ -3,10 +3,11 @@
 Run from the repo root:  python3 _build/build_site.py
 - Clinical content (scales, substances, conversion tables) comes from content.json (bilingual).
 - Site content (provinces, cities, articles, charts, therapy centres, settings): data/*.json, editable from /gestion/admin/.
-- Real article photos: drop assets/photos/<english-article-slug>.jpg (1200x630) and rebuild.
+- Article title cards: assets/img/<slug>.svg is drawn here; the JPEG for social previews (assets/covers/) by the admin.
+- Real article photos (optional, replace the title card): drop assets/photos/<english-article-slug>.jpg (1200x630) and rebuild.
 - Folders starting with "_" are not published by GitHub Pages (Jekyll), so this folder stays private.
 """
-import json, os, re, html, sys, shutil, unicodedata
+import hashlib, json, os, re, html, sys, shutil, unicodedata
 from urllib.parse import quote
 from datetime import date
 
@@ -65,6 +66,9 @@ _req = set(re.findall(r"'([a-z0-9-]+)'", re.search(r"REQUIRED_ARTICLES = \[(.*?)
 assert _req == set(re.findall(r"article:([a-z0-9-]+)", _src)) - {"x"}, "update REQUIRED_ARTICLES in gestion/admin/admin.js"
 for _a in ARTICLES + list(A_FR.values()):  # article bodies are HTML: no scripts, frames, inline handlers or javascript: links
     assert not re.search(r"<\s*(script|iframe|object|embed|form|meta|base|link)\b|\son\w+\s*=|javascript:", _a["body"], re.I), f"article {_a['slug']}: forbidden HTML"
+    for _t in re.findall(r"<img\b[^>]*>", _a["body"], re.I):  # images: only files uploaded by the admin
+        _m = re.fullmatch(r'<img src="/(assets/uploads/[a-z0-9-]+\.(?:jpg|png|webp))" alt="[^"<>]*" width="\d+" height="\d+" loading="lazy">', _t)
+        assert _m and os.path.exists(os.path.join(ROOT, _m.group(1))), f"article {_a['slug']}: image not accepted: {_t}"
 
 
 
@@ -443,6 +447,14 @@ def cover(a):
     else:
         src = f"assets/img/{a['slug']}.svg"
     return src, "/" + src
+
+
+def cover_png(a):
+    """The JPEG version of the title card for social previews, drawn and uploaded by the admin (gestion/admin/cover.js).
+    The file name carries a hash of what is drawn on it, so a card with an old title is never used."""
+    h = hashlib.sha1(f"{short_title(a)}\n{a['cat']}\n{a['icon']}".encode()).hexdigest()[:10]
+    rel = f"assets/covers/{a['slug']}-{h}.jpg"
+    return rel if os.path.exists(os.path.join(ROOT, rel)) else None
 
 
 def read_mins(a):
@@ -1041,15 +1053,17 @@ def article_page(k, i):
  <div class="card"><h3>{T("Tous les articles", "All articles")}</h3>{"".join(f'<a href="{u("article:" + x["slug"])}"{" aria-current=page" if x["slug"] == k else ""}>{e(short_title(art(x["slug"])))}</a>' for x in ARTICLES)}</div>
 </aside>
 </div></section>"""
+    png = cover_png(a)
+    og_img = f"{SITE}/{src_rel}" if src_rel.endswith(".jpg") else f"{SITE}/{png}" if png else None
     schema = [crumb,
               {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"],
-               "image": [f"{SITE}/{src_rel}" if src_rel.endswith(".jpg") else f"{SITE}/assets/og.png"],
+               "image": [og_img or f"{SITE}/assets/og.png"],
                "datePublished": TODAY, "dateModified": TODAY, "inLanguage": T("fr-CA", "en-CA"), "wordCount": words,
                "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
                "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/app/icon-512.png"}},
                "mainEntityOfPage": SITE + u("article:" + k), "articleSection": a["cat"]}]
     page("article:" + k, f"{a['title']} | {BRAND}", a["desc"], body, schema, "0.8", "articles",
-         image=f"{SITE}/{src_rel}" if src_rel.endswith(".jpg") else None, kind="article")
+         image=og_img, kind="article")
 
 
 # ---------- tools ----------
@@ -1400,6 +1414,7 @@ GENERATED = ["provinces", "articles", "outils", "en", "a-propos", "contact", "co
 for d in GENERATED:
     shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
 os.makedirs(os.path.join(ROOT, "assets", "img"))
+json.dump(ICONS, open(os.path.join(ROOT, "assets", "img", "icons.json"), "w", encoding="utf-8"))  # for the admin's title cards
 
 for L in ("fr", "en"):
     for a in ARTICLES:

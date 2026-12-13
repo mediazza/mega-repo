@@ -12,6 +12,7 @@
 
   var SECTIONS = [
     { id: 'dashboard', label: 'Tableau de bord', ico: 'home', dash: true },
+    { id: 'audience', label: 'Audience', ico: 'users', dash: true },
     { group: 'Contenu' },
     { id: 'articles', label: 'Articles', ico: 'doc', file: '_build/data/articles.json', pair: '_build/data/articles_fr.json', key: 'slug',
       title: function (a) { return a.title; }, sub: function (a) { return a.cat; },
@@ -36,7 +37,7 @@
     { id: 'settings', label: 'Réglages', ico: 'gear', file: '_build/data/site.json', single: true }
   ];
   var ICO = {  // 24×24 stroke icons
-    home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', pin: 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
+    home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a7 7 0 0114 0v1M16 3.5a4 4 0 010 7.4M22 21v-1a7 7 0 00-4.5-6.5', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', pin: 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
     bed: 'M3 18V7M3 13h18v5M21 18v-3a3 3 0 00-3-3h-7v1M7 11.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z', map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
     phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2', chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8',
     tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', pulse: 'M3 12h4l2-6 4 12 2-6h6', gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
@@ -57,6 +58,7 @@
       var t = S.files['_build/data/types.json']; return S.sec.id === 'cities' && t ? Object.keys(t.data).map(function (k) { return [k, k + ' — ' + t.data[k][1]]; }) : null;
     }
   };
+  var IMG_TAG = /^<img src="\/assets\/uploads\/[a-z0-9-]+\.(jpg|png|webp)" alt="[^"<>]*" width="\d+" height="\d+" loading="lazy">$/;  // same rule as the build
   var STATS_URL = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev\/?$/;
   var STAY = ['1 mois et moins', '1 à 3 mois', '3 mois et plus'];
   var SUGGEST = { cat: 1, region: 1, city: 1, unit: 1, hours: 1, drive: 1, cap: 1 };
@@ -123,6 +125,35 @@
       });
   }
   function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+  function blobB64(blob) { return blob.arrayBuffer().then(function (b) { var u8 = new Uint8Array(b), bin = ''; for (var i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); }); }
+  function putFile(path, b64, message) {  // create a new binary file (names are unique: a hash or a timestamp)
+    return gh('/repos/' + REPO + '/contents/' + enc(path), { method: 'PUT', body: { message: message, content: b64, branch: S.branch } });
+  }
+  var iconsP = null;
+  function coverIcons() {  // icon drawings, written by the build next to the SVG title cards
+    return iconsP || (iconsP = fetch('/assets/img/icons.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { iconsP = null; return {}; }));
+  }
+  function articleCards() {  // every article as drawn on its title card, English then French
+    var A = S.files['_build/data/articles.json'].data, AF = S.files['_build/data/articles_fr.json'].data, out = [];
+    A.forEach(function (a) { out.push(a); if (AF[a.slug]) out.push(Object.assign({}, a, AF[a.slug])); });
+    return out.filter(function (a) { return a.slug && a.title; });
+  }
+  function uploadCovers() {  // JPEG title cards that do not exist yet (new article, new title) -> number uploaded
+    var done = 0;
+    return coverIcons().then(function (icons) {
+      return gh('/repos/' + REPO + '/contents/assets/covers?ref=' + encodeURIComponent(S.branch)).catch(function (e) { if (e.status === 404) return []; throw e; }).then(function (list) {
+        var have = {}; (list || []).forEach(function (f) { have['assets/covers/' + f.name] = 1; });
+        return articleCards().reduce(function (p, a) {
+          return p.then(function () {
+            return AdmCover.name(a).then(function (n) {
+              if (have[n]) return;
+              return AdmCover.image(a, icons).then(blobB64).then(function (b) { return putFile(n, b, 'Admin : vignette de « ' + a.title + ' »'); }).then(function () { have[n] = 1; done++; });
+            });
+          });
+        }, Promise.resolve());
+      });
+    }).then(function () { return done; });
+  }
   function load(path, force) {
     if (S.files[path] && !force) return Promise.resolve(S.files[path]);
     return gh('/repos/' + REPO + '/contents/' + enc(path) + '?ref=' + encodeURIComponent(S.branch)).then(function (j) {
@@ -270,7 +301,7 @@
     [].forEach.call(document.querySelectorAll('.side a[data-id]'), function (a) { a.classList.toggle('on', a.dataset.id === sec.id); });
     var main = document.getElementById('main');
     main.replaceChildren(h('p', { class: 'muted', text: 'Chargement…' }));
-    if (sec.dash) return dashboard(main);
+    if (sec.dash) return sec.id === 'audience' ? audience(main) : dashboard(main);
     Promise.all([load(sec.file), sec.pair ? load(sec.pair) : null].concat(DATA_FILES.map(function (f) { return load(f); }))).then(function () { sectionView(main); },
       function (e) { main.replaceChildren(h('p', { class: 'flash err', text: 'Impossible de charger : ' + e.message })); });
   }
@@ -335,13 +366,15 @@
             h('button', { type: 'button', text: 'Créer la version française', onclick: function () { pr.obj[pr.key] = blank(Object.values(pr.obj)[0], S.sec.id); changed(); drawPane(); } })]));
           else cols.push(h('div', { class: 'card' }, [h('h2', { text: 'Français' }), valueEditor(pr.obj, pr.key, TUPLES[sec.id])]));
         }
-        pane.replaceChildren(h('div', { class: 'pane-head' }, [h('div', {}, [h('h2', { text: title ? title.label : '' }), title && title.sub ? h('small', { class: 'muted', text: title.sub }) : null]), h('span', { class: 'sp' }), view, del]),
-          h('div', { class: 'cols' + (cols.length > 1 ? ' two' : '') }, cols));
+        pane.replaceChildren.apply(pane, [h('div', { class: 'pane-head' }, [h('div', {}, [h('h2', { text: title ? title.label : '' }), title && title.sub ? h('small', { class: 'muted', text: title.sub }) : null]), h('span', { class: 'sp' }), view, del]),
+          sec.id === 'articles' && window.AdmCover ? coverCard(v, pr && pr.obj[pr.key]) : null,
+          h('div', { class: 'cols' + (cols.length > 1 ? ' two' : '') }, cols)].filter(Boolean));
       };
       S.redraw = function () { drawList(); };
       drawList(); drawPane();
     }
     main.replaceChildren.apply(main, kids);
+    if (S.wantNew === sec.id) { S.wantNew = null; setTimeout(add, 50); }
     refresh();
 
     function onKey(oldK, newK) {  // primary key renamed: follow it in the French file and in related links
@@ -352,7 +385,8 @@
       var d = S.files[sec.file].data, list = Array.isArray(d), tmpl = list ? d[0] : d[Object.keys(d)[0]];
       var k = null;
       if (!list || sec.key) {
-        k = (prompt('Identifiant du nouvel élément (lettres minuscules, chiffres et tirets, ex. « nouveau-centre ») :') || '').trim();
+        k = (prompt(sec.id === 'articles' ? 'Adresse de l’article en anglais (lettres minuscules, chiffres et tirets, ex. « alcohol-and-sleep »). Vous écrirez ensuite le titre, le texte et la version française :'
+          : 'Identifiant du nouvel élément (lettres minuscules, chiffres et tirets, ex. « nouveau-centre ») :') || '').trim();
         if (!k) return;
         if (!/^[a-z0-9-]+$/.test(k)) return alert('Identifiant invalide : lettres minuscules, chiffres et tirets seulement.');
         if (list ? d.some(function (x) { return x[sec.key] === k; }) : k in d) return alert('Cet identifiant existe déjà.');
@@ -390,6 +424,8 @@
       var msg = 'Admin : mise à jour de « ' + sec.label + ' »';
       save(sec.file, msg).then(function () { return sec.pair ? save(sec.pair, msg + ' (FR)') : null; }).then(function () {
         refresh(); flash(''); toast('Publié ✓ — le site sera à jour dans 1 à 3 minutes.', 'ok'); setTimeout(buildStatus, 15000);
+        if (sec.id === 'articles' && window.AdmCover) uploadCovers().then(function (n) { if (n) toast(n + ' vignette' + (n > 1 ? 's' : '') + ' d’article publiée' + (n > 1 ? 's' : '') + ' ✓', 'ok'); },
+          function (e) { toast('Vignettes non publiées : ' + e.message + ' (elles le seront à la prochaine publication)', 'err'); });
       }, function (e) {
         refresh();
         flash(e.status === 409 ? 'Le fichier a changé ailleurs entre-temps. Copiez vos modifications, cliquez « Annuler les modifications » puis recommencez.' : 'Échec de la publication : ' + e.message, 'err');
@@ -444,7 +480,11 @@
     keys.forEach(function (k, i) { obj[k === oldK ? newK : k] = vals[i]; });
   }
   var draftTimer = 0;
-  function changed() { if (S.refresh) S.refresh(); clearTimeout(draftTimer); draftTimer = setTimeout(saveDrafts, 600); }
+  var coverTimer = 0;
+  function changed() {
+    if (S.refresh) S.refresh(); clearTimeout(draftTimer); draftTimer = setTimeout(saveDrafts, 600);
+    if (S.coverDraw && S.sec && S.sec.id === 'articles') { clearTimeout(coverTimer); coverTimer = setTimeout(S.coverDraw, 300); }
+  }
   // unpublished edits survive a closed tab or a crash: kept per file in this browser, tied to the version they started from
   function saveDrafts() {
     Object.keys(S.files).forEach(function (p) {
@@ -490,6 +530,7 @@
           if (k === 'web' && !/^(https?:\/\/)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s"'<>]*)?$/.test(x)) e.push(at + ' : adresse web invalide');
           if (k === 'email' && !/^[^\s@<>"']+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(x)) e.push(at + ' : courriel invalide');
           if (k === 'body' && /<\s*(script|iframe|object|embed|form|meta|base|link)\b|\son\w+\s*=|javascript:/i.test(x)) e.push(at + ' : HTML interdit (script, iframe, formulaire, on…=, javascript:)');
+          if (k === 'body') (x.match(/<img\b[^>]*>/gi) || []).forEach(function (t) { if (!IMG_TAG.test(t)) e.push(at + ' : image non acceptée (seulement celles envoyées avec le bouton 🖼)'); });
         }
         walk(x, at);
       });
@@ -503,6 +544,19 @@
     if (Array.isArray(v)) return v.filter(function (x) { return typeof x === 'string'; })[0] || (v.length + ' éléments');
     if (v && typeof v === 'object') return v.name || v.title || v.slug || v.id || Object.values(v).filter(function (x) { return typeof x === 'string' && x; })[0] || '…';
     return String(v);
+  }
+  function coverCard(en, fr) {  // live preview of the automatic title cards
+    var imgs = [en, fr].filter(Boolean).map(function (x, i) { return h('figure', {}, [h('img', { alt: '', width: '1200', height: '630' }), h('figcaption', { class: 'muted small', text: i ? 'Français' : 'English' })]); });
+    function draw() {
+      coverIcons().then(function (icons) {
+        imgs[0].firstChild.src = AdmCover.url(en, icons);
+        if (imgs[1]) imgs[1].firstChild.src = AdmCover.url(Object.assign({}, en, fr), icons);
+      });
+    }
+    S.coverDraw = draw; draw();
+    return h('div', { class: 'card covers wide' }, [h('h2', { text: 'Vignette (créée automatiquement)' }),
+      h('p', { class: 'help', text: 'Chaque article reçoit la même image avec sa catégorie et son titre. Elle se met à jour quand le titre, la catégorie ou l’icône change, et sert aussi d’aperçu sur Facebook, LinkedIn, etc.' }),
+      h('div', { class: 'cover-row' }, imgs)]);
   }
   function valueEditor(parent, k, tuple, onKey) {
     var v = parent[k];
@@ -534,7 +588,11 @@
   function refs() {  // what the article editor can link to
     function d(n) { var f = S.files['_build/data/' + n + '.json']; return f ? f.data : null; }
     var A = d('articles') || [], P = d('provinces') || [], C = d('charts') || {};
-    return { articles: A.map(function (a) { return [a.slug, a.title]; }), provinces: P.map(function (p) { return [p.slug, p.name]; }), charts: Object.keys(C) };
+    return { articles: A.map(function (a) { return [a.slug, a.title]; }), provinces: P.map(function (p) { return [p.slug, p.name]; }), charts: Object.keys(C),
+      upload: function (blob, name) {  // article images go to assets/uploads/; the site shows them after the next rebuild
+        var path = 'assets/uploads/' + name;
+        return blobB64(blob).then(function (b) { return putFile(path, b, 'Admin : image ' + name); }).then(function () { toast('Image envoyée ✓', 'ok'); return '/' + path; });
+      } };
   }
   function relatedEditor(o, k) {  // chips + a menu of the other articles
     var box = h('div', { class: 'chips-ed' });
@@ -653,7 +711,8 @@
       }));
       var statsBox = h('div', { class: 'statsbox' });
       main.replaceChildren(
-        h('div', { class: 'head' }, [h('div', {}, [h('h1', { text: 'Tableau de bord' }), h('p', { class: 'muted', text: 'Addicto.ca · ' + new Date().toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) })]), h('span', { class: 'sp' }), code ? seg : null]),
+        h('div', { class: 'head' }, [h('div', {}, [h('h1', { text: 'Tableau de bord' }), h('p', { class: 'muted', text: 'Addicto.ca · ' + new Date().toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) })]), h('span', { class: 'sp' }), code ? seg : null,
+          h('button', { type: 'button', class: 'primary', text: '+ Nouvel article', onclick: function () { S.wantNew = 'articles'; open('articles'); } })]),
         contentTiles(), statsBox,
         h('div', { class: 'grid2' }, [healthCard(), activityCard()]));
       visitStats(code, days, statsBox);
@@ -705,8 +764,7 @@
         h('li', {}, ['Dans ', h('a', { href: '#settings', onclick: function (ev) { ev.preventDefault(); open('settings'); }, text: 'Réglages' }), ', inscrivez le jeton et l’adresse du Worker, puis publiez.'])])]));
       return;
     }
-    fetch(url.replace(/\/?$/, '/') + '?days=' + days, { headers: { Authorization: 'Bearer ' + S.token }, cache: 'no-store' })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); })
+    fetchStats(url, days)
       .then(function (j) {
         var cur = j.current, prev = j.previous, hasV = j.visits !== false;
         function pick(p) { return p ? (hasV ? p.visits : p.views) : null; }
@@ -743,6 +801,122 @@
         box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Statistiques indisponibles' }), h('p', { class: 'flash err', text: e.message }),
           h('p', { class: 'help' }, ['Vérifiez l’adresse du Worker dans ', h('a', { href: '#settings', onclick: function (ev) { ev.preventDefault(); open('settings'); }, text: 'Réglages' }), ' et ses variables CF_API_TOKEN et CF_ACCOUNT_ID dans Cloudflare.'])]));
       });
+  }
+  var statsCache = {};
+  function fetchStats(url, days) {  // the Worker's answer, kept for a few minutes so moving between pages is instant
+    var c = statsCache[days];
+    if (c && Date.now() - c.at < 300000) return c.p;
+    var p = fetch(url.replace(/\/?$/, '/') + '?days=' + days, { headers: { Authorization: 'Bearer ' + S.token }, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
+    statsCache[days] = { at: Date.now(), p: p };
+    p.catch(function () { delete statsCache[days]; });
+    return p;
+  }
+
+  // ---------- audience: who visits and what they look at (from page addresses; no personal data exists) ----------
+  var SEARCH = /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|qwant|baidu|yandex|brave|startpage|search|ask)\./i;
+  var SOCIAL = /(^|\.)(facebook|fb|messenger|instagram|threads|twitter|x|t|linkedin|lnkd|reddit|tiktok|youtube|pinterest|whatsapp|bsky|snapchat)\.(com|co|me|net|app)$/i;
+  function sourceKind(host) { return !host ? 'Accès direct' : SEARCH.test(host) ? 'Recherche' : SOCIAL.test(host) ? 'Réseaux sociaux' : 'Autres sites'; }
+  function classify(path) {  // /en/articles/x/ -> {lang, section, article, province, tool}
+    var en = /^\/en(\/|$)/.test(path), p = path.replace(/^\/en(?=\/|$)/, '').replace(/^\/+/, ''), seg = p.split('/').filter(Boolean);
+    var o = { lang: en ? 'English' : 'Français', section: 'Autres pages' };
+    if (!seg.length) o.section = 'Accueil';
+    else if (seg[0] === 'articles') { o.section = 'Articles'; o.article = seg[1] || null; }
+    else if (seg[0] === 'outils' || seg[0] === 'tools') { o.section = 'Outils cliniques'; o.tool = seg[1] || null; }
+    else if (seg[0] === 'provinces') {
+      if (seg[1] === 'quebec' && /^(therapie-long-terme|long-term-therapy)$/.test(seg[2] || '')) o.section = 'Thérapie longue durée (Qc)';
+      else o.section = seg.length > 2 ? 'Ressources par ville' : 'Provinces';
+      o.province = seg[1] || null;
+    } else if (/^(a-propos|about|contact|confidentialite|privacy|plan-du-site|sitemap)$/.test(seg[0])) o.section = 'À propos, contact…';
+    return o;
+  }
+  function sum(obj, k, n) { obj[k] = (obj[k] || 0) + n; }
+  function sorted(obj, map) { return Object.keys(obj).map(function (k) { return map ? map(k, obj[k]) : { name: k, count: obj[k] }; }).sort(function (a, b) { return b.count - a.count; }); }
+  function audience(main) {
+    main.replaceChildren(h('p', { class: 'muted', text: 'Chargement…' }));
+    Promise.all(['articles', 'articles_fr', 'provinces', 'provinces_fr', 'site'].map(function (n) { return load('_build/data/' + n + '.json'); })).then(function () {
+      var days = +(localStorage.getItem('adm-range') || 30);
+      if (!RANGES.some(function (r) { return r[0] === days; })) days = 30;
+      var url = (D('site').stats_url || '').trim();
+      var box = h('div', { class: 'statsbox' });
+      var seg = h('div', { class: 'segctl', role: 'group', 'aria-label': 'Période' }, RANGES.map(function (r) {
+        return h('button', { type: 'button', class: r[0] === days ? 'on' : '', 'aria-pressed': String(r[0] === days), text: r[1], onclick: function () {
+          days = r[0]; localStorage.setItem('adm-range', days);
+          [].forEach.call(seg.children, function (b) { var on = b === this; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }, this);
+          box.classList.add('loading'); draw();
+        } });
+      }));
+      main.replaceChildren(h('div', { class: 'head' }, [h('div', {}, [h('h1', { text: 'Audience' }), h('p', { class: 'muted', text: 'Qui visite le site, d’où, quand, et ce qui les intéresse.' })]), h('span', { class: 'sp' }), STATS_URL.test(url) ? seg : null]), box);
+      if (!STATS_URL.test(url)) { box.replaceChildren(h('p', { class: 'flash err', text: 'Configurez d’abord les statistiques (Tableau de bord → étapes).' })); return; }
+      function draw() {
+        fetchStats(url, days).then(function (j) { box.classList.remove('loading'); audienceView(box, j); }, function (e) {
+          box.classList.remove('loading'); box.replaceChildren(h('div', { class: 'card' }, [h('h2', { text: 'Statistiques indisponibles' }), h('p', { class: 'flash err', text: e.message })]));
+        });
+      }
+      draw();
+    }, function (e) { main.replaceChildren(h('p', { class: 'flash err', text: 'Impossible de charger : ' + e.message })); });
+  }
+  function audienceView(box, j) {
+    var cur = j.current, full = !!cur.paths, paths = cur.paths || cur.pages || [], views = cur.views || 0;
+    var A = D('articles'), AF = D('articles_fr'), P = D('provinces'), PF = D('provinces_fr');
+    var artName = {}, provName = {};
+    A.forEach(function (a) { var f = AF[a.slug]; artName[a.slug] = (f && f.title) || a.title; if (f && f.slug) artName[f.slug] = artName[a.slug]; });
+    P.forEach(function (p) { var f = PF[p.slug]; provName[p.slug] = (f && f.name) || p.name; if (f && f.slug) provName[f.slug] = provName[p.slug]; });
+    var lang = {}, section = {}, arts = {}, provs = {}, tools = {}, seen = 0;
+    paths.forEach(function (x) {
+      var c = classify(x[0] || '/'), n = x[1]; seen += n;
+      sum(lang, c.lang, n); sum(section, c.section, n);
+      if (c.article) sum(arts, artName[c.article] || c.article, n);
+      if (c.province) sum(provs, provName[c.province] || c.province, n);
+      if (c.tool) sum(tools, /^[a-z]{2,5}(-\d+)?$/.test(c.tool) ? c.tool.replace('-', ' ').toUpperCase() : c.tool.replace(/-/g, ' ').replace(/^./, function (m) { return m.toUpperCase(); }), n);
+    });
+    var src = {}, others = {};
+    (cur.refs || []).forEach(function (x) { if (/(^|\.)addicto\.ca$/i.test(x[0] || '')) return; var k = sourceKind(x[0]); sum(src, k, x[1]); if (k === 'Autres sites') sum(others, x[0], x[1]); });
+    var region = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['fr'], { type: 'region' }) : null;
+    var countries = (cur.countries || []).map(function (x) { var n = x[0] || ''; return { name: region && /^[A-Z]{2}$/.test(n) ? region.of(n) : n || '(inconnu)', count: x[1], ca: n === 'CA' }; });
+    var ca = countries.filter(function (c) { return c.ca; }).reduce(function (a, c) { return a + c.count; }, 0);
+    var dev = { Mobile: 0, Tablette: 0, Ordinateur: 0 };
+    (cur.devices || []).forEach(function (x) { var k = /mobile|phone/i.test(x[0]) ? 'Mobile' : /tablet/i.test(x[0]) ? 'Tablette' : 'Ordinateur'; dev[k] += x[1]; });
+    var devAll = dev.Mobile + dev.Tablette + dev.Ordinateur;
+    function pct(a, b) { return b ? Math.round(a / b * 100) + ' %' : '–'; }
+    // hour of each view, in Quebec time
+    var grid = [0, 1, 2, 3, 4, 5, 6].map(function () { return new Array(24).fill(0); }), DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    var fmtH = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
+    (cur.hours || []).forEach(function (x) {
+      var parts = {}; fmtH.formatToParts(new Date(x[0])).forEach(function (p) { parts[p.type] = p.value; });
+      var d = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday), hr = +parts.hour % 24;
+      if (d >= 0) grid[d][hr] += x[1];
+    });
+    var peak = { v: 0 }; grid.forEach(function (r, i) { r.forEach(function (v, k) { if (v > peak.v) peak = { v: v, d: i, h: k }; }); });
+    var LONG = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+    var kids = [];
+    if (!full) kids.push(h('div', { class: 'card notice' }, [h('h2', { text: 'Mettez à jour le Worker de statistiques pour tout voir' }),
+      h('p', {}, ['Les langues, rubriques et provinces ci-dessous ne comptent que les 10 pages les plus vues, et les heures de visite manquent. Pour le détail complet : ouvrez ',
+        h('a', { href: '/gestion/cloudflare-worker.js', target: '_blank', text: 'cloudflare-worker.js' }), ', copiez tout le texte, puis dans ',
+        h('a', { href: 'https://dash.cloudflare.com/?to=/:account/workers-and-pages', target: '_blank', rel: 'noopener', text: 'Cloudflare → Workers & Pages' }),
+        ' → addicto-stats → « Edit code », remplacez le code, puis « Deploy ».'])]));
+    kids.push(h('div', { class: 'kpis' }, [
+      stat('Pages par visite', j.visits !== false && cur.visits ? (views / cur.visits).toFixed(1).replace('.', ',') : '–', null, null, 'pages vues ÷ visites'),
+      stat('Lisent en français', pct(lang['Français'] || 0, seen), null, null, 'des pages vues'),
+      stat('Depuis le Canada', pct(ca, views), null, null, 'des pages vues'),
+      stat('Sur mobile', pct(dev.Mobile, devAll), null, null, 'des pages vues')]));
+    kids.push(h('div', { class: 'grid3' }, [
+      h('div', { class: 'card' }, [h('h2', { text: 'Langue du site' }), seen ? AdmCharts.segBar(sorted(lang)) : h('p', { class: 'muted', text: 'Aucune donnée.' })]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Provenance' }), Object.keys(src).length ? AdmCharts.segBar(['Recherche', 'Réseaux sociaux', 'Autres sites', 'Accès direct'].filter(function (k) { return src[k]; }).map(function (k) { return { name: k, count: src[k], other: k === 'Accès direct' }; })) : h('p', { class: 'muted', text: 'Aucune donnée.' }),
+        Object.keys(others).length ? h('div', { class: 'sub-m' }, [h('h3', { class: 'small muted', text: 'Autres sites' }), AdmCharts.meters(sorted(others).slice(0, 5), 0)]) : null]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Appareils' }), devAll ? AdmCharts.segBar(['Mobile', 'Ordinateur', 'Tablette'].filter(function (k) { return dev[k]; }).map(function (k) { return { name: k, count: dev[k] }; })) : h('p', { class: 'muted', text: 'Aucune donnée.' })]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Intérêts par rubrique' }), AdmCharts.meters(sorted(section), seen)]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Provinces consultées' }), AdmCharts.meters(sorted(provs).slice(0, 13), 0)]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Pays' }), AdmCharts.meters(countries, views)]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Articles les plus lus' }), AdmCharts.meters(sorted(arts).slice(0, 10), 0)]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Outils les plus utilisés' }), AdmCharts.meters(sorted(tools).slice(0, 10), 0)]),
+      h('div', { class: 'card' }, [h('h2', { text: 'Navigateurs et systèmes' }), AdmCharts.meters((cur.browsers || []).slice(0, 5).map(function (x) { return { name: x[0] || '(inconnu)', count: x[1] }; }), views),
+        h('div', { class: 'sub-m' }, [AdmCharts.meters((cur.systems || []).slice(0, 5).map(function (x) { return { name: x[0] || '(inconnu)', count: x[1] }; }), views)])])]));
+    kids.push(h('div', { class: 'card' }, [h('div', { class: 'card-h' }, [h('h2', { text: 'Moments de visite' }), h('span', { class: 'muted small', text: 'heure du Québec · plus foncé = plus de pages vues' })]),
+      cur.hours ? (peak.v ? h('div', {}, [h('p', { class: 'muted', text: 'Moment le plus actif : le ' + LONG[peak.d] + ' vers ' + peak.h + ' h.' }), AdmCharts.heat(grid, DAYS, grid[0].map(function (_, k) { return k + ' h'; }), 'pages vues')]) : h('p', { class: 'muted', text: 'Aucune donnée.' }))
+        : h('p', { class: 'muted', text: 'Disponible après la mise à jour du Worker (voir plus haut).' })]));
+    kids.push(h('p', { class: 'help', text: 'Ce que le site ne sait pas : l’âge, le sexe, le nom ou l’adresse des visiteurs. Cloudflare Web Analytics est anonyme et sans témoins, ce qui convient à un site sur la dépendance. Pour connaître le profil des lecteurs, il faudrait un court sondage volontaire.' }));
+    box.replaceChildren.apply(box, kids);
   }
   function delta(cur, prev) {
     if (prev == null) return null;

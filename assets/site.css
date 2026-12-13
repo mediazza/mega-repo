@@ -418,3 +418,5 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent-2);outli
   .card,.res,.tc{box-shadow:none!important;border-color:#999!important}
   details>summary::marker,details>summary::-webkit-details-marker{display:none}
 }
+.prose figure{margin:1.5rem 0}.prose figure img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--border)}
+.prose figcaption{font-size:.85rem;color:var(--dim);margin-top:.4rem}

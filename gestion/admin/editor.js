@@ -1,5 +1,6 @@
 /* Rich-text editor for article bodies.
-   Stored format is the small HTML subset the site uses (h2, h3, p, ul/ol/li, strong, em, a, blockquote) plus tokens:
+   Stored format is the small HTML subset the site uses (h2, h3, p, ul/ol/li, strong, em, a, blockquote, and figures with
+   an image from /assets/uploads/) plus tokens:
    [[a:slug|text]] [[p:slug|text]] [[t:key|text]] for internal links and [[chart:name]] for charts. Tokens are shown as
    chips; everything else outside the subset is dropped when the HTML is read, so pasted content cannot smuggle in
    markup (the build and the admin also refuse scripts and the like). */
@@ -21,6 +22,18 @@
     return n;
   }
   function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var IMG = /^\/assets\/uploads\/[a-z0-9-]+\.(jpg|png|webp)$/;  // the build accepts only these images
+  var BLOB = {};  // just-uploaded images, shown from memory until the site is rebuilt
+  function figure(src, alt, w, hgt, cap) {  // a non-editable block; data-fig holds its stored HTML
+    var html = '<figure><img src="' + src + '" alt="' + esc(alt).replace(/"/g, '&quot;') + '" width="' + w + '" height="' + hgt + '" loading="lazy">' + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>';
+    return h('figure', { class: 'tok-fig', contenteditable: 'false', 'data-fig': html }, [h('img', { src: BLOB[src] || src, alt: alt }), cap ? h('figcaption', { text: cap }) : null]);
+  }
+  function readFigure(n) {  // <figure> or <img> from stored or pasted HTML -> block, or null when the image is not ours
+    var img = n.tagName === 'IMG' ? n : n.querySelector('img'), src = img && img.getAttribute('src');
+    if (!src || !IMG.test(src)) return null;
+    var cap = n.querySelector && n.querySelector('figcaption');
+    return figure(src, img.getAttribute('alt') || '', +img.getAttribute('width') || 1200, +img.getAttribute('height') || 800, cap ? cap.textContent.trim() : '');
+  }
   function safeHref(u) { return /^(https?:\/\/|mailto:|tel:|\/|#)/i.test(u || '') ? u : null; }
 
   function chip(t, k, text) {
@@ -65,6 +78,7 @@
         return;
       }
       if (n.nodeType !== 1) return;
+      if (n.tagName === 'FIGURE' || n.tagName === 'IMG') { var f = readFigure(n); if (f) out.appendChild(f); return; }
       if (n.tagName === 'UL' || n.tagName === 'OL') {
         var list = h(n.tagName.toLowerCase());
         n.querySelectorAll(':scope > li').forEach(function (li) { var l = h('li'); inline(li, l); list.appendChild(l); });
@@ -96,6 +110,7 @@
       if (n.nodeType === 3) { if (n.nodeValue.trim()) blocks.push('<p>' + esc(n.nodeValue.trim()) + '</p>'); return; }
       if (n.nodeType !== 1) return;
       if (n.dataset.tok) { blocks.push(n.dataset.tok); return; }
+      if (n.dataset.fig) { blocks.push(n.dataset.fig); return; }
       if (n.tagName === 'UL' || n.tagName === 'OL') {
         var items = [].map.call(n.querySelectorAll(':scope > li'), function (li) { return '<li>' + inline(li).trim() + '</li>'; }).filter(function (x) { return x !== '<li></li>'; });
         if (items.length) blocks.push('<' + n.tagName.toLowerCase() + '>\n' + items.join('\n') + '\n</' + n.tagName.toLowerCase() + '>');
@@ -168,6 +183,41 @@
         h('button', { type: 'button', text: 'Annuler', onclick: function () { pick.hidden = true; } }));
       pick.hidden = false; sel.focus();
     }
+    // image: resized in the browser (max 1600 px wide, JPEG) so pages stay light, then uploaded by refs.upload
+    var file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+    file.addEventListener('change', function () {
+      var f = file.files[0]; file.value = ''; if (!f) return;
+      if (!refs.upload) { alert('Envoi d’images indisponible.'); return; }
+      var alt = (prompt('Description de l’image pour les personnes aveugles (obligatoire) :') || '').trim();
+      if (!alt) { alert('Ajoutez une description pour insérer l’image.'); return; }
+      var cap = (prompt('Légende sous l’image (facultatif, ex. source ou crédit photo) :') || '').trim();
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var W = Math.min(1600, im.naturalWidth), H = Math.round(im.naturalHeight * W / im.naturalWidth), c = h('canvas');
+        c.width = W; c.height = H; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(im, 0, 0, W, H);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (blob) {
+          var base = f.name.replace(/\.[^.]*$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'image';
+          var name = base + '-' + Date.now().toString(36) + '.jpg';
+          imgBtn.disabled = true; imgBtn.textContent = '…';
+          refs.upload(blob, name).then(function (src) {
+            BLOB[src] = URL.createObjectURL(blob);
+            restore(); var fig = figure(src, alt, W, H, cap), sl = getSelection(), at = sl.rangeCount ? sl.anchorNode : null;
+            while (at && at.parentNode !== ed) at = at.parentNode;
+            if (at && at !== ed) ed.insertBefore(fig, at.nextSibling); else ed.appendChild(fig);
+            emit();
+          }, function (e) { alert('Échec de l’envoi de l’image : ' + e.message); }).then(function () { imgBtn.disabled = false; imgBtn.textContent = '🖼'; });
+        }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); alert('Image illisible.'); };
+      im.src = url;
+    });
+    function toggleFull() {
+      var on = !wrap.classList.contains('full');
+      wrap.classList.toggle('full', on); document.body.classList.toggle('rte-open', on);
+      fullBtn.classList.toggle('on', on); fullBtn.setAttribute('aria-pressed', String(on));
+      if (on) ed.focus();
+    }
     function toggleSource() {
       if (mode === 'rich') { src.value = write(ed); mode = 'src'; src.hidden = false; ed.hidden = true; }
       else { ed.replaceChildren(read(src.value)); mode = 'rich'; src.hidden = true; ed.hidden = false; }
@@ -182,6 +232,8 @@
     }
     var fmtSel = h('select', { 'aria-label': 'Style du paragraphe', 'data-rich': '1', class: 'rte-fmt' }, [['p', 'Paragraphe'], ['h2', 'Titre'], ['h3', 'Sous-titre'], ['blockquote', 'Citation']].map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
     fmtSel.addEventListener('change', function () { block(fmtSel.value); });
+    var imgBtn = btn('🖼', 'Insérer une image', function () { keep(); file.click(); });
+    var fullBtn = h('button', { type: 'button', text: '⛶', title: 'Plein écran (Échap pour sortir)', 'aria-label': 'Plein écran', 'aria-pressed': 'false', class: 'rte-srcbtn', onclick: toggleFull });
     var srcBtn = h('button', { type: 'button', text: '</>', title: 'Code HTML', 'aria-label': 'Afficher le code HTML', class: 'rte-srcbtn', onclick: toggleSource });
     var bar = h('div', { class: 'rte-bar', role: 'toolbar', 'aria-label': 'Mise en forme' }, [
       fmtSel, h('span', { class: 'sep' }),
@@ -194,11 +246,11 @@
       btn('🔗', 'Lien externe (Ctrl+K)', link),
       btn('↪ Article', 'Lien vers un article du site', function () { picker('a'); }),
       btn('↪ Province', 'Lien vers une province', function () { picker('p'); }),
-      btn('📊', 'Insérer un graphique', function () { picker('chart'); }),
+      btn('📊', 'Insérer un graphique', function () { picker('chart'); }), imgBtn,
       btn('✕ Lien', 'Retirer le lien', function () { cmd('unlink'); }),
       h('span', { class: 'sp' }),
       btn('↶', 'Annuler (Ctrl+Z)', function () { cmd('undo'); }), btn('↷', 'Rétablir (Ctrl+Y)', function () { cmd('redo'); }),
-      srcBtn]);
+      srcBtn, fullBtn]);
     function refresh() {  // show the current block style in the select
       var sel = getSelection(), n = sel.rangeCount ? sel.anchorNode : null;
       while (n && n !== ed && !(n.nodeType === 1 && BLOCKS[n.tagName])) n = n.parentNode;
@@ -208,7 +260,9 @@
     var words = h('small', { class: 'rte-count' });
     function count() { var t = (mode === 'rich' ? ed.textContent : src.value.replace(/<[^>]+>/g, ' ')).trim(); var n = t ? t.split(/\s+/).length : 0; words.textContent = n + ' mots · ' + Math.max(1, Math.round(n / 220)) + ' min de lecture'; }
     ed.addEventListener('input', count); src.addEventListener('input', count); count();
-    return h('div', { class: 'rte' }, [bar, pick, ed, src, words]);
+    var wrap = h('div', { class: 'rte' }, [bar, pick, ed, src, words, file]);
+    wrap.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && wrap.classList.contains('full')) { ev.preventDefault(); toggleFull(); } });
+    return wrap;
   }
 
   window.AdmRich = { create: create, read: read, write: write };
