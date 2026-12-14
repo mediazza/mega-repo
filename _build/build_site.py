@@ -1344,9 +1344,9 @@ def contact():
  <a class="card link" href="{mail(T("Partenariat", "Partnership"))}"><h3>{T("Cliniciens et organismes", "Clinicians and organizations")}</h3><p>{T("Commentaires sur les outils, ou leur utilisation dans votre service.", "Feedback on the tools, or using them in your service.")}</p><span class="more">{T("Écrivez-nous", "Email us")} →</span></a>
 </div>
 <p class="dim mt">{T("Merci de ne pas envoyer de renseignements personnels sur la santé par courriel.", "Please don't send personal health information by email.")}</p></div></section>"""
-    page("contact", T("Nous joindre — Addicto.ca", "Contact Addicto.ca"),
-         T(f"Joignez Addicto.ca pour poser une question, suggérer une ressource en dépendance ou signaler une correction. Courriel : {EMAIL}.",
-           f"Contact Addicto.ca to ask a question, suggest an addiction resource or report a correction. Email {EMAIL}."),
+    page("contact", T("Nous joindre | Addicto.ca", "Contact us | Addicto.ca"),
+         T(f"Une question, une ressource en dépendance à suggérer ou une correction à signaler? Écrivez-nous à {EMAIL}.",
+           f"A question, an addiction resource to suggest or a correction to report? Email us at {EMAIL}."),
          body, [crumb, {"@context": "https://schema.org", "@type": "ContactPage", "name": T("Nous joindre", "Contact Addicto.ca"), "url": SITE + u("contact")}], "0.4", "contact")
 
 
