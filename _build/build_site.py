@@ -57,8 +57,12 @@ C = json.load(open(os.path.join(ROOT, "_build", "content.json"), encoding="utf-8
 TODAY = date.today().isoformat()
 L = "fr"  # current language while generating
 
-for _n, _d in (("cities", CITIES), ("therapy", CENTRES), ("provinces", PROVINCES), ("provinces_fr", P_FR)):
+for _n, _d in (("cities", CITIES), ("therapy", CENTRES), ("provinces", PROVINCES), ("provinces_fr", P_FR), ("articles", ARTICLES), ("articles_fr", A_FR)):
     check_links(_d, _n)
+for _a in ARTICLES:  # "checked on" date shown on each article: the day its facts were last checked against its sources
+    assert re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", _a.get("checked", "")), f"articles.json {_a['slug']}: checked must be a date like 2026-12-14"
+    for _s in _a.get("sources", []) + A_FR.get(_a["slug"], {}).get("sources", []):
+        assert isinstance(_s, dict) and _s.get("title") and _s.get("url"), f"articles {_a['slug']}: each source needs a title and a url"
 # the admin refuses to delete articles the templates link to; keep its list in step with this file
 _src = open(__file__, encoding="utf-8").read()
 _adm = open(os.path.join(ROOT, "gestion", "admin", "admin.js"), encoding="utf-8").read()
@@ -1023,20 +1027,24 @@ def article_page(k, i):
     prev_a, next_a = art(ARTICLES[i - 1]["slug"]), art(ARTICLES[(i + 1) % len(ARTICLES)]["slug"])
     src_rel, src = cover(a)
     sources = sorted({(CHARTS_FR[m]["source"] if L == "fr" else CHARTS[m]["source"]) for m in re.findall(r"\[\[chart:([^\]]+)\]\]", a["body"])})
-    month = (["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][date.today().month - 1] + f" {date.today().year}") if L == "fr" else date.today().strftime("%B %Y")
+    checked = date.fromisoformat(a["checked"]) if a.get("checked") else date.today()
+    checked_txt = (f"{checked.day}{'er' if checked.day == 1 else ''} " + ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][checked.month - 1] + f" {checked.year}") if L == "fr" else f"{checked.strftime('%B')} {checked.day}, {checked.year}"
+    links = [f'<li><a href="{e(s["url"])}" rel="noopener">{e(s["title"])}</a></li>' for s in a.get("sources", [])]
+    links += [f"<li>{e(s)}</li>" for s in sources]
     nav, crumb = trail(("Articles", "articles"), (short_title(a), "article:" + k))
     body = f"""<section class="page-head art-head"><div class="wrap narrow">{nav}
 <span class="tag">{e(a["cat"])}</span>
 <h1>{e(a["title"])}</h1>
 <p class="lede">{e(a["desc"])}</p>
-<p class="meta">{words // 200 or 2} {T("min de lecture", "min read")} · {T("Mis à jour en", "Updated")} <time datetime="{TODAY}">{month}</time> · {(T("Révisé par ", "Reviewed by ") + e(a["reviewer"])) if a.get("reviewer") else T("Par l'équipe éditoriale d'", "By the ") + BRAND + T("", " editorial team")}</p>
+<p class="meta">{words // 200 or 2} {T("min de lecture", "min read")} · {T("Vérifié le", "Checked on")} <time datetime="{checked.isoformat()}">{checked_txt}</time> · {(T("Révisé par ", "Reviewed by ") + e(a["reviewer"])) if a.get("reviewer") else T("Par l'équipe d'addicto.ca", "By the addicto.ca team")}</p>
 </div></section>
 <section class="sec art-sec"><div class="wrap doc">
 <article class="prose">
  <figure class="cover"><img src="{src}" width="1200" height="630" alt="{T("Illustration :", "Illustration:")} {e(short_title(a))}"></figure>
  <div class="stats3">{"".join(f'<div><b>{e(v)}</b><span>{e(t)}</span></div>' for v, t in a["stats"])}</div>
  {body_html}
- {f'<h2 id="sources">Sources</h2><ul class="sources">' + "".join(f"<li>{e(s)}</li>" for s in sources) + "</ul>" if sources else ""}
+ {f'<h2 id="sources">Sources</h2><ul class="sources">' + "".join(links) + "</ul>" if links else ""}
+ <p class="note">{T(f"Vérifié par l'équipe d'addicto.ca le {checked_txt} à partir des sources ci-dessus. Une erreur ou une information périmée? Écrivez à", f"Checked by the addicto.ca team on {checked_txt} against the sources above. Spotted an error or something out of date? Email")} <a href="{report_href(a["title"])}">{EMAIL}</a>.</p>
  <p class="note">{disclaimer()} {suicide_line(False)}</p>
  <nav class="prevnext" aria-label="{T("Autres articles", "More articles")}">
   <a href="{u("article:" + prev_a["key"])}"><small>← {T("Précédent", "Previous")}</small><b>{e(prev_a["title"])}</b></a>
@@ -1058,7 +1066,7 @@ def article_page(k, i):
     schema = [crumb,
               {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"],
                "image": [og_img or f"{SITE}/assets/og.png"],
-               "datePublished": TODAY, "dateModified": TODAY, "inLanguage": T("fr-CA", "en-CA"), "wordCount": words,
+               "dateModified": checked.isoformat(), "inLanguage": T("fr-CA", "en-CA"), "wordCount": words,
                "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
                "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/app/icon-512.png"}},
                "mainEntityOfPage": SITE + u("article:" + k), "articleSection": a["cat"]}]

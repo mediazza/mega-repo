@@ -46,7 +46,7 @@
    "Delirium tremens"
   ],
   "unit": "heures",
-  "source": "Évolution clinique typique (p. ex. ligne directrice de l'ASAM sur la prise en charge du sevrage d'alcool, 2020)",
+  "source": "Évolution clinique typique (Manuel MSD, toxicité et sevrage de l'alcool; CAMH)",
   "note": "Intervalles typiques; le moment varie selon la personne, la quantité d'alcool et les autres problèmes de santé."
  },
  "opioid-withdrawal-timeline": {
@@ -59,7 +59,7 @@
    "Méthadone : phase aiguë"
   ],
   "unit": "heures",
-  "source": "Évolution clinique typique (p. ex. ligne directrice nationale du CRISM sur la prise en charge clinique du trouble lié à l'usage d'opioïdes)",
+  "source": "Évolution clinique typique (Srivastava AB et coll., The Lancet, 2020; Manuel MSD)",
   "note": "Intervalles typiques. Le sevrage du fentanyl peut commencer plus tard et durer plus longtemps qu'avec les autres opioïdes à courte action."
  },
  "oat-mortality": {

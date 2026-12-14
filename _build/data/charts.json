@@ -38,6 +38,10 @@
    [
     "2024",
     7100
+   ],
+   [
+    "2025",
+    5600
    ]
   ],
   "unit": "deaths",
@@ -119,7 +123,7 @@
   ],
   "unit": "hours",
   "axis_max": 120,
-  "source": "Typical clinical course (e.g., ASAM Clinical Practice Guideline on Alcohol Withdrawal Management, 2020)",
+  "source": "Typical clinical course (MSD Manual, Alcohol toxicity and withdrawal; CAMH)",
   "note": "Typical ranges; timing varies with the person, the amount of alcohol and other medical conditions."
  },
  "opioid-withdrawal-timeline": {
@@ -133,7 +137,7 @@
    ],
    [
     "Short-acting: peak symptoms",
-    36,
+    48,
     72
    ],
    [
@@ -154,7 +158,7 @@
   ],
   "unit": "hours",
   "axis_max": 480,
-  "source": "Typical clinical course (e.g., CRISM National Guideline for the Clinical Management of Opioid Use Disorder)",
+  "source": "Typical clinical course (Srivastava AB et al., The Lancet, 2020; MSD Manual)",
   "note": "Typical ranges. Fentanyl withdrawal can start later and last longer than with other short-acting opioids."
  },
  "oat-mortality": {
