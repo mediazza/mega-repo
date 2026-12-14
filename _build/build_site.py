@@ -275,7 +275,7 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'{CF_SCRIPT}; style-src 'self'; img-src 'self' data:{CF_CONNECT}; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+{'<meta name="msvalidate.01" content="994120529FBA6E6C91401FCB87BAF98C">' + chr(10) if key == "home" else ""}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'{CF_SCRIPT}; style-src 'self'; img-src 'self' data:{CF_CONNECT}; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">{CF_TAG}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
