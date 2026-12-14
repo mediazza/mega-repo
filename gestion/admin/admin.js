@@ -75,8 +75,8 @@
     reviewed: 'Date de révision affichée sur le site', cf_beacon: 'Jeton Cloudflare Web Analytics (le « token » du code JS)',
     stats_url: 'Adresse du Worker de statistiques (https://….workers.dev)',
     featured: 'Articles à la une (le premier donne aussi l’image du haut)', chart: 'Graphique de la section « Pourquoi c’est important »',
-    why_link: 'Article lié sous le graphique', en: 'English', h1: 'Grand titre', eyebrow: 'Surtitre', lede: 'Texte d’introduction',
-    btn_help: 'Bouton principal', btn_articles: 'Bouton secondaire', tick1: 'Point 1 sous les boutons', tick3: 'Point 3 sous les boutons',
+    why_link: 'Article lié sous le graphique', en: 'English', h1: 'Grand titre', eyebrow: 'Surtitre (facultatif)', lede: 'Texte d’introduction',
+    btn_help: 'Bouton principal', btn_articles: 'Bouton secondaire', tick1: 'Point 1 sous les boutons (facultatif)', tick3: 'Point 3 sous les boutons (facultatif)',
     prov_eyebrow: 'Provinces — surtitre', prov_title: 'Provinces — titre', prov_text: 'Provinces — texte', art_title: 'Articles — titre',
     why_eyebrow: 'Pourquoi — surtitre', why_title: 'Pourquoi — titre', why_text: 'Pourquoi — texte', why_link_text: 'Pourquoi — texte du lien',
     tools_eyebrow: 'Outils — surtitre', tools_title: 'Outils — titre', faq_title: 'FAQ — titre', faq: 'Questions fréquentes', q: 'Question', a: 'Réponse',
@@ -517,6 +517,10 @@
         if (!/^[a-z0-9-]+$/.test(k || '')) e.push('identifiant invalide « ' + k + ' »');
         if (seen[k]) e.push('identifiant en double « ' + k + ' »'); seen[k] = 1;
       });
+    }
+    if (sec.id === 'home') {  // same rule as the build: these may be left empty to hide them
+      var OPT = { tick1: 1, tick3: 1, eyebrow: 1, prov_eyebrow: 1, why_eyebrow: 1, tools_eyebrow: 1 };
+      ['en', 'fr'].forEach(function (l) { Object.keys(d[l]).forEach(function (k) { if (k !== 'faq' && !OPT[k] && !String(d[l][k]).trim()) e.push((l === 'en' ? 'English' : 'Français') + ' : « ' + label(k) + ' » ne peut pas être vide'); }); });
     }
     if (sec.id === 'articles') {
       var fr = S.files[sec.pair].data, frSeen = {};

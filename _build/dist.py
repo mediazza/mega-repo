@@ -9,6 +9,10 @@ HEADERS = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), interest-cohort=()
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
 /gestion/*
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'

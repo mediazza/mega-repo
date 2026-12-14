@@ -90,7 +90,9 @@ ART = {a["slug"]: a for a in ARTICLES}
 HOME = load("home")  # home page text, editable from the admin
 assert HOME["featured"] and all(x in ART for x in HOME["featured"]), "home.json featured: unknown article"
 assert HOME["why_link"] in ART, "home.json why_link: unknown article"
-assert all(HOME[l][k].strip() for l in ("en", "fr") for k in HOME[l] if k != "faq"), "home.json: empty text"
+HOME_OPTIONAL = ("tick1", "tick3", "eyebrow", "prov_eyebrow", "why_eyebrow", "tools_eyebrow")  # keep in step with the admin
+_empty = [f"{l}.{k}" for l in ("en", "fr") for k in HOME[l] if k != "faq" and k not in HOME_OPTIONAL and not HOME[l][k].strip()]
+assert not _empty, f"home.json: empty text {_empty}"
 CITY = {(pk, c["slug"]): c for pk, lst in CITIES.items() for c in lst}
 assert set(CITIES) == set(PROV) and set(P_FR) == set(PROV) and set(A_FR) == set(ART)
 
@@ -283,7 +285,7 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{'<meta name="msvalidate.01" content="994120529FBA6E6C91401FCB87BAF98C">' + chr(10) if key == "home" else ""}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'{CF_SCRIPT}; style-src 'self'; img-src 'self' data:{CF_CONNECT}; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+{'<meta name="msvalidate.01" content="994120529FBA6E6C91401FCB87BAF98C">' + chr(10) if key == "home" else ""}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'{CF_SCRIPT}; style-src 'self'; img-src 'self' data:{CF_CONNECT}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">{CF_TAG}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -304,6 +306,8 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Addicto">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/site.js"></script>
 {"".join(f'<script src="/assets/{s}" defer></script>' for s in scripts)}
@@ -517,11 +521,11 @@ def home():
 <section class="hero">
  <div class="wrap hero-grid">
   <div>
-   <p class="eyebrow">{e(H["eyebrow"])}</p>
+   {f'<p class="eyebrow">{e(H["eyebrow"])}</p>' if H["eyebrow"].strip() else ""}
    <h1>{e(H["h1"])}</h1>
    <p class="lede">{e(H["lede"])}</p>
    <div class="actions"><a class="btn" href="{u("provinces")}">{e(H["btn_help"])}</a><a class="btn btn-ghost" href="{u("articles")}">{e(H["btn_articles"])}</a></div>
-   <ul class="ticks"><li>{e(H["tick1"])}</li><li>{n_cities} {T("villes", "cities")}</li><li>{e(H["tick3"])}</li></ul>
+   <ul class="ticks">{"".join(f"<li>{e(x)}</li>" for x in (H["tick1"], f'{n_cities} {T("villes", "cities")}', H["tick3"]) if x.strip())}</ul>
   </div>
   <figure class="hero-art"><img src="{cover(featured[0])[1]}" width="1200" height="630" alt="{e(featured[0]["title"])}"></figure>
  </div>
@@ -529,7 +533,7 @@ def home():
 
 <section class="sec" id="provinces">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">{e(H["prov_eyebrow"])}</p><h2>{e(H["prov_title"])}</h2>
+  <div class="sec-head">{f'<p class="eyebrow">{e(H["prov_eyebrow"])}</p>' if H["prov_eyebrow"].strip() else ""}<h2>{e(H["prov_title"])}</h2>
    <p class="dim">{e(H["prov_text"])}</p></div>
   {near_box()}
   <div class="grid-prov">{"".join(province_card(prov(p["slug"])) for p in PROVINCES)}</div>
@@ -546,7 +550,7 @@ def home():
 
 <section class="sec">
  <div class="wrap two">
-  <div><p class="eyebrow">{e(H["why_eyebrow"])}</p><h2>{e(H["why_title"])}</h2>
+  <div>{f'<p class="eyebrow">{e(H["why_eyebrow"])}</p>' if H["why_eyebrow"].strip() else ""}<h2>{e(H["why_title"])}</h2>
    <p class="dim">{e(H["why_text"])}</p>
    <div class="actions"><a class="btn btn-ghost" href="{u("article:" + HOME["why_link"])}">{e(H["why_link_text"])} →</a></div></div>
   <div>{chart(HOME["chart"])}</div>
@@ -555,7 +559,7 @@ def home():
 
 <section class="sec alt">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">{e(H["tools_eyebrow"])}</p><h2>{e(H["tools_title"])}</h2></div>
+  <div class="sec-head">{f'<p class="eyebrow">{e(H["tools_eyebrow"])}</p>' if H["tools_eyebrow"].strip() else ""}<h2>{e(H["tools_title"])}</h2></div>
   <div class="grid4">
    <a class="card link" href="{u("tool:ciwa-ar")}">{icon("clock")}<h3>{T("Calculateur CIWA-Ar", "CIWA-Ar calculator")}</h3><p>{T("Cotez le sevrage d'alcool et obtenez les interventions selon le score.", "Score alcohol withdrawal and get the actions for each score.")}</p><span class="more">{T("Ouvrir", "Open")} →</span></a>
    <a class="card link" href="{u("tool:cows")}">{icon("clock")}<h3>{T("Calculateur COWS", "COWS calculator")}</h3><p>{T("Cotez le sevrage d'opioïdes, de 0 à 48.", "Score opioid withdrawal from 0 to 48.")}</p><span class="more">{T("Ouvrir", "Open")} →</span></a>
@@ -1352,13 +1356,13 @@ def privacy():
 <ul><li><strong>{T("Aucun compte.", "No account.")}</strong> {T("Il n'y a rien à créer.", "There is nothing to sign up for.")}</li>
 {T("<li><strong>Statistiques anonymes, sans témoins.</strong> Nous comptons les visites avec Cloudflare Web Analytics, un outil sans témoins : la page vue, le site d'où vous venez, le navigateur, le système, le type d'appareil, le pays (déduit de la connexion) et la vitesse de chargement. Aucun témoin (cookie), aucun identifiant personnel, aucun suivi d'un site à l'autre. Aucune publicité.</li>", "<li><strong>Anonymous statistics, no cookies.</strong> We count visits with Cloudflare Web Analytics, a cookie-free tool: the page viewed, the site you came from, browser, operating system, device type, country (derived from the connection) and page load speed. No cookies, no personal identifiers, no tracking across sites. No advertising.</li>") if CF else T("<li><strong>Aucun suivi.</strong> Aucun outil d'analyse, de publicité ni script tiers. La politique de sécurité des pages bloque toute connexion vers un autre site.</li>", "<li><strong>No tracking.</strong> No analytics, advertising or third-party scripts. The pages' security policy blocks connections to any other site.</li>")}
 <li><strong>{T("Aucune donnée de patient ne quitte l'appareil.", "No patient data leaves the device.")}</strong> {T("Les scores et calculs existent seulement dans la page ouverte et s'effacent avec « Tout effacer » ou en la fermant.", "Scores and calculations exist only in the open page and are cleared with “Clear all” or by closing it.")}</li>
-<li><strong>{T("Une seule préférence est enregistrée sur votre appareil :", "One preference is saved on your device:")}</strong> {T("votre thème (jour ou nuit).", "your theme (day or night).")}</li></ul>
+<li><strong>{T("Sur votre appareil seulement :", "On your device only:")}</strong> {T("votre thème (jour ou nuit), un compteur de visites qui sert à proposer l'installation du site comme appli à la 3e et à la 5e visite, et une copie des pages consultées pour les lire hors ligne. Rien de cela n'est envoyé; effacer les données du site dans votre navigateur supprime tout.", "your theme (day or night), a visit counter used to offer installing the site as an app on your 3rd and 5th visit, and a copy of the pages you viewed so you can read them offline. None of this is sent anywhere; clearing the site's data in your browser removes it all.")}</li></ul>
 <p>{T("Dernière mise à jour", "Last updated")} {TODAY}.</p></div></section>"""
     page("privacy", T("Confidentialité — aucune donnée personnelle | Addicto.ca", "Privacy — no personal data | Addicto.ca"),
          T("Addicto.ca n'a aucun compte, aucun témoin et n'envoie aucune donnée de patient. Statistiques de visite anonymes seulement.",
            "Addicto.ca has no accounts, no cookies and sends no patient data anywhere. Only anonymous visit statistics.") if CF else
-         T("Addicto.ca n'a aucun compte, aucun suivi et n'envoie aucune donnée de patient. Seul votre choix de thème est enregistré sur votre appareil.",
-           "Addicto.ca has no account, no tracking and sends no patient data anywhere. Only your theme choice is saved on your device."),
+         T("Addicto.ca n'a aucun compte, aucun suivi et n'envoie aucune donnée de patient. Seuls votre thème, un compteur de visites et les pages lues hors ligne restent sur votre appareil.",
+           "Addicto.ca has no account, no tracking and sends no patient data anywhere. Only your theme, a visit counter and pages saved for offline reading stay on your device."),
          body, [crumb], "0.3")
 
 

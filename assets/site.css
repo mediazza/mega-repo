@@ -420,3 +420,8 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent-2);outli
 }
 .prose figure{margin:1.5rem 0}.prose figure img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--border)}
 .prose figcaption{font-size:.85rem;color:var(--dim);margin-top:.4rem}
+.install{position:fixed;z-index:50;left:1rem;right:1rem;bottom:1rem;max-width:30rem;margin:0 auto;display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;padding:1rem 1.1rem;background:var(--surface,#fff);color:var(--text);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.install img{border-radius:12px;flex:none}
+.install-t{flex:1 1 12rem;min-width:0}.install-t b{display:block}.install-t p{margin:.2rem 0 0;font-size:.9rem;color:var(--dim)}
+.install-a{display:flex;gap:.5rem;margin-left:auto}
+@media print{.install{display:none}}
