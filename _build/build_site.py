@@ -305,7 +305,7 @@ def page(key, title, desc, body, schema=(), priority="0.7", active="", image=Non
 <meta property="og:url" content="{SITE}/{here}">
 <meta property="og:image" content="{img}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/app/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Addicto">
@@ -582,8 +582,9 @@ def home():
  <div class="wrap cta-band"><h2>{e(H["cta_title"])}</h2><p>{e(H["cta_text"])}</p><a class="btn" href="{u("provinces")}">{e(H["cta_btn"])}</a></div>
 </section>"""
     schema = [
-        {"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/app/icon-512.png", "email": EMAIL},
-        {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + u("home"), "inLanguage": T("fr-CA", "en-CA")},
+        {"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "alternateName": "Addicto", "url": SITE + "/", "logo": SITE + "/app/icon-512.png", "email": EMAIL,
+         "description": H["desc"], "areaServed": {"@type": "Country", "name": "Canada"}},
+        {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "alternateName": ["Addicto", "addicto.ca"], "url": SITE + u("home"), "inLanguage": T("fr-CA", "en-CA")},
         faq_ld(faq)]
     page("home", H["title"],
          H["desc"],
@@ -1063,7 +1064,7 @@ def article_page(k, i):
     schema = [crumb,
               {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"],
                "image": [og_img or f"{SITE}/assets/og.png"],
-               "dateModified": checked.isoformat(), "inLanguage": T("fr-CA", "en-CA"), "wordCount": words,
+               "datePublished": checked.isoformat(), "dateModified": checked.isoformat(), "inLanguage": T("fr-CA", "en-CA"), "wordCount": words,
                "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
                "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/app/icon-512.png"}},
                "mainEntityOfPage": SITE + u("article:" + k), "articleSection": a["cat"]}]
@@ -1389,7 +1390,7 @@ def sitemap_page():
 def notfound():
     doc = f"""<!doctype html><html lang="fr-CA" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Page introuvable — Page not found | Addicto.ca</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<title>Page introuvable — Page not found | Addicto.ca</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js"></script></head><body><main id="main">
 <section class="page-head center"><div class="wrap"><a class="brand" href="/">{LOGO_MARK}<span>addicto<b>.ca</b></span></a>
 <h1>Page introuvable</h1><p class="lede">La page demandée n'existe pas ou a été déplacée.</p>
