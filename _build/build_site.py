@@ -87,6 +87,10 @@ def loc(o):
 e = lambda s: html.escape(str(s), quote=True)
 PROV = {p["slug"]: p for p in PROVINCES}
 ART = {a["slug"]: a for a in ARTICLES}
+HOME = load("home")  # home page text, editable from the admin
+assert HOME["featured"] and all(x in ART for x in HOME["featured"]), "home.json featured: unknown article"
+assert HOME["why_link"] in ART, "home.json why_link: unknown article"
+assert all(HOME[l][k].strip() for l in ("en", "fr") for k in HOME[l] if k != "faq"), "home.json: empty text"
 CITY = {(pk, c["slug"]): c for pk, lst in CITIES.items() for c in lst}
 assert set(CITIES) == set(PROV) and set(P_FR) == set(PROV) and set(A_FR) == set(ART)
 
@@ -505,30 +509,19 @@ TYPE_LABEL = {"crisis": ("Ligne de crise", "Crisis line"), "intake": ("Accueil e
 
 # ---------- home ----------
 def home():
-    featured = [art(s) for s in ("opioid-crisis-in-canada", "alcohol-use-disorder", "suboxone-buprenorphine-treatment",
-                                 "methadone-treatment", "alcohol-withdrawal-symptoms", "addiction-treatment-options")]
-    faq = [(T("Le traitement des dépendances est-il gratuit au Canada?", "Is addiction treatment free in Canada?"),
-            T("Les services publics en dépendance — gestion du sevrage, counselling, de nombreux programmes avec hébergement et traitement par agonistes opioïdes — sont couverts par les régimes de santé provinciaux et territoriaux. Les centres privés sont payants. Chaque page provinciale indique le point d'accès public.",
-              "Public addiction services — withdrawal management, counselling, many residential programs and opioid agonist treatment — are covered by provincial and territorial health plans. Private rehab centres charge fees. Each province page lists the public access point.")),
-           (T("Par où commencer si je veux de l'aide?", "Where do I start if I want help?"),
-            T("Appelez la ligne d'aide en dépendance de votre province (indiquée sur chaque page provinciale et de ville), parlez à un médecin de famille ou à une infirmière praticienne, ou présentez-vous dans une clinique d'accès rapide. En cas de crise suicidaire : 988, ou 811 (option 2) au Québec.",
-              "Call your province's addiction helpline or intake line (listed on each province and city page), talk to a family doctor or nurse practitioner, or walk in to a rapid-access addiction clinic where available. In a suicidal crisis, call or text 988 (811, option 2, in Quebec).")),
-           (T("Que sont le Suboxone et la méthadone?", "What are Suboxone and methadone?"),
-            T("Ce sont des médicaments pour le trouble lié à l'usage d'opioïdes. Les deux préviennent le sevrage et les envies et réduisent de plus de moitié le risque de décès. Le Suboxone (buprénorphine-naloxone) est le premier choix au Canada; la méthadone est une solution efficace.",
-              "They are medications for opioid use disorder. Both prevent withdrawal and cravings and cut the risk of death by more than half. Suboxone (buprenorphine/naloxone) is first-line in Canada; methadone is an effective alternative.")),
-           (T("Addicto.ca est-il un service médical?", "Is Addicto.ca a medical service?"),
-            T("Non. Addicto.ca fournit de l'information, des liens vers les services publics et des outils cliniques pour les professionnels. Il ne remplace pas un avis médical. En cas d'urgence, composez le 911.",
-              "No. Addicto.ca provides information, links to public services and clinical tools for professionals. It does not replace medical advice. In an emergency, call 911."))]
+    H = HOME[L]
+    featured = [art(x) for x in HOME["featured"]]
+    faq = [(f["q"], f["a"]) for f in H["faq"] if f["q"].strip() and f["a"].strip()]
     n_cities = sum(len(v) for v in CITIES.values())
     body = f"""
 <section class="hero">
  <div class="wrap hero-grid">
   <div>
-   <p class="eyebrow">{T("Partout au Canada · Gratuit · Fondé sur les données probantes", "Canada-wide · Free · Evidence-based")}</p>
-   <h1>{T("Aide, information et outils en dépendance partout au Canada", "Addiction help, information and tools across Canada")}</h1>
-   <p class="lede">{T("Trouvez des services publics de traitement des dépendances, de désintoxication et de rétablissement dans votre province et votre ville, comprenez la consommation et ses traitements, et utilisez des outils cliniques validés — au même endroit.", "Find public addiction treatment, detox and long-term recovery services in your province and city, understand substance use and its treatments, and use validated clinical tools — all in one place.")}</p>
-   <div class="actions"><a class="btn" href="{u("provinces")}">{T("Trouver de l'aide dans votre province", "Find help in your province")}</a><a class="btn btn-ghost" href="{u("articles")}">{T("Lire les articles", "Read the articles")}</a></div>
-   <ul class="ticks"><li>{T("13 provinces et territoires", "All 13 provinces and territories")}</li><li>{n_cities} {T("villes", "cities")}</li><li>{T("Aucun suivi", "No tracking")}</li></ul>
+   <p class="eyebrow">{e(H["eyebrow"])}</p>
+   <h1>{e(H["h1"])}</h1>
+   <p class="lede">{e(H["lede"])}</p>
+   <div class="actions"><a class="btn" href="{u("provinces")}">{e(H["btn_help"])}</a><a class="btn btn-ghost" href="{u("articles")}">{e(H["btn_articles"])}</a></div>
+   <ul class="ticks"><li>{e(H["tick1"])}</li><li>{n_cities} {T("villes", "cities")}</li><li>{e(H["tick3"])}</li></ul>
   </div>
   <figure class="hero-art"><img src="{cover(featured[0])[1]}" width="1200" height="630" alt="{e(featured[0]["title"])}"></figure>
  </div>
@@ -536,8 +529,8 @@ def home():
 
 <section class="sec" id="provinces">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">{T("Trouver de l'aide", "Find help")}</p><h2>{T("Traitement des dépendances par province et territoire", "Addiction treatment and rehab by province and territory")}</h2>
-   <p class="dim">{T("Lignes d'aide, désintoxication, thérapie et suivi à long terme dans chaque province, territoire et grande ville, en commençant par les services publics.", "Helplines, detox, rehab and long-term therapy in each province, territory and major city, with public services first.")}</p></div>
+  <div class="sec-head"><p class="eyebrow">{e(H["prov_eyebrow"])}</p><h2>{e(H["prov_title"])}</h2>
+   <p class="dim">{e(H["prov_text"])}</p></div>
   {near_box()}
   <div class="grid-prov">{"".join(province_card(prov(p["slug"])) for p in PROVINCES)}</div>
  </div>
@@ -545,7 +538,7 @@ def home():
 
 <section class="sec alt">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Articles</p><h2>{T("Comprendre la dépendance, ses risques et ses traitements", "Understand addiction, its risks and its treatments")}</h2></div>
+  <div class="sec-head"><p class="eyebrow">Articles</p><h2>{e(H["art_title"])}</h2></div>
   <div class="grid3">{"".join(article_card(a) for a in featured)}</div>
   <div class="actions center"><a class="btn btn-ghost" href="{u("articles")}">{T(f"Voir les {len(ARTICLES)} articles", f"See all {len(ARTICLES)} articles")}</a></div>
  </div>
@@ -553,16 +546,16 @@ def home():
 
 <section class="sec">
  <div class="wrap two">
-  <div><p class="eyebrow">{T("L'ampleur du problème", "The scale of the problem")}</p><h2>{T("Pourquoi c'est important", "Why it matters")}</h2>
-   <p class="dim">{T("Les décès liés aux opioïdes au Canada ont plus que doublé entre 2016 et 2023, et l'alcool demeure la substance qui cause le plus de méfaits. Le traitement fonctionne : le traitement par agonistes opioïdes réduit à lui seul de plus de moitié le risque de décès.", "Opioid deaths in Canada more than doubled between 2016 and 2023, and alcohol remains the substance that causes the most harm overall. Treatment works: opioid agonist treatment alone cuts the risk of death by more than half.")}</p>
-   <div class="actions"><a class="btn btn-ghost" href="{u("article:opioid-crisis-in-canada")}">{T("La crise des opioïdes au Canada", "The opioid crisis in Canada")} →</a></div></div>
-  <div>{chart("opioid-deaths")}</div>
+  <div><p class="eyebrow">{e(H["why_eyebrow"])}</p><h2>{e(H["why_title"])}</h2>
+   <p class="dim">{e(H["why_text"])}</p>
+   <div class="actions"><a class="btn btn-ghost" href="{u("article:" + HOME["why_link"])}">{e(H["why_link_text"])} →</a></div></div>
+  <div>{chart(HOME["chart"])}</div>
  </div>
 </section>
 
 <section class="sec alt">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">{T("Pour les infirmières et les cliniciens", "For nurses and clinicians")}</p><h2>{T("Outils cliniques et calculateurs", "Clinical tools and calculators")}</h2></div>
+  <div class="sec-head"><p class="eyebrow">{e(H["tools_eyebrow"])}</p><h2>{e(H["tools_title"])}</h2></div>
   <div class="grid4">
    <a class="card link" href="{u("tool:ciwa-ar")}">{icon("clock")}<h3>{T("Calculateur CIWA-Ar", "CIWA-Ar calculator")}</h3><p>{T("Cotez le sevrage d'alcool et obtenez les interventions selon le score.", "Score alcohol withdrawal and get the actions for each score.")}</p><span class="more">{T("Ouvrir", "Open")} →</span></a>
    <a class="card link" href="{u("tool:cows")}">{icon("clock")}<h3>{T("Calculateur COWS", "COWS calculator")}</h3><p>{T("Cotez le sevrage d'opioïdes, de 0 à 48.", "Score opioid withdrawal from 0 to 48.")}</p><span class="more">{T("Ouvrir", "Open")} →</span></a>
@@ -575,21 +568,20 @@ def home():
 
 <section class="sec">
  <div class="wrap narrow">
-  <div class="sec-head"><p class="eyebrow">FAQ</p><h2>{T("Questions fréquentes", "Common questions")}</h2></div>
+  <div class="sec-head"><p class="eyebrow">FAQ</p><h2>{e(H["faq_title"])}</h2></div>
   {faq_html(faq)}
  </div>
 </section>
 
 <section class="sec">
- <div class="wrap cta-band"><h2>{T("Prêt à faire le premier pas?", "Ready to take the first step?")}</h2><p>{T("Des services publics gratuits et confidentiels existent dans chaque province et territoire.", "Free, confidential public services are available in every province and territory.")}</p><a class="btn" href="{u("provinces")}">{T("Trouver de l'aide près de chez vous", "Find help near you")}</a></div>
+ <div class="wrap cta-band"><h2>{e(H["cta_title"])}</h2><p>{e(H["cta_text"])}</p><a class="btn" href="{u("provinces")}">{e(H["cta_btn"])}</a></div>
 </section>"""
     schema = [
         {"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/app/icon-512.png", "email": EMAIL},
         {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + u("home"), "inLanguage": T("fr-CA", "en-CA")},
         faq_ld(faq)]
-    page("home", T("Addicto.ca — Aide et ressources en dépendance au Canada", "Addicto.ca — Addiction help and rehab resources across Canada"),
-         T("Désintoxication, thérapie et rétablissement gratuits dans chaque province et ville du Canada, et articles sur l'alcool, les opioïdes et le Suboxone.",
-           "Free addiction treatment, detox, rehab and recovery services in every Canadian province and city, plus articles on opioids, alcohol, Suboxone and methadone."),
+    page("home", H["title"],
+         H["desc"],
          body, schema, "1.0", scripts=("near.js",))
 
 

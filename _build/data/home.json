@@ -1,0 +1,98 @@
+{
+ "featured": [
+  "opioid-crisis-in-canada",
+  "alcohol-use-disorder",
+  "suboxone-buprenorphine-treatment",
+  "methadone-treatment",
+  "alcohol-withdrawal-symptoms",
+  "addiction-treatment-options"
+ ],
+ "chart": "opioid-deaths",
+ "why_link": "opioid-crisis-in-canada",
+ "en": {
+  "title": "Addicto.ca — Addiction help and rehab resources across Canada",
+  "desc": "Free addiction treatment, detox, rehab and recovery services in every Canadian province and city, plus articles on opioids, alcohol, Suboxone and methadone.",
+  "eyebrow": "Canada-wide · Free · Evidence-based",
+  "h1": "Addiction help, information and tools across Canada",
+  "lede": "Find public addiction treatment, detox and long-term recovery services in your province and city, understand substance use and its treatments, and use validated clinical tools — all in one place.",
+  "btn_help": "Find help in your province",
+  "btn_articles": "Read the articles",
+  "tick1": "All 13 provinces and territories",
+  "tick3": "No tracking",
+  "prov_eyebrow": "Find help",
+  "prov_title": "Addiction treatment and rehab by province and territory",
+  "prov_text": "Helplines, detox, rehab and long-term therapy in each province, territory and major city, with public services first.",
+  "art_title": "Understand addiction, its risks and its treatments",
+  "why_eyebrow": "The scale of the problem",
+  "why_title": "Why it matters",
+  "why_text": "Opioid deaths in Canada more than doubled between 2016 and 2023, and alcohol remains the substance that causes the most harm overall. Treatment works: opioid agonist treatment alone cuts the risk of death by more than half.",
+  "why_link_text": "The opioid crisis in Canada",
+  "tools_eyebrow": "For nurses and clinicians",
+  "tools_title": "Clinical tools and calculators",
+  "faq_title": "Common questions",
+  "cta_title": "Ready to take the first step?",
+  "cta_text": "Free, confidential public services are available in every province and territory.",
+  "cta_btn": "Find help near you",
+  "faq": [
+   {
+    "q": "Is addiction treatment free in Canada?",
+    "a": "Public addiction services — withdrawal management, counselling, many residential programs and opioid agonist treatment — are covered by provincial and territorial health plans. Private rehab centres charge fees. Each province page lists the public access point."
+   },
+   {
+    "q": "Where do I start if I want help?",
+    "a": "Call your province's addiction helpline or intake line (listed on each province and city page), talk to a family doctor or nurse practitioner, or walk in to a rapid-access addiction clinic where available. In a suicidal crisis, call or text 988 (811, option 2, in Quebec)."
+   },
+   {
+    "q": "What are Suboxone and methadone?",
+    "a": "They are medications for opioid use disorder. Both prevent withdrawal and cravings and cut the risk of death by more than half. Suboxone (buprenorphine/naloxone) is first-line in Canada; methadone is an effective alternative."
+   },
+   {
+    "q": "Is Addicto.ca a medical service?",
+    "a": "No. Addicto.ca provides information, links to public services and clinical tools for professionals. It does not replace medical advice. In an emergency, call 911."
+   }
+  ]
+ },
+ "fr": {
+  "title": "Addicto.ca — Aide et ressources en dépendance au Canada",
+  "desc": "Désintoxication, thérapie et rétablissement gratuits dans chaque province et ville du Canada, et articles sur l'alcool, les opioïdes et le Suboxone.",
+  "eyebrow": "Partout au Canada · Gratuit · Fondé sur les données probantes",
+  "h1": "Aide, information et outils en dépendance partout au Canada",
+  "lede": "Trouvez des services publics de traitement des dépendances, de désintoxication et de rétablissement dans votre province et votre ville, comprenez la consommation et ses traitements, et utilisez des outils cliniques validés — au même endroit.",
+  "btn_help": "Trouver de l'aide dans votre province",
+  "btn_articles": "Lire les articles",
+  "tick1": "13 provinces et territoires",
+  "tick3": "Aucun suivi",
+  "prov_eyebrow": "Trouver de l'aide",
+  "prov_title": "Traitement des dépendances par province et territoire",
+  "prov_text": "Lignes d'aide, désintoxication, thérapie et suivi à long terme dans chaque province, territoire et grande ville, en commençant par les services publics.",
+  "art_title": "Comprendre la dépendance, ses risques et ses traitements",
+  "why_eyebrow": "L'ampleur du problème",
+  "why_title": "Pourquoi c'est important",
+  "why_text": "Les décès liés aux opioïdes au Canada ont plus que doublé entre 2016 et 2023, et l'alcool demeure la substance qui cause le plus de méfaits. Le traitement fonctionne : le traitement par agonistes opioïdes réduit à lui seul de plus de moitié le risque de décès.",
+  "why_link_text": "La crise des opioïdes au Canada",
+  "tools_eyebrow": "Pour les infirmières et les cliniciens",
+  "tools_title": "Outils cliniques et calculateurs",
+  "faq_title": "Questions fréquentes",
+  "cta_title": "Prêt à faire le premier pas?",
+  "cta_text": "Des services publics gratuits et confidentiels existent dans chaque province et territoire.",
+  "cta_btn": "Trouver de l'aide près de chez vous",
+  "faq": [
+   {
+    "q": "Le traitement des dépendances est-il gratuit au Canada?",
+    "a": "Les services publics en dépendance — gestion du sevrage, counselling, de nombreux programmes avec hébergement et traitement par agonistes opioïdes — sont couverts par les régimes de santé provinciaux et territoriaux. Les centres privés sont payants. Chaque page provinciale indique le point d'accès public."
+   },
+   {
+    "q": "Par où commencer si je veux de l'aide?",
+    "a": "Appelez la ligne d'aide en dépendance de votre province (indiquée sur chaque page provinciale et de ville), parlez à un médecin de famille ou à une infirmière praticienne, ou présentez-vous dans une clinique d'accès rapide. En cas de crise suicidaire : 988, ou 811 (option 2) au Québec."
+   },
+   {
+    "q": "Que sont le Suboxone et la méthadone?",
+    "a": "Ce sont des médicaments pour le trouble lié à l'usage d'opioïdes. Les deux préviennent le sevrage et les envies et réduisent de plus de moitié le risque de décès. Le Suboxone (buprénorphine-naloxone) est le premier choix au Canada; la méthadone est une solution efficace."
+   },
+   {
+    "q": "Addicto.ca est-il un service médical?",
+    "a": "Non. Addicto.ca fournit de l'information, des liens vers les services publics et des outils cliniques pour les professionnels. Il ne remplace pas un avis médical. En cas d'urgence, composez le 911."
+   }
+  ]
+ }
+}

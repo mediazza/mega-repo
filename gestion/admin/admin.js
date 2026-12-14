@@ -14,6 +14,8 @@
     { id: 'dashboard', label: 'Tableau de bord', ico: 'home', dash: true },
     { id: 'audience', label: 'Audience', ico: 'users', dash: true },
     { group: 'Contenu' },
+    { id: 'home', label: 'Page d’accueil', ico: 'home', file: '_build/data/home.json', single: true,
+      help: 'Textes de la page d’accueil, en anglais et en français, et articles mis en avant. Les cartes des provinces et des outils restent automatiques.' },
     { id: 'articles', label: 'Articles', ico: 'doc', file: '_build/data/articles.json', pair: '_build/data/articles_fr.json', key: 'slug',
       title: function (a) { return a.title; }, sub: function (a) { return a.cat; },
       view: function (a, fr) { return fr && fr.slug ? '/articles/' + fr.slug + '/' : '/en/articles/' + a.slug + '/'; },
@@ -53,6 +55,8 @@
     sex: [['Mixte', 'Mixte'], ['Hommes seulement', 'Hommes seulement'], ['Femmes seulement', 'Femmes seulement']],
     kind: [['province', 'Province'], ['territory', 'Territoire']],
     icon: ['chart', 'glass', 'clock', 'pill', 'shield', 'heart', 'brain', 'leaf', 'people', 'pin', 'phone', 'book', 'calc', 'building'].map(function (x) { return [x, x]; }),
+    chart: function () { var c = S.files['_build/data/charts.json']; return c ? Object.keys(c.data).map(function (k) { return [k, (c.data[k].title || k) + ' (' + k + ')']; }) : null; },
+    why_link: function () { var a = S.files['_build/data/articles.json']; return a ? a.data.map(function (x) { return [x.slug, x.title]; }) : null; },
     type: function () {
       if (S.sec.id === 'charts') return [['hbar', 'Barres horizontales'], ['columns', 'Colonnes'], ['ranges', 'Plages (min–max)']];
       var t = S.files['_build/data/types.json']; return S.sec.id === 'cities' && t ? Object.keys(t.data).map(function (k) { return [k, k + ' — ' + t.data[k][1]]; }) : null;
@@ -70,10 +74,17 @@
     crisis: 'Lignes de crise', oat: 'Traitement par agonistes opioïdes', extra: 'Autres renseignements', abbr: 'Abréviation', kind: 'Genre',
     reviewed: 'Date de révision affichée sur le site', cf_beacon: 'Jeton Cloudflare Web Analytics (le « token » du code JS)',
     stats_url: 'Adresse du Worker de statistiques (https://….workers.dev)',
+    featured: 'Articles à la une (le premier donne aussi l’image du haut)', chart: 'Graphique de la section « Pourquoi c’est important »',
+    why_link: 'Article lié sous le graphique', en: 'English', h1: 'Grand titre', eyebrow: 'Surtitre', lede: 'Texte d’introduction',
+    btn_help: 'Bouton principal', btn_articles: 'Bouton secondaire', tick1: 'Point 1 sous les boutons', tick3: 'Point 3 sous les boutons',
+    prov_eyebrow: 'Provinces — surtitre', prov_title: 'Provinces — titre', prov_text: 'Provinces — texte', art_title: 'Articles — titre',
+    why_eyebrow: 'Pourquoi — surtitre', why_title: 'Pourquoi — titre', why_text: 'Pourquoi — texte', why_link_text: 'Pourquoi — texte du lien',
+    tools_eyebrow: 'Outils — surtitre', tools_title: 'Outils — titre', faq_title: 'FAQ — titre', faq: 'Questions fréquentes', q: 'Question', a: 'Réponse',
+    cta_title: 'Bandeau final — titre', cta_text: 'Bandeau final — texte', cta_btn: 'Bandeau final — bouton',
     unit: 'Unité', source: 'Source', data: 'Données', labels: 'Libellés', disp: 'Valeurs affichées' };
   var TUPLES = { note: ['English', 'Français'], auth: ['Nom', 'Site web'], stats: ['Valeur', 'Libellé'], data: ['Libellé', 'Valeur'],
     crisis: ['Nom', 'Téléphone', 'Autre contact', 'Description'], national: ['Nom', 'Téléphone', 'Autre contact', 'Description'], types: ['English', 'Français'] };
-  var LONG = { body: 1, intro: 1, access: 1, oat: 1, extra: 1, desc: 1, note: 1, cost: 1 };
+  var LONG = { h1: 1, eyebrow: 1, lede: 1, prov_text: 1, why_text: 1, a: 1, cta_text: 1, body: 1, intro: 1, access: 1, oat: 1, extra: 1, desc: 1, note: 1, cost: 1 };
 
   // ---------- helpers ----------
   function h(tag, attrs, kids) {
@@ -341,7 +352,7 @@
     if (sec.help) kids.push(h('p', { class: 'help', text: sec.help }));
     if (sec.single) {
       kids.push(h('div', { class: 'card' }, [objEditor(S.files[sec.file].data)]));
-      kids.push(h('p', { class: 'help', text: 'Après avoir publié le jeton Cloudflare, le site compte les visites (sans témoins) et la page Confidentialité l’indique automatiquement. L’adresse du Worker sert au tableau de bord.' }));
+      if (sec.id === 'settings') kids.push(h('p', { class: 'help', text: 'Après avoir publié le jeton Cloudflare, le site compte les visites (sans témoins) et la page Confidentialité l’indique automatiquement. L’adresse du Worker sert au tableau de bord.' }));
     } else {
       list = h('div', { class: 'list' }); q = h('input', { type: 'search', placeholder: 'Rechercher…', oninput: function () { drawList(); } });
       pane = h('div', { class: 'pane' });
@@ -434,11 +445,11 @@
   }
   // Links between files that the build (_build/build_site.py) relies on. Files of the section being saved are checked as
   // edited; the others as published, since only this section is saved.
-  var DATA_FILES = ['articles', 'articles_fr', 'charts', 'charts_fr', 'provinces', 'provinces_fr', 'cities', 'types'].map(function (n) { return '_build/data/' + n + '.json'; });
+  var DATA_FILES = ['articles', 'articles_fr', 'charts', 'charts_fr', 'provinces', 'provinces_fr', 'cities', 'types', 'home'].map(function (n) { return '_build/data/' + n + '.json'; });
   // article and province keys the site's own templates link to (grep "article:" and "quebec" in build_site.py)
   var REQUIRED_ARTICLES = ['addiction-recovery-and-relapse', 'addiction-treatment-options', 'alcohol-use-disorder', 'alcohol-withdrawal-symptoms',
     'benzodiazepine-dependence-and-tapering', 'choosing-residential-therapy-quebec', 'methadone-treatment', 'naloxone-overdose-response',
-    'opioid-crisis-in-canada', 'opioid-withdrawal-timeline', 'suboxone-buprenorphine-treatment'];
+    'opioid-withdrawal-timeline', 'suboxone-buprenorphine-treatment'];
   var REQUIRED_PROVINCES = ['quebec', 'ontario'];
   function crossCheck(sec) {
     var e = [], mine = [sec.file, sec.pair];
@@ -447,6 +458,10 @@
     var aSlugs = {}, pSlugs = {};
     A.forEach(function (a) { aSlugs[a.slug] = 1; });
     P.forEach(function (p) { pSlugs[p.slug] = 1; });
+    var HM = get('home');  // the home page shows some articles and a chart
+    HM.featured.concat([HM.why_link]).forEach(function (k) { if (!aSlugs[k]) e.push('l’article « ' + k + ' » est montré sur la page d’accueil : retirez-le d’abord de la page d’accueil'); });
+    if (!HM.featured.length) e.push('page d’accueil : choisissez au moins un article à la une');
+    if (!(HM.chart in get('charts'))) e.push('page d’accueil : graphique inconnu « ' + HM.chart + ' »');
     REQUIRED_ARTICLES.forEach(function (k) { if (!aSlugs[k]) e.push('l’article « ' + k + ' » est utilisé par les pages du site : modifiez-le au lieu de le supprimer ou de le renommer'); });
     REQUIRED_PROVINCES.forEach(function (k) { if (!pSlugs[k]) e.push('la province « ' + k + ' » est utilisée par les pages du site'); });
     A.forEach(function (a) {
@@ -539,7 +554,8 @@
   }
 
   // ---------- value editors (edit the data in place) ----------
-  function label(k) { return LABELS[k] || String(k); }
+  var HOME_LABELS = { fr: 'Français', title: 'Titre de la page (Google et onglet du navigateur)', desc: 'Description (résultats de Google)' };
+  function label(k) { return (S.sec && S.sec.id === 'home' && HOME_LABELS[k]) || LABELS[k] || String(k); }
   function summaryOf(v) {
     if (Array.isArray(v)) return v.filter(function (x) { return typeof x === 'string'; })[0] || (v.length + ' éléments');
     if (v && typeof v === 'object') return v.name || v.title || v.slug || v.id || Object.values(v).filter(function (x) { return typeof x === 'string' && x; })[0] || '…';
@@ -580,7 +596,7 @@
         c.checked = v.split(/;\s*/).indexOf(opt) >= 0;
         return h('label', { class: 'chk' }, [c, ' ' + opt]);
       })));
-      if (k === 'related' && Array.isArray(v)) return h('div', { class: 'field wide' }, [h('span', { class: 'lab', text: label(k) }), relatedEditor(o, k)]);
+      if ((k === 'related' || k === 'featured') && Array.isArray(v)) return h('div', { class: 'field wide' }, [h('span', { class: 'lab', text: label(k) }), relatedEditor(o, k)]);
       var wide = !prim || LONG[k] || (typeof v === 'string' && v.length > 60);
       return h(prim ? 'label' : 'div', { class: 'field' + (prim ? '' : ' nested') + (wide ? ' wide' : '') }, [h('span', { class: 'lab', text: label(k) }), valueEditor(o, k, TUPLES[k], onKey && k === S.sec.key ? onKey : null)]);
     }));
@@ -598,7 +614,7 @@
     var box = h('div', { class: 'chips-ed' });
     function draw() {
       var all = refs().articles, title = {}; all.forEach(function (a) { title[a[0]] = a[1]; });
-      var sel = h('select', { 'aria-label': 'Ajouter un article lié' }, [h('option', { value: '', text: '+ Ajouter un article lié…' })].concat(all.filter(function (a) { return o[k].indexOf(a[0]) < 0 && a[0] !== o.slug; }).map(function (a) { return h('option', { value: a[0], text: a[1] }); })));
+      var sel = h('select', { 'aria-label': 'Ajouter un article lié' }, [h('option', { value: '', text: k === 'featured' ? '+ Ajouter un article à la une…' : '+ Ajouter un article lié…' })].concat(all.filter(function (a) { return o[k].indexOf(a[0]) < 0 && a[0] !== o.slug; }).map(function (a) { return h('option', { value: a[0], text: a[1] }); })));
       sel.addEventListener('change', function () { if (sel.value) { o[k].push(sel.value); changed(); draw(); } });
       box.replaceChildren.apply(box, o[k].map(function (slug, i) {
         return h('span', { class: 'chip-x' }, [title[slug] || slug, h('button', { type: 'button', 'aria-label': 'Retirer ' + (title[slug] || slug), text: '×', onclick: function () { o[k].splice(i, 1); changed(); draw(); } })]);
