@@ -1,3 +1,13 @@
+/* Visitor statistics: skipped in browsers where the admin was opened (the owner's devices). */
+(function () {
+  var m = document.querySelector('meta[name="cf-beacon"]'), off;
+  try { off = localStorage.getItem('addicto-notrack'); } catch (e) {}
+  if (!m || off) return;
+  var s = document.createElement('script');
+  s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token: m.content }));
+  document.head.appendChild(s);
+})();
 // Theme: day by default; a saved choice ("withdrawcheck-theme", shared with the app) wins.
 (function () {
   var KEY = "withdrawcheck-theme", root = document.documentElement;

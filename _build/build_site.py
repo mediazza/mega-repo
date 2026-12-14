@@ -46,7 +46,8 @@ def check_links(v, where="data"):
         if len(v) == 2 and all(isinstance(x, str) for x in v) and where.endswith(".auth") and v[1]:
             assert re.fullmatch(r"https?://\S+", v[1]), f"{where}: health authority link must start with https://"
 
-CF_TAG = f"""\n<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{CF}"}}'></script>""" if CF else ""
+# site.js loads the beacon from this token, except on the owner's devices (flag set by opening the admin)
+CF_TAG = f"""\n<meta name="cf-beacon" content="{CF}">""" if CF else ""
 PROVINCES, P_FR, NATIONAL, NATIONAL_FR = load("provinces"), load("provinces_fr"), load("national"), load("national_fr")
 ARTICLES, A_FR, CHARTS, CHARTS_FR = load("articles"), load("articles_fr"), load("charts"), load("charts_fr")
 CITIES, TYPES, CENTRES = load("cities"), load("types"), load("therapy")

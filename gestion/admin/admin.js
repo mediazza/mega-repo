@@ -8,6 +8,8 @@
   var app = document.getElementById('app');
   // GitHub Pages cannot send X-Frame-Options / frame-ancestors, so refuse to run inside a frame (clickjacking)
   if (window.top !== window.self) { app.textContent = 'Cette page ne peut pas être affichée dans un cadre.'; try { window.top.location = window.location.href; } catch (e) {} return; }
+  // opening the admin marks this browser as the owner's: assets/site.js then skips the statistics beacon
+  try { localStorage.setItem('addicto-notrack', '1'); } catch (e) {}
   var S = { token: null, branch: null, files: {}, sec: null, sel: null };
 
   var SECTIONS = [
@@ -814,7 +816,7 @@
             h('div', { class: 'card' }, [h('h2', { text: 'Appareils' }), devRows.length ? AdmCharts.segBar(devRows) : h('p', { class: 'muted', text: 'Aucune donnée.' })]),
             panel('Navigateurs', rows(cur.browsers), cur.views),
             panel('Systèmes', rows(cur.systems), cur.views)]),
-          h('p', { class: 'help' }, ['Statistiques anonymes de Cloudflare Web Analytics (sans témoins). L’âge et le sexe ne sont pas recueillis. ' + (cur.partial ? 'Une partie de la période n’a pas pu être chargée. ' : ''),
+          h('p', { class: 'help' }, ['Statistiques anonymes de Cloudflare Web Analytics (sans témoins). L’âge et le sexe ne sont pas recueillis. Les visites des appareils où cette page a été ouverte ne sont pas comptées. ' + (cur.partial ? 'Une partie de la période n’a pas pu être chargée. ' : ''),
             h('a', { href: 'https://dash.cloudflare.com/?to=/:account/web-analytics', target: '_blank', rel: 'noopener', text: 'Tableau de bord Cloudflare ↗' })]));
         AdmCharts.area(chart, { current: series, previous: pseries, names: ['Cette période', 'Période précédente'], label: what + ' par jour' });
       }, function (e) {
