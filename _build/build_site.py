@@ -467,7 +467,7 @@ def read_mins(a):
 
 def article_card(a):
     _, src = cover(a)
-    return (f'<a class="card link acard" href="{u("article:" + a["key"])}"><img src="{src}" width="1200" height="630" alt="" loading="lazy">'
+    return (f'<a class="card link acard" href="{u("article:" + a["key"])}"><img src="{src}" width="1200" height="630" alt="{T("Illustration :", "Illustration:")} {e(short_title(a))}" loading="lazy">'
             f'<span class="tag">{e(a["cat"])}</span><h3>{e(a["title"])}</h3><p>{e(a["desc"])}</p><span class="more">{read_mins(a)} {T("min de lecture", "min read")} →</span></a>')
 
 
