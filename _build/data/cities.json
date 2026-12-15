@@ -1106,18 +1106,6 @@
      "addr": "1300, rue Sanguinet, Montréal (Québec)"
     },
     {
-     "type": "rehab",
-     "name": "Portage",
-     "phone": "514-939-0202",
-     "url": "https://portage.ca",
-     "fr": "Portage",
-     "note": [
-      "Non-profit residential addiction treatment.",
-      "Traitement des dépendances avec hébergement, sans but lucratif."
-     ],
-     "addr": "1640, rue Saint-Antoine Ouest, Montréal (Québec) H3J 1A1"
-    },
-    {
      "type": "hospital",
      "name": "Centre hospitalier de l'Université de Montréal (CHUM)",
      "phone": "514-890-8000",

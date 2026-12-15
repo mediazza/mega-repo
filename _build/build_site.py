@@ -51,6 +51,7 @@ CF_TAG = f"""\n<meta name="cf-beacon" content="{CF}">""" if CF else ""
 PROVINCES, P_FR, NATIONAL, NATIONAL_FR = load("provinces"), load("provinces_fr"), load("national"), load("national_fr")
 ARTICLES, A_FR, CHARTS, CHARTS_FR = load("articles"), load("articles_fr"), load("charts"), load("charts_fr")
 CITIES, TYPES, CENTRES = load("cities"), load("types"), load("therapy")
+PORTAGE = load("portage")  # Portage's programs, as Portage sent them (Dec 2026): its own page, and each program on the city page nearest to it
 import qc_outline as QCO
 
 SITE, BRAND, EMAIL = "https://addicto.ca", "Addicto.ca", "egcamarketing@gmail.com"
@@ -60,6 +61,10 @@ L = "fr"  # current language while generating
 
 for _n, _d in (("cities", CITIES), ("therapy", CENTRES), ("provinces", PROVINCES), ("provinces_fr", P_FR), ("articles", ARTICLES), ("articles_fr", A_FR)):
     check_links(_d, _n)
+check_links(PORTAGE, "portage")
+for _p in PORTAGE:
+    assert re.fullmatch(r"https://[^\s\"'<>]+", _p["url_fr"]), f"portage {_p['id']}: url_fr must start with https://"
+    assert _p["city"] in [c["slug"] for c in CITIES[_p["prov"]]], f"portage {_p['id']}: unknown city {_p['prov']}/{_p['city']}"
 for _a in ARTICLES:  # "checked on" date shown on each article: the day its facts were last checked against its sources
     assert re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", _a.get("checked", "")), f"articles.json {_a['slug']}: checked must be a date like 2026-12-14"
     for _s in _a.get("sources", []) + A_FR.get(_a["slug"], {}).get("sources", []):
@@ -106,7 +111,7 @@ GROUP = {"ciwa-ar": ("Alcool", "Alcohol"), "pawss": ("Alcool", "Alcohol"), "audi
 CALC = {"diazepam": ("equivalence-diazepam", "diazepam-equivalence"), "mme": ("equivalence-morphine", "morphine-equivalence"),
         "drinks": ("consommations-standard", "standard-drinks"), "timelines": ("delais-de-sevrage", "withdrawal-timelines")}
 STATIC = {"about": ("a-propos/", "about/"), "contact": ("contact/", "contact/"), "privacy": ("confidentialite/", "privacy/"),
-          "sitemap": ("plan-du-site/", "sitemap/")}
+          "sitemap": ("plan-du-site/", "sitemap/"), "portage": ("portage/", "portage/")}
 IN_FR = {"british-columbia": "en Colombie-Britannique", "alberta": "en Alberta", "saskatchewan": "en Saskatchewan", "manitoba": "au Manitoba",
          "ontario": "en Ontario", "quebec": "au Québec", "new-brunswick": "au Nouveau-Brunswick", "nova-scotia": "en Nouvelle-Écosse",
          "prince-edward-island": "à l'Île-du-Prince-Édouard", "newfoundland-and-labrador": "à Terre-Neuve-et-Labrador", "yukon": "au Yukon",
@@ -225,7 +230,19 @@ def trail(*keys_names):
 
 
 def tel(num):
-    return "tel:" + re.sub(r"[^0-9]", "", num)
+    main, *ext = re.split(r",?\s*(?:ext\.?|poste)\s*", num, maxsplit=1, flags=re.I)  # "450-224-2944, ext. 6162" dials the extension after a pause
+    return "tel:" + re.sub(r"[^0-9]", "", main) + ("," + re.sub(r"[^0-9]", "", ext[0]) if ext else "")
+
+
+def portage_phone(x):
+    return x["phone"] + (T(f", poste {x['ext']}", f", ext. {x['ext']}") if x["ext"] else "")
+
+
+def portage_res(pk, ck):
+    """Portage programs located in or nearest to this city, as resource_list() items."""
+    return [{"type": "rehab", "name": x["name"], "fr": x["fr"], "phone": portage_phone(x), "url": T(x["url_fr"], x["url"]), "note": x["note"],
+             "addr": T(*reversed(x["addr"])) if x["addr"] else T(*reversed(x["place"])), "portage": True}
+            for x in PORTAGE if x["prov"] == pk and x["city"] == ck]
 
 
 def report_href(what):
@@ -493,17 +510,20 @@ def resource_list(items):
     """items: (name, phone, url, desc) tuples or city resource dicts."""
     out = []
     for it in items:
+        name_html = None
         if isinstance(it, dict):
             name, phone, url = (it["fr"] if L == "fr" else it["name"]), it["phone"], it["url"]
             desc = (it["note"][0 if L == "en" else 1] if it["note"] else T(*reversed(TYPES[it["type"]])))
             tag = f'<span class="rtag">{e(TYPE_LABEL[it["type"]][0 if L == "fr" else 1])}</span>'
             addr = it.get("addr", "")
+            if it.get("portage"):
+                name_html = f'<a href="{u("portage")}">{e(name)}</a>'
         else:
             name, phone, url, desc = it
             tag, addr = "", ""
         btns = (f'<a class="call" href="{tel(phone)}">{icon("phone", "ico-sm")}{e(phone)}</a>' if phone else "") + \
                (f'<a class="web" href="{e(url)}" rel="noopener">{T("Site web", "Website")} ↗</a>' if url else "")
-        out.append(f'<li class="res"><div>{tag}<h3>{e(name)}</h3><p>{e(desc)}</p>{f'<p class="addr">{icon("pin", "ico-sm")}{e(addr)}</p>' if addr else ""}</div><div class="res-act">{btns}</div></li>')
+        out.append(f'<li class="res"><div>{tag}<h3>{name_html or e(name)}</h3><p>{e(desc)}</p>{f'<p class="addr">{icon("pin", "ico-sm")}{e(addr)}</p>' if addr else ""}</div><div class="res-act">{btns}</div></li>')
     return '<ul class="reslist">' + "".join(out) + "</ul>"
 
 
@@ -721,7 +741,7 @@ def city_page(k, c):
  <h2 id="help-now">{T(f"Obtenir de l'aide maintenant à {e(n)}", f"Get help now in {e(n)}")}</h2>
  <p>{T('En cas de surdose, de convulsion ou de danger, composez le <a href="tel:911">911</a> ou rendez-vous à l\'urgence la plus proche.', 'If someone has overdosed, is having a seizure or is in danger, call <a href="tel:911">911</a> or go to the nearest emergency department.')} {suicide_line(qc)}</p>
  <h2 id="local">{T(f"Services et ressources locales à {e(n)}", f"Local services and resources in {e(n)}")}</h2>
- {resource_list(c["res"])}
+ {resource_list(c["res"] + portage_res(k, c["slug"]))}
  {f'<div class="callout">{icon("pin")}<div><b>{T("Carte des centres de thérapie à long terme", "Map of long-term therapy centres")}</b><span>{T(f"{len(CENTRES)} centres avec hébergement d\'un mois et plus : adresses, téléphones, coûts et places couvertes par l\'aide sociale.", f"{len(CENTRES)} residential centres (one month or more): addresses, phone numbers, costs and beds covered by social assistance.")}</span></div><a class="btn" href="{u("qc-therapy")}">{T("Voir la carte", "See the map")}</a></div>' if k == "quebec" else ""}
  <h2 id="provincial">{T(f"Lignes d'aide {ip}", f"{e(pn)} helplines")}</h2>
  {resource_list(p["crisis"])}
@@ -870,6 +890,7 @@ def th_card(c, onmap=True):
     links = (f'<a class="web" href="https://{e(web)}" rel="noopener">{T("Site web", "Website")} ↗</a>' if web else "") + \
             (f'<a class="web" href="mailto:{e(c["email"])}">{e(c["email"])}</a>' if c["email"] else "") + \
             (f'<a class="web onmap" href="#thmap" data-id="{c["id"]}">{icon("pin", "ico-sm")}{T("Voir sur la carte", "Show on map")}</a>' if c["lat"] and onmap else "") + \
+            (f'<a class="web" href="{u("portage")}">{T("Tous les programmes de Portage", "All Portage programs")} →</a>' if c["id"].startswith("portage-") else "") + \
             f'<a class="web report" href="{e(report_href(c["name"]))}">{T("Signaler une erreur", "Report an error")}</a>'
     call = f'<a class="call" href="{tel(c["phone"].split(" ")[0])}">{icon("phone", "ico-sm")}{e(c["phone"])}</a>' if c["phone"] else ""
     search = " ".join([c["name"], c["city"], c["region"]]).lower()
@@ -1368,12 +1389,53 @@ def privacy():
          body, [crumb], "0.3")
 
 
+PORTAGE_KIND = {"youth": ("Jeunes de 14 à 21 ans", "Youth aged 14 to 21"), "community": ("Soutien communautaire, 14 à 21 ans", "Community support, ages 14 to 21"),
+                "adult": ("Adultes", "Adults"), "mother": ("Mères et enfants", "Mothers and children"), "mental": ("Santé mentale et dépendance", "Mental health and addiction")}
+
+
+def portage_page():
+    nav, crumb = trail((T("Trouver de l'aide", "Find help"), "provinces"), ("Portage", "portage"))
+    def item(x):
+        city = CITY[(x["prov"], x["city"])]
+        where = T(*reversed(x["addr"])) if x["addr"] else T(*reversed(x["place"]))
+        ph = portage_phone(x)
+        return (f'<li class="res" id="{x["id"]}"><div><span class="rtag">{T(*PORTAGE_KIND[x["kind"]])}</span><h3>{e(T(x["fr"], x["name"]))}</h3>'
+                f'<p>{e(x["note"][0 if L == "en" else 1])}</p><p class="addr">{icon("pin", "ico-sm")}{e(where)}</p>'
+                f'<p class="small dim">{T("Voir aussi :", "See also:")} <a href="{u(f"city:{x["prov"]}:{x["city"]}")}">{T("ressources à", "resources in")} {e(cname(city))}</a></p></div>'
+                f'<div class="res-act"><a class="call" href="{tel(ph)}">{icon("phone", "ico-sm")}{e(ph)}</a>'
+                f'<a class="web" href="{e(T(x["url_fr"], x["url"]))}" rel="noopener">{T("Site web", "Website")} ↗</a></div></li>')
+    secs = "".join(f'<h2 id="{pk}">{e(prov(pk)["name"])} <small>({len(xs)})</small></h2><ul class="reslist">{"".join(item(x) for x in xs)}</ul>'
+                   for pk in ("quebec", "new-brunswick") for xs in [[x for x in PORTAGE if x["prov"] == pk]] if xs)
+    n = len(PORTAGE)
+    body = f"""<section class="page-head"><div class="wrap">{nav}
+<span class="tag">{T("Québec et Nouveau-Brunswick", "Quebec and New Brunswick")}</span>
+<h1>{T("Portage : centres de traitement des dépendances", "Portage: addiction treatment centres")}</h1>
+<p class="lede">{T(f"Les {n} programmes de Portage au Québec et au Nouveau-Brunswick, tous gratuits : centres pour les jeunes de 14 à 21 ans, centres pour adultes, un centre mère-enfant et un centre en santé mentale et dépendance. Téléphones, adresses et liens vers chaque programme.",
+                    f"All {n} Portage programs in Quebec and New Brunswick, all free: centres for youth aged 14 to 21, adult centres, a mother and child centre and a mental health and addiction centre. Phone numbers, addresses and links to each program.")}</p>
+</div></section>
+<section class="sec"><div class="wrap narrow prose">
+{secs}
+<p class="note">{T("Information fournie par Portage en décembre 2026. Les adresses des deux centres de Montréal sont confidentielles. Confirmez les places et les conditions d'admission directement auprès du programme.",
+                    "Information provided by Portage in December 2026. The addresses of the two Montreal centres are confidential. Confirm availability and admission criteria directly with the program.")}
+ {T("Un numéro ou une adresse a changé?", "A phone number or address has changed?")} <a href="{e(report_href("Portage"))}">{T("Signalez-le-nous", "Let us know")}</a>.</p>
+<p>{suicide_line(False)} {T('En cas d\'urgence ou de surdose, composez le <a href="tel:911">911</a>.', 'In an emergency or overdose, call <a href="tel:911">911</a>.')}</p>
+</div></section>"""
+    schema = [crumb, {"@context": "https://schema.org", "@type": "Organization", "name": "Portage", "url": "https://portage.ca",
+                      "subOrganization": [{"@type": "MedicalClinic", "name": T(x["fr"], x["name"]), "telephone": portage_phone(x), "url": T(x["url_fr"], x["url"]),
+                                           **({"address": T(*reversed(x["addr"]))} if x["addr"] else {})} for x in PORTAGE]}]
+    page("portage", T("Portage : centres de traitement des dépendances", "Portage addiction treatment centres: all programs"),
+         T("Les 8 programmes gratuits de Portage au Québec et au Nouveau-Brunswick : jeunes, adultes, mère-enfant, santé mentale. Téléphones et adresses.",
+           "Portage's 8 free addiction programs in Quebec and New Brunswick: youth, adults, mother and child, mental health. Phone numbers and addresses."),
+         body, schema, "0.6", "provinces")
+
+
 def sitemap_page():
     groups = [(T("Pages principales", "Main pages"), [("home", T("Accueil", "Home")), ("provinces", T("Trouver de l'aide", "Find help")), ("articles", "Articles"), ("tools", T("Outils cliniques", "Clinical tools")), ("about", T("À propos", "About")), ("contact", "Contact"), ("privacy", T("Confidentialité", "Privacy"))])]
     for p in PROVINCES:
         q = prov(p["slug"])
         groups.append((q["name"], [("province:" + q["key"], q["name"])] + [(f"city:{q['key']}:{c['slug']}", cname(c)) for c in CITIES[q["key"]]]))
     groups.append((T("Thérapie à long terme au Québec", "Long-term therapy in Quebec"), [("qc-therapy", T("Carte de tous les centres", "Map of all centres"))] + [("qc-region:" + rs, r) for rs, r in REG.items()]))
+    groups.append((T("Organismes", "Organizations"), [("portage", "Portage")]))
     groups.append(("Articles", [("article:" + a["slug"], art(a["slug"])["title"]) for a in ARTICLES]))
     groups.append((T("Outils cliniques", "Clinical tools"), [("tool:diazepam", T("Équivalence diazépam", "Diazepam equivalence")), ("tool:mme", T("Équivalence morphine (MME)", "Morphine equivalence (MME)")),
                    ("tool:drinks", T("Verres standard", "Standard drinks")), ("tool:timelines", T("Délais de sevrage", "Withdrawal timelines"))]
@@ -1415,7 +1477,7 @@ def redirect(old, new):
 
 
 # ---------- build ----------
-GENERATED = ["provinces", "articles", "outils", "en", "a-propos", "contact", "confidentialite", "plan-du-site",
+GENERATED = ["provinces", "articles", "outils", "en", "a-propos", "contact", "confidentialite", "plan-du-site", "portage",
              "tools", "scales", "calculators", "substances", "about", "privacy", "sitemap", os.path.join("assets", "img")]
 for d in GENERATED:
     shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
@@ -1435,7 +1497,7 @@ for L in ("fr", "en"):
     therapy_page(); [region_page(rs) for rs in REG]
     articles_index(); [article_page(a["slug"], i) for i, a in enumerate(ARTICLES)]
     tools_hub(); [scale_page(s) for s in C["scales"]]; equiv_page("diazepam"); equiv_page("mme"); drinks_page(); timelines_page()
-    about(); contact(); privacy(); sitemap_page()
+    about(); contact(); privacy(); portage_page(); sitemap_page()
 notfound()
 
 # old English URLs from the first version of the site
