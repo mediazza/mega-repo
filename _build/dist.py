@@ -4,7 +4,8 @@ import os, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
-SKIP = {".git", ".github", "_build", "dist", "README.md", "CNAME", ".gitignore", "__pycache__", "wrangler.jsonc"}
+SKIP = {".git", ".github", "_build", "dist", "README.md", "CNAME", ".gitignore", "__pycache__", "wrangler.jsonc",
+        ".claude", "design-md", "node_modules", "package.json", "package-lock.json"}  # dev tooling, never published
 HEADERS = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
