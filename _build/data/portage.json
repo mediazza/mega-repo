@@ -1,0 +1,164 @@
+[
+ {
+  "id": "cassidy-lake",
+  "kind": "youth",
+  "prov": "new-brunswick",
+  "city": "saint-john",
+  "name": "Portage Atlantic – Adolescent and Young Adult Centre (Cassidy Lake)",
+  "fr": "Portage Atlantique – Centre pour adolescents et jeunes adultes (Cassidy Lake)",
+  "note": [
+   "Free, bilingual residential addiction treatment for youth aged 14 to 21 from all four Atlantic provinces, including on-site education and family support.",
+   "Programme gratuit et bilingue de réadaptation résidentielle en dépendance pour les jeunes de 14 à 21 ans des quatre provinces de l’Atlantique, comprenant une école sur place et du soutien aux familles."
+  ],
+  "addr": [
+   "1275 Route 865, Cassidy Lake, NB E4E 5Y6",
+   "1275, route 865, Cassidy Lake (Nouveau-Brunswick) E4E 5Y6"
+  ],
+  "phone": "506-839-1200",
+  "ext": "",
+  "url": "https://portage.ca/en/atlantic/adolescent-program/",
+  "url_fr": "https://portage.ca/fr/atlantique/programme-pour-adolescents-et-jeunes-adultes-en-atlantique/"
+ },
+ {
+  "id": "moncton",
+  "kind": "community",
+  "prov": "new-brunswick",
+  "city": "moncton",
+  "name": "Portage Atlantic – Moncton Community Care Program",
+  "fr": "Portage Atlantique – Programme de soutien communautaire de Moncton",
+  "note": [
+   "Free, bilingual community-based addiction support for youth aged 14 to 21 and their families, including early intervention, individual support and referrals.",
+   "Services gratuits et bilingues de soutien communautaire en dépendance pour les jeunes de 14 à 21 ans et leurs familles, comprenant de l’intervention précoce, du soutien individuel et de l’orientation vers les ressources appropriées."
+  ],
+  "addr": [
+   "22 Church Street, Moncton, NB E1C 0P7",
+   "22, rue Church, Moncton (Nouveau-Brunswick) E1C 0P7"
+  ],
+  "phone": "506-383-7328",
+  "ext": "",
+  "url": "https://portage.ca/en/atlantic/portage-atlantic-moncton-community-care-program/",
+  "url_fr": "https://portage.ca/fr/atlantique/programme-soutien-communautaire-moncton-portage-atlantique/"
+ },
+ {
+  "id": "laurentians-youth",
+  "kind": "youth",
+  "prov": "quebec",
+  "city": "laval",
+  "name": "Portage – Adolescent and Young Adult Centre (Laurentians)",
+  "fr": "Portage – Centre pour adolescents et jeunes adultes (Laurentides)",
+  "note": [
+   "Free, bilingual residential addiction treatment for youth aged 14 to 21, including on-site education and family support.",
+   "Programme gratuit et bilingue de réadaptation résidentielle en dépendance pour les jeunes de 14 à 21 ans, comprenant une école sur place et du soutien aux familles."
+  ],
+  "addr": [
+   "1790, chemin du lac Écho, Prévost, QC J0R 1T0",
+   "1790, chemin du lac Écho, Prévost (Québec) J0R 1T0"
+  ],
+  "phone": "450-224-2944",
+  "ext": "6162",
+  "url": "https://portage.ca/en/quebec/french-adolescent-program-west/",
+  "url_fr": "https://portage.ca/fr/quebec/programme-adolescents-francais-ouest/"
+ },
+ {
+  "id": "quebec-region-youth",
+  "kind": "youth",
+  "prov": "quebec",
+  "city": "quebec-city",
+  "name": "Portage – Adolescent and Young Adult Centre (Quebec City Region)",
+  "fr": "Portage – Centre pour adolescents et jeunes adultes (région de Québec)",
+  "note": [
+   "Free residential addiction treatment for French-speaking youth aged 14 to 21, including on-site education and family support.",
+   "Programme gratuit de réadaptation résidentielle en dépendance pour les jeunes francophones de 14 à 21 ans, comprenant une école sur place et du soutien aux familles."
+  ],
+  "addr": [
+   "244, chemin de la Montagne, Saint-Malachie, QC G0R 3N0",
+   "244, chemin de la Montagne, Saint-Malachie (Québec) G0R 3N0"
+  ],
+  "phone": "418-642-2472",
+  "ext": "",
+  "url": "https://portage.ca/en/quebec/french-adolescent-program-east/",
+  "url_fr": "https://portage.ca/fr/quebec/programme-adolescents-francais-est/"
+ },
+ {
+  "id": "laurentians-adult",
+  "kind": "adult",
+  "prov": "quebec",
+  "city": "laval",
+  "name": "Portage – Adult Residential Treatment Centre (Laurentians)",
+  "fr": "Portage – Centre résidentiel pour adultes (Laurentides)",
+  "note": [
+   "Free, bilingual residential addiction treatment for adults, offering a structured therapeutic community and support for long-term recovery.",
+   "Programme gratuit et bilingue de réadaptation résidentielle en dépendance pour les adultes, offrant un environnement thérapeutique structuré et un accompagnement vers un rétablissement durable."
+  ],
+  "addr": [
+   "1790, chemin du lac Écho, Prévost, QC J0R 1T0",
+   "1790, chemin du lac Écho, Prévost (Québec) J0R 1T0"
+  ],
+  "phone": "450-224-2944",
+  "ext": "",
+  "url": "https://portage.ca/en/quebec/adult-program/",
+  "url_fr": "https://portage.ca/fr/quebec/programme-adultes/"
+ },
+ {
+  "id": "quebec-city-day",
+  "kind": "adult",
+  "prov": "quebec",
+  "city": "quebec-city",
+  "name": "Portage – Adult Day Centre (Quebec City)",
+  "fr": "Portage – Centre de jour pour adultes (Québec)",
+  "note": [
+   "Free, French-language outpatient addiction treatment for adults, including group therapy, personal development and social reintegration support.",
+   "Programme gratuit de réadaptation en dépendance pour les adultes francophones, comprenant des thérapies de groupe, du développement personnel et du soutien à la réinsertion sociale."
+  ],
+  "addr": [
+   "150, rue Saint-Joseph Est, Québec, QC G1K 3A7",
+   "150, rue Saint-Joseph Est, Québec (Québec) G1K 3A7"
+  ],
+  "phone": "418-524-0320",
+  "ext": "",
+  "url": "https://portage.ca/en/quebec/adult-day-centre-program/",
+  "url_fr": "https://portage.ca/fr/quebec/centre-jour-adultes/"
+ },
+ {
+  "id": "mother-child",
+  "kind": "mother",
+  "prov": "quebec",
+  "city": "montreal",
+  "name": "Portage – Mother & Child Centre (Montreal)",
+  "fr": "Portage – Centre Mère-enfant (Montréal)",
+  "note": [
+   "Free, bilingual residential addiction treatment for pregnant women and mothers with children aged 0 to 5, allowing mothers to receive treatment while staying with their children.",
+   "Programme gratuit et bilingue de réadaptation résidentielle en dépendance pour les femmes enceintes et les mères d’enfants de 0 à 5 ans, leur permettant de suivre une thérapie tout en demeurant avec leurs enfants."
+  ],
+  "addr": null,
+  "place": [
+   "Montreal, QC (confidential address)",
+   "Montréal (Québec), adresse confidentielle"
+  ],
+  "phone": "514-935-3152",
+  "ext": "",
+  "url": "https://portage.ca/en/quebec/mother-child-program/",
+  "url_fr": "https://portage.ca/fr/quebec/mere-enfant/"
+ },
+ {
+  "id": "mental-health",
+  "kind": "mental",
+  "prov": "quebec",
+  "city": "montreal",
+  "name": "Portage – Mental Health and Addiction Centre (schizophrenia and related disorders) (Montreal)",
+  "fr": "Portage – Centre en santé mentale et dépendance (schizophrénie et troubles apparentés) (Montréal)",
+  "note": [
+   "Free, bilingual residential treatment for adults experiencing both substance use disorders and mental health conditions, primarily schizophrenia and related disorders.",
+   "Programme gratuit et bilingue de réadaptation résidentielle pour les adultes vivant avec un trouble lié à l’usage de substances et un trouble de santé mentale, principalement la schizophrénie et les troubles apparentés."
+  ],
+  "addr": null,
+  "place": [
+   "Montreal, QC (confidential address)",
+   "Montréal (Québec), adresse confidentielle"
+  ],
+  "phone": "514-935-3431",
+  "ext": "",
+  "url": "https://portage.ca/en/quebec/mental-health-and-addiction/",
+  "url_fr": "https://portage.ca/fr/quebec/sante-mentale-et-dependance/"
+ }
+]

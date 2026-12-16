@@ -1,0 +1,3942 @@
+{
+ "alcohol": [
+  {
+   "id": "beer",
+   "label": {
+    "en": "Beer (5%)",
+    "fr": "Bière (5%)"
+   },
+   "formats": [
+    {
+     "id": "beer-small",
+     "units": 1,
+     "label": {
+      "en": "Small (341 ml)",
+      "fr": "Petite (341 ml)"
+     }
+    },
+    {
+     "id": "beer-large",
+     "units": 2,
+     "label": {
+      "en": "Large (625 ml)",
+      "fr": "Grande (625 ml)"
+     }
+    },
+    {
+     "id": "beer-king",
+     "units": 2,
+     "label": {
+      "en": "King Can (750 ml)",
+      "fr": "King Can (750 ml)"
+     }
+    },
+    {
+     "id": "beer-king10",
+     "units": 4,
+     "label": {
+      "en": "King Can 10% (750 ml)",
+      "fr": "King Can 10% (750 ml)"
+     }
+    },
+    {
+     "id": "beer-boss",
+     "units": 3,
+     "label": {
+      "en": "Boss (950 ml)",
+      "fr": "Boss (950 ml)"
+     }
+    },
+    {
+     "id": "beer-maxbull",
+     "units": 3.5,
+     "label": {
+      "en": "Max Bull (1.18 L)",
+      "fr": "Max Bull (1.18 L)"
+     }
+    },
+    {
+     "id": "beer-pitcher",
+     "units": 5,
+     "label": {
+      "en": "Pitcher",
+      "fr": "Pichet"
+     }
+    },
+    {
+     "id": "beer-keg",
+     "units": 15,
+     "label": {
+      "en": "Mini keg (5 L)",
+      "fr": "Fût (5 L)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "spirits",
+   "label": {
+    "en": "Spirits (40%)",
+    "fr": "Spiritueux (40%)"
+   },
+   "formats": [
+    {
+     "id": "spirits-shot",
+     "units": 1,
+     "label": {
+      "en": "1½ oz shot (43 ml)",
+      "fr": "1½ once (43 ml)"
+     }
+    },
+    {
+     "id": "spirits-mickey",
+     "units": 9,
+     "label": {
+      "en": "Mickey 13 oz (375 ml)",
+      "fr": "Mickey 13 oz (375 ml)"
+     }
+    },
+    {
+     "id": "spirits-26",
+     "units": 18,
+     "label": {
+      "en": "26 oz (750 ml)",
+      "fr": "26 onces (750 ml)"
+     }
+    },
+    {
+     "id": "spirits-40",
+     "units": 27,
+     "label": {
+      "en": "40 oz (1.14 L)",
+      "fr": "40 onces (1.14 L)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wine",
+   "label": {
+    "en": "Wine (13%)",
+    "fr": "Vin (13%)"
+   },
+   "formats": [
+    {
+     "id": "wine-glass",
+     "units": 1,
+     "label": {
+      "en": "Glass (131 ml)",
+      "fr": "Verre (131 ml)"
+     }
+    },
+    {
+     "id": "wine-half",
+     "units": 4,
+     "label": {
+      "en": "Half litre",
+      "fr": "Demi-litre"
+     }
+    },
+    {
+     "id": "wine-750",
+     "units": 6,
+     "label": {
+      "en": "Bottle (750 ml)",
+      "fr": "Bouteille (750 ml)"
+     }
+    },
+    {
+     "id": "wine-1l",
+     "units": 8,
+     "label": {
+      "en": "Bottle (1 L)",
+      "fr": "Bouteille (1 L)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "label": {
+    "en": "Other",
+    "fr": "Autres"
+   },
+   "formats": [
+    {
+     "id": "other-fort-glass",
+     "units": 1,
+     "label": {
+      "en": "Fortified wine glass (75 ml)",
+      "fr": "Verre fortifié (75 ml)"
+     }
+    },
+    {
+     "id": "other-fort-bottle",
+     "units": 10,
+     "label": {
+      "en": "Fortified wine bottle",
+      "fr": "Bouteille fortifiée"
+     }
+    },
+    {
+     "id": "other-listerine-60",
+     "units": 1,
+     "label": {
+      "en": "Listerine (60 ml)",
+      "fr": "Listerine (60 ml)"
+     }
+    },
+    {
+     "id": "other-listerine-500",
+     "units": 8,
+     "label": {
+      "en": "Listerine (500 ml)",
+      "fr": "Listerine (500 ml)"
+     }
+    },
+    {
+     "id": "other-aqua-30",
+     "units": 1,
+     "label": {
+      "en": "Aqua Velva (30 ml)",
+      "fr": "Aqua Velva (30 ml)"
+     }
+    },
+    {
+     "id": "other-aqua-100",
+     "units": 3.5,
+     "label": {
+      "en": "Aqua Velva (100 ml)",
+      "fr": "Aqua Velva (100 ml)"
+     }
+    }
+   ]
+  }
+ ],
+ "drugs": [
+  {
+   "id": "cocaine",
+   "name": {
+    "en": "Cocaine",
+    "fr": "Cocaïne"
+   },
+   "timeline": {
+    "onset": {
+     "en": "The crash starts within a few hours of the last use.",
+     "fr": "Le crash commence dans les quelques heures suivant la dernière consommation."
+    },
+    "peak": {
+     "en": "Days 1–3 — worst fatigue, low mood and cravings.",
+     "fr": "Jours 1 à 3 — fatigue, humeur basse et envies de consommer au plus fort."
+    },
+    "duration": {
+     "en": "Most symptoms settle in 1–2 weeks; cravings can recur for months.",
+     "fr": "La plupart des symptômes se résorbent en 1 à 2 semaines; les envies peuvent revenir pendant des mois."
+    }
+   },
+   "drugClass": {
+    "en": "Stimulant",
+    "fr": "Stimulant"
+   },
+   "risk": {
+    "en": "High cardiovascular risk.",
+    "fr": "Risque cardiovasculaire élevé."
+   },
+   "subTypes": [
+    {
+     "id": "powder",
+     "label": {
+      "en": "Powder",
+      "fr": "Poudre"
+     }
+    },
+    {
+     "id": "crack",
+     "label": {
+      "en": "Crack",
+      "fr": "Crack"
+     }
+    },
+    {
+     "id": "freebase",
+     "label": {
+      "en": "Freebase",
+      "fr": "Freebase"
+     }
+    }
+   ],
+   "effects": {
+    "en": [
+     "Euphoria, energy and confidence surge",
+     "Dilated pupils, racing heart, high blood pressure",
+     "Chest pain or palpitations are possible",
+     "Crash with fatigue and low mood once it wears off"
+    ],
+    "fr": [
+     "Euphorie, regain d'énergie et de confiance",
+     "Pupilles dilatées, cœur qui s'emballe, tension artérielle élevée",
+     "Douleur thoracique ou palpitations possibles",
+     "Crash avec fatigue et humeur basse quand l'effet retombe"
+    ]
+   },
+   "withdrawal": {
+    "en": "No dangerous physical withdrawal, but a heavy crash: exhaustion, increased appetite, vivid dreams, depression and strong cravings. Mood can drop sharply during the crash.",
+    "fr": "Aucun sevrage physique dangereux, mais un crash lourd : épuisement, appétit augmenté, rêves intenses, dépression et fortes envies de consommer. L'humeur peut chuter brusquement pendant le crash."
+   },
+   "watchFor": {
+    "en": [
+     "Ask about chest pain — cocaine chest pain can be a heart attack",
+     "Monitor heart rate, blood pressure and temperature",
+     "Agitation: keep a calm, low-stimulation space",
+     "Watch mood closely during the crash — suicide risk rises"
+    ],
+    "fr": [
+     "Demander s'il y a une douleur thoracique — elle peut signaler un infarctus",
+     "Surveiller le pouls, la tension artérielle et la température",
+     "Agitation : garder un environnement calme, peu stimulant",
+     "Surveiller l'humeur pendant le crash — le risque suicidaire augmente"
+    ]
+   }
+  },
+  {
+   "id": "cannabis",
+   "name": {
+    "en": "Cannabis",
+    "fr": "Cannabis"
+   },
+   "timeline": {
+    "onset": {
+     "en": "24–72 hours after stopping daily use.",
+     "fr": "24 à 72 heures après l'arrêt d'un usage quotidien."
+    },
+    "peak": {
+     "en": "Days 2–6 — irritability, poor sleep and low appetite are strongest.",
+     "fr": "Jours 2 à 6 — irritabilité, mauvais sommeil et perte d'appétit au plus fort."
+    },
+    "duration": {
+     "en": "1–2 weeks; sleep problems can linger up to a month.",
+     "fr": "1 à 2 semaines; les troubles du sommeil peuvent persister jusqu'à un mois."
+    }
+   },
+   "drugClass": {
+    "en": "Cannabinoid",
+    "fr": "Cannabinoïde"
+   },
+   "risk": {
+    "en": "Varied use (recreational / medical).",
+    "fr": "Usage varié (récréatif/méd.)."
+   },
+   "subTypes": [
+    {
+     "id": "pot",
+     "label": {
+      "en": "Pot",
+      "fr": "Pot"
+     }
+    },
+    {
+     "id": "hash",
+     "label": {
+      "en": "Hash",
+      "fr": "Hash"
+     }
+    },
+    {
+     "id": "oil",
+     "label": {
+      "en": "Oil",
+      "fr": "Huile"
+     }
+    },
+    {
+     "id": "wax",
+     "label": {
+      "en": "Wax",
+      "fr": "Wax"
+     }
+    },
+    {
+     "id": "vape",
+     "label": {
+      "en": "Vape",
+      "fr": "Vape"
+     }
+    }
+   ],
+   "effects": {
+    "en": [
+     "Relaxation, altered perception, red eyes, dry mouth",
+     "Increased appetite and heart rate",
+     "Anxiety or paranoia, especially with strong products",
+     "Impaired memory and coordination"
+    ],
+    "fr": [
+     "Détente, perception altérée, yeux rouges, bouche sèche",
+     "Appétit et pouls augmentés",
+     "Anxiété ou paranoïa, surtout avec les produits forts",
+     "Mémoire et coordination altérées"
+    ]
+   },
+   "withdrawal": {
+    "en": "Mild but real after heavy daily use: irritability, poor sleep, vivid dreams, low appetite and restlessness for 1–2 weeks. Not medically dangerous.",
+    "fr": "Léger mais réel après un usage quotidien important : irritabilité, sommeil perturbé, rêves intenses, baisse d'appétit et agitation pendant 1 à 2 semaines. Pas dangereux médicalement."
+   },
+   "watchFor": {
+    "en": [
+     "Screen for psychosis symptoms in vulnerable users",
+     "Repeated vomiting may be cannabinoid hyperemesis syndrome",
+     "Note edible use — effects are delayed and last much longer"
+    ],
+    "fr": [
+     "Dépister les symptômes psychotiques chez les personnes vulnérables",
+     "Des vomissements répétés peuvent être un syndrome d'hyperémèse cannabinoïde",
+     "Noter l'usage de comestibles — effets retardés et beaucoup plus longs"
+    ]
+   }
+  },
+  {
+   "id": "hallucinogens",
+   "name": {
+    "en": "Hallucinogens",
+    "fr": "Hallucinogènes"
+   },
+   "timeline": {
+    "onset": {
+     "en": "No classic physical withdrawal; the MDMA comedown starts within hours of use.",
+     "fr": "Aucun sevrage physique classique; la descente de MDMA commence dans les heures suivant la consommation."
+    },
+    "peak": {
+     "en": "1–2 days after MDMA — low mood and fatigue are strongest.",
+     "fr": "1 à 2 jours après la MDMA — humeur basse et fatigue au plus fort."
+    },
+    "duration": {
+     "en": "A few days; no dangerous physical withdrawal.",
+     "fr": "Quelques jours; aucun sevrage physique dangereux."
+    }
+   },
+   "drugClass": {
+    "en": "Hallucinogen / dissociative",
+    "fr": "Hallucinogène / dissociatif"
+   },
+   "risk": {
+    "en": "Risk of mental disorganization.",
+    "fr": "Risque désorganisation mentale."
+   },
+   "subTypes": [
+    {
+     "id": "lsd",
+     "label": {
+      "en": "LSD (Acid)",
+      "fr": "LSD (Acide)"
+     }
+    },
+    {
+     "id": "mdma",
+     "label": {
+      "en": "MDMA (Ecstasy)",
+      "fr": "MDMA (Ecstasy)"
+     }
+    },
+    {
+     "id": "ketamine",
+     "label": {
+      "en": "Ketamine",
+      "fr": "Kétamine"
+     }
+    },
+    {
+     "id": "mushrooms",
+     "label": {
+      "en": "Mushrooms",
+      "fr": "Champignons (Mush)"
+     }
+    }
+   ],
+   "effects": {
+    "en": [
+     "Hallucinations and a distorted sense of time and self",
+     "MDMA: overheating, jaw clenching, dehydration or over-hydration",
+     "Ketamine: dissociation, numbness, the “K-hole”",
+     "Panic reactions (“bad trips”)"
+    ],
+    "fr": [
+     "Hallucinations et perception déformée du temps et de soi",
+     "MDMA : surchauffe, serrement de mâchoires, déshydratation ou surhydratation",
+     "Kétamine : dissociation, engourdissement, le « K-hole »",
+     "Réactions de panique (« bad trips »)"
+    ]
+   },
+   "withdrawal": {
+    "en": "No classic physical withdrawal. The MDMA comedown brings low mood and fatigue for days; frequent ketamine use damages the bladder and memory.",
+    "fr": "Aucun sevrage physique classique. La descente de MDMA amène une humeur basse et de la fatigue pendant quelques jours; la kétamine fréquente abîme la vessie et la mémoire."
+   },
+   "watchFor": {
+    "en": [
+     "MDMA: check temperature and hydration — overheating is the main danger",
+     "Stay with a panicking user and reassure them; a quiet room helps",
+     "Ketamine: ask about urinary pain or frequency"
+    ],
+    "fr": [
+     "MDMA : vérifier la température et l'hydratation — la surchauffe est le danger principal",
+     "Rester auprès d'une personne en panique et la rassurer; une pièce calme aide",
+     "Kétamine : demander s'il y a douleur ou fréquence urinaire"
+    ]
+   }
+  },
+  {
+   "id": "amphetamines",
+   "name": {
+    "en": "Amphetamines",
+    "fr": "Amphétamines"
+   },
+   "timeline": {
+    "onset": {
+     "en": "The crash starts within 24 hours of the last use.",
+     "fr": "Le crash commence dans les 24 heures suivant la dernière consommation."
+    },
+    "peak": {
+     "en": "Days 2–3 (up to 7–10 days after heavy methamphetamine use).",
+     "fr": "Jours 2 à 3 (jusqu'à 7 à 10 jours après un usage important de méthamphétamine)."
+    },
+    "duration": {
+     "en": "Acute phase 1–2 weeks; sleep and mood can take weeks to normalize.",
+     "fr": "Phase aiguë de 1 à 2 semaines; le sommeil et l'humeur peuvent prendre des semaines à se normaliser."
+    }
+   },
+   "drugClass": {
+    "en": "Stimulant",
+    "fr": "Stimulant"
+   },
+   "risk": {
+    "en": "Severe agitation and insomnia.",
+    "fr": "Agitation et insomnies sévères."
+   },
+   "subTypes": [
+    {
+     "id": "speed",
+     "label": {
+      "en": "Speed",
+      "fr": "Speed"
+     }
+    },
+    {
+     "id": "crystal",
+     "label": {
+      "en": "Crystal Meth",
+      "fr": "Crystal Meth"
+     }
+    },
+    {
+     "id": "rx",
+     "label": {
+      "en": "Rx (Adderall)",
+      "fr": "Rx (Adderall)"
+     }
+    }
+   ],
+   "effects": {
+    "en": [
+     "Wakefulness for long periods, no appetite",
+     "Fast heart rate, high blood pressure, overheating",
+     "Repetitive behaviours, jaw grinding, skin picking",
+     "Paranoia or psychosis after binges"
+    ],
+    "fr": [
+     "Éveil prolongé, perte d'appétit",
+     "Pouls rapide, tension élevée, surchauffe",
+     "Comportements répétitifs, grincement de mâchoires, excoriation de la peau",
+     "Paranoïa ou psychose après les binges"
+    ]
+   },
+   "withdrawal": {
+    "en": "Crash after a binge: sleeping for a day or more, then low mood, anxiety, strong cravings — and sometimes a psychosis that lingers. Monitor mood and sleep.",
+    "fr": "Crash après un binge : sommeil d'un jour ou plus, puis humeur basse, anxiété, fortes envies — et parfois une psychose qui persiste. Surveiller l'humeur et le sommeil."
+   },
+   "watchFor": {
+    "en": [
+     "Monitor temperature, heart rate and blood pressure",
+     "Watch for muscle breakdown: dark urine, muscle pain",
+     "De-escalate agitation; avoid overwhelming stimulation",
+     "Encourage food, fluids and rest once the crash starts"
+    ],
+    "fr": [
+     "Surveiller la température, le pouls et la tension",
+     "Surveiller la destruction musculaire : urine foncée, douleurs musculaires",
+     "Désamorcer l'agitation; éviter la surstimulation",
+     "Encourager nourriture, liquides et repos quand le crash commence"
+    ]
+   }
+  },
+  {
+   "id": "inhalants",
+   "name": {
+    "en": "Inhalants",
+    "fr": "Inhalants"
+   },
+   "timeline": {
+    "onset": {
+     "en": "Within hours to a day in heavy daily use; many users have no withdrawal at all.",
+     "fr": "Dans les heures à un jour lors d'un usage quotidien important; beaucoup d'usagers n'ont aucun sevrage."
+    },
+    "peak": {
+     "en": "Days 2–5, when withdrawal occurs.",
+     "fr": "Jours 2 à 5, lorsque le sevrage survient."
+    },
+    "duration": {
+     "en": "About a week; resembles a mild alcohol withdrawal.",
+     "fr": "Environ une semaine; ressemble à un sevrage d'alcool léger."
+    }
+   },
+   "drugClass": {
+    "en": "Volatile solvents",
+    "fr": "Solvants volatils"
+   },
+   "risk": {
+    "en": "Neurological damage.",
+    "fr": "Dommages neurologiques."
+   },
+   "subTypes": [
+    {
+     "id": "poppers",
+     "label": {
+      "en": "Poppers",
+      "fr": "Poppers"
+     }
+    },
+    {
+     "id": "glue",
+     "label": {
+      "en": "Glue",
+      "fr": "Colle"
+     }
+    },
+    {
+     "id": "solvents",
+     "label": {
+      "en": "Solvents",
+      "fr": "Solvants"
+     }
+    }
+   ],
+   "effects": {
+    "en": [
+     "Quick, short high similar to alcohol intoxication",
+     "Slurred speech, dizziness, poor coordination",
+     "Chemical smell on the breath, stains around the mouth or nose",
+     "Effects fade within minutes, prompting repeated use"
+    ],
+    "fr": [
+     "Effet rapide et court, semblable à l'intoxication alcoolique",
+     "Élocution pâteuse, étourdissements, mauvaise coordination",
+     "Odeur chimique à l'haleine, taches autour de la bouche ou du nez",
+     "L'effet disparaît en quelques minutes, ce qui pousse à répéter"
+    ]
+   },
+   "withdrawal": {
+    "en": "Heavy chronic use can cause a withdrawal similar to alcohol (tremors, irritability, nausea). Long-term use damages the brain, liver, kidneys and nerves.",
+    "fr": "Un usage chronique important peut causer un sevrage semblable à celui de l'alcool (tremblements, irritabilité, nausées). À long terme, dommages au cerveau, au foie, aux reins et aux nerfs."
+   },
+   "watchFor": {
+    "en": [
+     "“Sudden sniffing death”: the heart can stop without warning, even on first use",
+     "Do not startle or chase an intoxicated user — the adrenaline surge raises the risk",
+     "Check for burns around the mouth and frostbite from aerosols"
+    ],
+    "fr": [
+     "« Mort subite par inhalation » : le cœur peut s'arrêter sans avertissement, même à la première utilisation",
+     "Ne pas surprendre ni poursuivre une personne intoxiquée — la poussée d'adrénaline augmente le risque",
+     "Vérifier les brûlures autour de la bouche et les engelures causées par les aérosols"
+    ]
+   }
+  },
+  {
+   "id": "ghb",
+   "name": {
+    "en": "GHB",
+    "fr": "GHB"
+   },
+   "timeline": {
+    "onset": {
+     "en": "1–6 hours after the last dose in daily users.",
+     "fr": "1 à 6 heures après la dernière dose chez les usagers quotidiens."
+    },
+    "peak": {
+     "en": "Days 1–3 — the most dangerous period.",
+     "fr": "Jours 1 à 3 — la période la plus dangereuse."
+    },
+    "duration": {
+     "en": "5–15 days; needs medical management — never stop abruptly without supervision.",
+     "fr": "5 à 15 jours; exige une prise en charge médicale — ne jamais arrêter brusquement sans supervision."
+    }
+   },
+   "drugClass": {
+    "en": "Depressant",
+    "fr": "Dépresseur"
+   },
+   "risk": {
+    "en": "Life-threatening withdrawal if used daily.",
+    "fr": "Risque sevrage vital si quotidien."
+   },
+   "subTypes": [
+    {
+     "id": "liquid",
+     "label": {
+      "en": "G (Liquid)",
+      "fr": "G (Liquide)"
+     }
+    },
+    {
+     "id": "powder",
+     "label": {
+      "en": "Powder",
+      "fr": "Poudre"
+     }
+    }
+   ],
+   "effects": {
+    "en": [
+     "Euphoria and disinhibition at low doses",
+     "Drowsiness, slurred speech, slowed breathing",
+     "Very narrow margin: a small extra dose can cause coma (“G-ing out”)",
+     "Often dosed in millilitres — easy to overdose"
+    ],
+    "fr": [
+     "Euphorie et désinhibition à faible dose",
+     "Somnolence, élocution pâteuse, respiration ralentie",
+     "Marge très étroite : un petit surplus de dose peut causer un coma (« G-ing out »)",
+     "Souvent dosé en millilitres — facile à surdoser"
+    ]
+   },
+   "withdrawal": {
+    "en": "Daily use causes a dangerous withdrawal, like severe alcohol or benzo withdrawal: tremors, sweating, racing heart, hallucinations, seizures and delirium. It starts within hours of the last dose and needs medical management — never stop abruptly without supervision.",
+    "fr": "L'usage quotidien cause un sevrage dangereux, comme un sevrage sévère d'alcool ou de benzodiazépines : tremblements, sudation, cœur qui s'emballe, hallucinations, convulsions et délire. Il débute dans les heures suivant la dernière dose et exige une prise en charge médicale — ne jamais arrêter brusquement sans supervision."
+   },
+   "watchFor": {
+    "en": [
+     "Ask the exact dosing pattern — round-the-clock use means high withdrawal risk",
+     "Monitor breathing and level of consciousness",
+     "Flag daily GHB use to the physician immediately"
+    ],
+    "fr": [
+     "Demander le schéma exact de dosage — un usage en continu signifie un risque de sevrage élevé",
+     "Surveiller la respiration et le niveau de conscience",
+     "Signaler immédiatement l'usage quotidien de GHB au médecin"
+    ]
+   }
+  },
+  {
+   "id": "pcp",
+   "name": {
+    "en": "PCP",
+    "fr": "PCP"
+   },
+   "timeline": {
+    "onset": {
+     "en": "No established physical withdrawal timeline.",
+     "fr": "Aucun calendrier de sevrage physique établi."
+    },
+    "peak": {
+     "en": "Cravings, anxiety and low mood are strongest in the first days after stopping.",
+     "fr": "Les envies de consommer, l'anxiété et l'humeur basse sont au plus fort dans les premiers jours après l'arrêt."
+    },
+    "duration": {
+     "en": "Days to weeks for mood and memory effects with regular use.",
+     "fr": "Des jours à des semaines pour les effets sur l'humeur et la mémoire avec un usage régulier."
+    }
+   },
+   "drugClass": {
+    "en": "Dissociative",
+    "fr": "Dissociatif"
+   },
+   "risk": {
+    "en": "Severe behaviour disturbances.",
+    "fr": "Troubles graves du comportement."
+   },
+   "subTypes": [
+    {
+     "id": "powder",
+     "label": {
+      "en": "Powder",
+      "fr": "Poudre"
+     }
+    },
+    {
+     "id": "dipped",
+     "label": {
+      "en": "Dipped cigarette",
+      "fr": "Cigarette trempée"
+     }
+    }
+   ],
+   "effects": {
+    "en": [
+     "Feeling detached from the body, numbness to pain",
+     "Blank stare, rapid eye movements (nystagmus)",
+     "Agitation, aggression, bizarre behaviour",
+     "High blood pressure, overheating, muscle rigidity"
+    ],
+    "fr": [
+     "Sensation de détachement du corps, insensibilité à la douleur",
+     "Regard vide, mouvements oculaires rapides (nystagmus)",
+     "Agitation, agressivité, comportements bizarres",
+     "Tension élevée, surchauffe, rigidité musculaire"
+    ]
+   },
+   "withdrawal": {
+    "en": "No well-defined physical withdrawal; cravings, depression, anxiety and memory problems are common with regular use.",
+    "fr": "Aucun sevrage physique bien défini; envies de consommer, dépression, anxiété et problèmes de mémoire sont fréquents avec un usage régulier."
+   },
+   "watchFor": {
+    "en": [
+     "Safety first: the user may not feel pain and can be very strong",
+     "Monitor temperature and watch for muscle breakdown (dark urine)",
+     "Low-stimulation room, minimal staff, avoid sudden approaches"
+    ],
+    "fr": [
+     "Sécurité d'abord : la personne peut ne pas ressentir la douleur et être très forte",
+     "Surveiller la température et la destruction musculaire (urine foncée)",
+     "Pièce peu stimulante, personnel minimal, éviter les approches soudaines"
+    ]
+   }
+  }
+ ],
+ "scales": [
+  {
+   "id": "ciwa-ar",
+   "name": {
+    "en": "CIWA-Ar — Clinical Institute Withdrawal Assessment for Alcohol, revised",
+    "fr": "CIWA-Ar — Échelle d'évaluation du sevrage d'alcool (Clinical Institute, révisée)"
+   },
+   "short": {
+    "en": "CIWA-Ar",
+    "fr": "CIWA-Ar"
+   },
+   "description": {
+    "en": "The standard 10-item bedside scale for alcohol withdrawal severity. Nine items are scored 0–7 and orientation 0–4.",
+    "fr": "L'échelle standard en 10 items pour la sévérité du sevrage d'alcool, au chevet. Neuf items sont cotés de 0 à 7 et l'orientation de 0 à 4."
+   },
+   "howTo": {
+    "en": "Ask the question shown with each item and observe the patient. Score every item, then add them up — total 0 to 67. Re-score at the frequency given for the band.",
+    "fr": "Posez la question indiquée pour chaque item et observez la personne. Cotez chaque item, puis additionnez — total de 0 à 67. Refaites l'évaluation à la fréquence indiquée pour le niveau atteint."
+   },
+   "input": "rows",
+   "options": [],
+   "items": [
+    {
+     "id": "nausea",
+     "label": {
+      "en": "Nausea and vomiting",
+      "fr": "Nausées et vomissements"
+     },
+     "hint": {
+      "en": "Ask: “Do you feel sick to your stomach? Have you vomited?”",
+      "fr": "Demander : « Avez-vous mal au cœur? Avez-vous vomi? »"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No nausea and no vomiting",
+        "fr": "Aucune nausée, aucun vomissement"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Mild nausea, no vomiting",
+        "fr": "Nausée légère, sans vomissement"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Mild-to-moderate nausea, no vomiting",
+        "fr": "Nausée légère à modérée, sans vomissement"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Moderate nausea, no vomiting",
+        "fr": "Nausée modérée, sans vomissement"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Intermittent nausea with dry heaves",
+        "fr": "Nausées intermittentes avec haut-le-cœur"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Frequent nausea with dry heaves",
+        "fr": "Nausées fréquentes avec haut-le-cœur"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Near-constant nausea with dry heaves, occasional vomiting",
+        "fr": "Nausées presque constantes avec haut-le-cœur, vomissements occasionnels"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Constant nausea, frequent dry heaves and vomiting",
+        "fr": "Nausées constantes, haut-le-cœur fréquents et vomissements"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tremor",
+     "label": {
+      "en": "Tremor",
+      "fr": "Tremblements"
+     },
+     "hint": {
+      "en": "Arms extended and fingers spread apart.",
+      "fr": "Bras tendus, doigts écartés."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No tremor",
+        "fr": "Aucun tremblement"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Not visible, but felt fingertip to fingertip",
+        "fr": "Non visible, mais perçu du bout des doigts"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Slight tremor, visible with arms extended",
+        "fr": "Léger tremblement, visible bras tendus"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Mild-to-moderate tremor with arms extended",
+        "fr": "Tremblement léger à modéré, bras tendus"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Moderate tremor, with arms extended",
+        "fr": "Tremblement modéré, bras tendus"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Moderate-to-severe tremor",
+        "fr": "Tremblement modéré à sévère"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Marked tremor, present even with arms not extended",
+        "fr": "Tremblement marqué, présent même sans tendre les bras"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Severe tremor, even with arms not extended",
+        "fr": "Tremblement sévère, même sans tendre les bras"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sweats",
+     "label": {
+      "en": "Paroxysmal sweats",
+      "fr": "Sudation paroxystique"
+     },
+     "hint": {
+      "en": "Observe the patient.",
+      "fr": "Observer la personne."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No sweat visible",
+        "fr": "Aucune sudation visible"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Barely perceptible sweating, palms moist",
+        "fr": "Sudation à peine perceptible, paumes moites"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Mild sweating — palms and forehead moist",
+        "fr": "Sudation légère — paumes et front moites"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Moderate sweating",
+        "fr": "Sudation modérée"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Beads of sweat obvious on forehead",
+        "fr": "Gouttes de sueur évidentes sur le front"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Profuse sweating",
+        "fr": "Sudation abondante"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Very profuse sweating",
+        "fr": "Sudation très abondante"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Drenching sweats",
+        "fr": "Sudation trempée"
+       }
+      }
+     ]
+    },
+    {
+     "id": "anxiety",
+     "label": {
+      "en": "Anxiety",
+      "fr": "Anxiété"
+     },
+     "hint": {
+      "en": "Ask: “Do you feel nervous?”",
+      "fr": "Demander : « Vous sentez-vous nerveux(se)? »"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No anxiety, at ease",
+        "fr": "Aucune anxiété, à l'aise"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Mildly anxious",
+        "fr": "Légèrement anxieux(se)"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Mild-to-moderately anxious",
+        "fr": "Anxiété légère à modérée"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Moderately anxious",
+        "fr": "Modérément anxieux(se)"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Moderately anxious, or guarded, so anxiety is inferred",
+        "fr": "Modérément anxieux(se), ou sur la défensive, donc anxiété déduite"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Markedly anxious",
+        "fr": "Nettement anxieux(se)"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Very anxious",
+        "fr": "Très anxieux(se)"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Equivalent to acute panic states",
+        "fr": "Équivalent à un état de panique aiguë"
+       }
+      }
+     ]
+    },
+    {
+     "id": "agitation",
+     "label": {
+      "en": "Agitation",
+      "fr": "Agitation"
+     },
+     "hint": {
+      "en": "Observe during the assessment.",
+      "fr": "Observer pendant l'évaluation."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Normal activity",
+        "fr": "Activité normale"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Somewhat more than normal activity",
+        "fr": "Activité un peu plus élevée que la normale"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Slightly restless",
+        "fr": "Légèrement agité(e)"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Restless and fidgety",
+        "fr": "Agité(e) et fébrile"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Moderately fidgety and restless",
+        "fr": "Modérément agité(e) et fébrile"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Very restless, frequently shifting position",
+        "fr": "Très agité(e), change souvent de position"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Restless most of the time, paces or constantly shifts",
+        "fr": "Agité(e) la plupart du temps, fait les cent pas ou bouge constamment"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Paces back and forth throughout the assessment, or thrashes about",
+        "fr": "Fait les cent pas pendant toute l'évaluation, ou se débat"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tactile",
+     "label": {
+      "en": "Tactile disturbances",
+      "fr": "Perturbations tactiles"
+     },
+     "hint": {
+      "en": "Ask about itching, pins and needles, burning, numbness, or the feeling of bugs crawling on or under the skin.",
+      "fr": "Demander s'il y a des démangeaisons, des fourmillements, une sensation de brûlure, un engourdissement ou la sensation d'insectes sur ou sous la peau."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "None",
+        "fr": "Aucune"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Very mild itching, pins and needles, burning or numbness",
+        "fr": "Très légers picotements, fourmillements, brûlure ou engourdissement"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Mild itching, pins and needles, burning or numbness",
+        "fr": "Légers picotements, fourmillements, brûlure ou engourdissement"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Moderate itching, pins and needles, burning or numbness",
+        "fr": "Picotements, fourmillements, brûlure ou engourdissement modérés"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Moderately severe hallucinations (e.g., feels bugs crawling)",
+        "fr": "Hallucinations modérément sévères (p. ex. sensation d'insectes qui rampent)"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Severe hallucinations",
+        "fr": "Hallucinations sévères"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Extremely severe hallucinations",
+        "fr": "Hallucinations extrêmement sévères"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Continuous hallucinations",
+        "fr": "Hallucinations continues"
+       }
+      }
+     ]
+    },
+    {
+     "id": "auditory",
+     "label": {
+      "en": "Auditory disturbances",
+      "fr": "Perturbations auditives"
+     },
+     "hint": {
+      "en": "Ask: “Are you more aware of sounds around you? Are they harsh? Do they frighten you? Are you hearing things you know are not there?”",
+      "fr": "Demander : « Êtes-vous plus sensible aux sons autour de vous? Sont-ils agressants? Vous font-ils peur? Entendez-vous des choses que vous savez ne pas être là? »"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Not present",
+        "fr": "Absentes"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Very mild harshness, or sounds that slightly frighten",
+        "fr": "Très légère sensibilité aux sons, ou sons qui effraient légèrement"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Mild harshness, or sounds that frighten",
+        "fr": "Légère sensibilité aux sons, ou sons qui effraient"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Moderate harshness, or sounds that frighten",
+        "fr": "Sensibilité modérée aux sons, ou sons qui effraient"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Moderately severe hallucinations",
+        "fr": "Hallucinations modérément sévères"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Severe hallucinations",
+        "fr": "Hallucinations sévères"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Extremely severe hallucinations",
+        "fr": "Hallucinations extrêmement sévères"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Continuous hallucinations",
+        "fr": "Hallucinations continues"
+       }
+      }
+     ]
+    },
+    {
+     "id": "visual",
+     "label": {
+      "en": "Visual disturbances",
+      "fr": "Perturbations visuelles"
+     },
+     "hint": {
+      "en": "Ask: “Does the light appear too bright? Is its colour different from normal? Does it hurt your eyes? Are you seeing things you know are not there?”",
+      "fr": "Demander : « La lumière semble-t-elle trop forte? Sa couleur est-elle différente de la normale? Fait-elle mal aux yeux? Voyez-vous des choses que vous savez ne pas être là? »"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Not present",
+        "fr": "Absentes"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Very mild sensitivity to light",
+        "fr": "Très légère sensibilité à la lumière"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Mild sensitivity to light",
+        "fr": "Légère sensibilité à la lumière"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Moderate sensitivity to light",
+        "fr": "Sensibilité modérée à la lumière"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Moderately severe hallucinations",
+        "fr": "Hallucinations modérément sévères"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Severe hallucinations",
+        "fr": "Hallucinations sévères"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Extremely severe hallucinations",
+        "fr": "Hallucinations extrêmement sévères"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Continuous hallucinations",
+        "fr": "Hallucinations continues"
+       }
+      }
+     ]
+    },
+    {
+     "id": "headache",
+     "label": {
+      "en": "Headache, fullness in head",
+      "fr": "Mal de tête, sensation de tête pleine"
+     },
+     "hint": {
+      "en": "Ask: “Does your head feel different? Does it feel like there is a band around your head?” Do not rate dizziness or light-headedness.",
+      "fr": "Demander : « Votre tête semble-t-elle différente? Avez-vous l'impression d'un bandeau autour de la tête? » Ne pas coter les étourdissements."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Not present",
+        "fr": "Absent"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Very mild",
+        "fr": "Très léger"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Mild",
+        "fr": "Léger"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Moderate",
+        "fr": "Modéré"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Moderately severe",
+        "fr": "Modérément sévère"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Severe",
+        "fr": "Sévère"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "en": "Very severe",
+        "fr": "Très sévère"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "en": "Extremely severe",
+        "fr": "Extrêmement sévère"
+       }
+      }
+     ]
+    },
+    {
+     "id": "orientation",
+     "label": {
+      "en": "Orientation and clouding of sensorium",
+      "fr": "Orientation et trouble de la conscience"
+     },
+     "hint": {
+      "en": "Ask the patient to do serial additions and to state the date.",
+      "fr": "Demander à la personne de faire des additions en série et de donner la date."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Oriented and can do serial additions",
+        "fr": "Orienté(e) et capable de faire des additions en série"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Cannot do serial additions, or is uncertain about the date",
+        "fr": "Incapable de faire des additions en série, ou incertain(e) de la date"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Disoriented for date by no more than 2 calendar days",
+        "fr": "Désorienté(e) dans la date d'au plus 2 jours"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Disoriented for date by more than 2 calendar days",
+        "fr": "Désorienté(e) dans la date de plus de 2 jours"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Disoriented for place and/or person",
+        "fr": "Désorienté(e) dans le lieu et/ou la personne"
+       }
+      }
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 7,
+     "label": {
+      "en": "Minimal withdrawal",
+      "fr": "Sevrage minime"
+     },
+     "tone": "low",
+     "actions": {
+      "en": [
+       "Supportive care: calm, low-stimulation environment",
+       "Encourage oral fluids and nutrition; correct electrolytes as ordered",
+       "Give thiamine and multivitamins as ordered — thiamine before glucose"
+      ],
+      "fr": [
+       "Soins de soutien : environnement calme et peu stimulant",
+       "Encourager l'hydratation et l'alimentation par voie orale; corriger les électrolytes selon les ordonnances",
+       "Donner la thiamine et les multivitamines selon les ordonnances — la thiamine avant le glucose"
+      ]
+     },
+     "notify": {
+      "en": "Routine: update the provider at the next review. Escalate sooner if the score climbs.",
+      "fr": "Routine : informer le prescripteur à la prochaine révision. Aviser plus tôt si le score augmente."
+     },
+     "monitoring": {
+      "en": "CIWA-Ar every 4 hours; vital signs with each assessment.",
+      "fr": "CIWA-Ar toutes les 4 heures; signes vitaux à chaque évaluation."
+     }
+    },
+    {
+     "min": 8,
+     "max": 10,
+     "label": {
+      "en": "Mild withdrawal",
+      "fr": "Sevrage léger"
+     },
+     "tone": "low",
+     "actions": {
+      "en": [
+       "Supportive care in a calm, low-stimulation environment",
+       "Encourage oral fluids and nutrition; give thiamine as ordered — thiamine before glucose",
+       "Watch for a rising score — early symptoms can build quickly"
+      ],
+      "fr": [
+       "Soins de soutien dans un environnement calme et peu stimulant",
+       "Encourager l'hydratation et l'alimentation par voie orale; donner la thiamine selon les ordonnances — la thiamine avant le glucose",
+       "Surveiller une hausse du score — les symptômes précoces peuvent s'aggraver rapidement"
+      ]
+     },
+     "notify": {
+      "en": "Report the score at the next provider review. Escalate sooner if the score reaches 11 or more.",
+      "fr": "Rapporter le score à la prochaine révision du prescripteur. Escalader plus tôt si le score atteint 11 ou plus."
+     },
+     "monitoring": {
+      "en": "CIWA-Ar every 4 hours; vital signs with each assessment.",
+      "fr": "CIWA-Ar toutes les 4 heures; signes vitaux à chaque évaluation."
+     }
+    },
+    {
+     "min": 11,
+     "max": 15,
+     "label": {
+      "en": "Moderate withdrawal",
+      "fr": "Sevrage modéré"
+     },
+     "tone": "moderate",
+     "actions": {
+      "en": [
+       "Start or continue symptom-triggered medication (e.g., benzodiazepine) per protocol and orders",
+       "Fall precautions, quiet room, supervised ambulation",
+       "Reassess 1 hour after each dose and document the response"
+      ],
+      "fr": [
+       "Débuter ou poursuivre la médication selon les symptômes (p. ex. benzodiazépine) selon le protocole et les ordonnances",
+       "Prévention des chutes, chambre calme, déambulation supervisée",
+       "Réévaluer 1 heure après chaque dose et documenter la réponse"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider now. Escalate if there is no improvement after 2–3 doses or the score reaches 16 or more.",
+      "fr": "Aviser le prescripteur maintenant. Escalader s'il n'y a pas d'amélioration après 2 à 3 doses ou si le score atteint 16 ou plus."
+     },
+     "monitoring": {
+      "en": "CIWA-Ar every 1 hour after each dose until below 11, then every 4 hours; vitals at least every 4 hours.",
+      "fr": "CIWA-Ar toutes les heures après chaque dose jusqu'à un score sous 11, puis toutes les 4 heures; signes vitaux au moins toutes les 4 heures."
+     }
+    },
+    {
+     "min": 16,
+     "max": 67,
+     "label": {
+      "en": "Severe withdrawal",
+      "fr": "Sevrage sévère"
+     },
+     "tone": "severe",
+     "seizure": true,
+     "actions": {
+      "en": [
+       "Seizure and aspiration precautions; keep IV access patent",
+       "Continuous or 1:1 observation; do not leave the patient unattended",
+       "Prepare for a higher level of care (step-down / ICU) as directed",
+       "Thiamine before glucose; correct electrolytes and glucose as ordered"
+      ],
+      "fr": [
+       "Précautions contre les convulsions et l'aspiration; garder un accès IV perméable",
+       "Observation continue ou 1:1; ne pas laisser la personne sans surveillance",
+       "Préparer un transfert vers un niveau de soins supérieur (soins intermédiaires / USI) selon les directives",
+       "Thiamine avant le glucose; corriger les électrolytes et la glycémie selon les ordonnances"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider STAT. Activate the rapid response / medical emergency protocol if the patient deteriorates.",
+      "fr": "Aviser le prescripteur STAT. Activer l'intervention rapide / le protocole d'urgence médicale si l'état se détériore."
+     },
+     "monitoring": {
+      "en": "CIWA-Ar every 1 hour; vital signs every 15 minutes to 1 hour per protocol; watch for delirium tremens.",
+      "fr": "CIWA-Ar toutes les heures; signes vitaux toutes les 15 minutes à 1 heure selon le protocole; surveiller le delirium tremens."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ciwa-b",
+   "name": {
+    "en": "CIWA-B — Clinical Institute Withdrawal Assessment for Benzodiazepines",
+    "fr": "CIWA-B — Échelle d'évaluation du sevrage des benzodiazépines (Clinical Institute)"
+   },
+   "short": {
+    "en": "CIWA-B",
+    "fr": "CIWA-B"
+   },
+   "description": {
+    "en": "20-item scale for benzodiazepine withdrawal severity. Each symptom is rated 0–4 as the patient reports it now.",
+    "fr": "Échelle en 20 items pour la sévérité du sevrage des benzodiazépines. Chaque symptôme est coté de 0 à 4 selon ce que la personne rapporte en ce moment."
+   },
+   "howTo": {
+    "en": "Go through all 20 symptoms with the patient and rate each one from 0 (not present) to 4 (very severe) for how they feel now. Add them up — total 0 to 80.",
+    "fr": "Passez les 20 symptômes en revue avec la personne et cotez chacun de 0 (absent) à 4 (très sévère) selon ce qu'elle ressent en ce moment. Additionnez — total de 0 à 80."
+   },
+   "input": "chips",
+   "options": [
+    {
+     "value": 0,
+     "label": {
+      "en": "Not present",
+      "fr": "Absent"
+     }
+    },
+    {
+     "value": 1,
+     "label": {
+      "en": "Mild",
+      "fr": "Léger"
+     }
+    },
+    {
+     "value": 2,
+     "label": {
+      "en": "Moderate",
+      "fr": "Modéré"
+     }
+    },
+    {
+     "value": 3,
+     "label": {
+      "en": "Severe",
+      "fr": "Sévère"
+     }
+    },
+    {
+     "value": 4,
+     "label": {
+      "en": "Very severe",
+      "fr": "Très sévère"
+     }
+    }
+   ],
+   "items": [
+    {
+     "id": "anxiety",
+     "label": {
+      "en": "Anxiety or nervousness",
+      "fr": "Anxiété ou nervosité"
+     }
+    },
+    {
+     "id": "tremor",
+     "label": {
+      "en": "Tremor or shakiness",
+      "fr": "Tremblements ou fébrilité"
+     }
+    },
+    {
+     "id": "sweating",
+     "label": {
+      "en": "Sweating",
+      "fr": "Sudation"
+     }
+    },
+    {
+     "id": "nausea",
+     "label": {
+      "en": "Nausea or vomiting",
+      "fr": "Nausées ou vomissements"
+     }
+    },
+    {
+     "id": "restlessness",
+     "label": {
+      "en": "Restlessness or agitation",
+      "fr": "Agitation / fébrilité"
+     }
+    },
+    {
+     "id": "irritability",
+     "label": {
+      "en": "Irritability",
+      "fr": "Irritabilité"
+     }
+    },
+    {
+     "id": "headache",
+     "label": {
+      "en": "Headache",
+      "fr": "Mal de tête"
+     }
+    },
+    {
+     "id": "muscle",
+     "label": {
+      "en": "Muscle aches or tension",
+      "fr": "Douleurs ou tensions musculaires"
+     }
+    },
+    {
+     "id": "dizziness",
+     "label": {
+      "en": "Dizziness or light-headedness",
+      "fr": "Étourdissements"
+     }
+    },
+    {
+     "id": "concentration",
+     "label": {
+      "en": "Difficulty concentrating",
+      "fr": "Difficulté de concentration"
+     }
+    },
+    {
+     "id": "insomnia",
+     "label": {
+      "en": "Insomnia or disturbed sleep",
+      "fr": "Insomnie ou sommeil perturbé"
+     }
+    },
+    {
+     "id": "unreal",
+     "label": {
+      "en": "Feeling unreal (depersonalization / derealization)",
+      "fr": "Sentiment d'irréalité (dépersonnalisation / déréalisation)"
+     }
+    },
+    {
+     "id": "perceptual",
+     "label": {
+      "en": "Sensitivity to light or sound (perceptual disturbance)",
+      "fr": "Sensibilité à la lumière ou au son (perturbation perceptive)"
+     }
+    },
+    {
+     "id": "tingling",
+     "label": {
+      "en": "Tingling or numbness (paresthesia)",
+      "fr": "Fourmillements ou engourdissement (paresthésie)"
+     }
+    },
+    {
+     "id": "depressed",
+     "label": {
+      "en": "Depressed mood",
+      "fr": "Humeur dépressive"
+     }
+    },
+    {
+     "id": "palpitations",
+     "label": {
+      "en": "Palpitations or racing heart",
+      "fr": "Palpitations / cœur qui s'emballe"
+     }
+    },
+    {
+     "id": "diarrhea",
+     "label": {
+      "en": "Diarrhea or stomach upset",
+      "fr": "Diarrhée ou malaises gastriques"
+     }
+    },
+    {
+     "id": "appetite",
+     "label": {
+      "en": "Loss of appetite",
+      "fr": "Perte d'appétit"
+     }
+    },
+    {
+     "id": "tinnitus",
+     "label": {
+      "en": "Ringing in the ears (tinnitus)",
+      "fr": "Bourdonnements d'oreilles (acouphènes)"
+     }
+    },
+    {
+     "id": "weakness",
+     "label": {
+      "en": "Weakness or fatigue",
+      "fr": "Faiblesse ou fatigue"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 20,
+     "label": {
+      "en": "Mild withdrawal",
+      "fr": "Sevrage léger"
+     },
+     "tone": "low",
+     "actions": {
+      "en": [
+       "Supportive care and reassurance; quiet environment",
+       "Never stop the benzodiazepine abruptly — follow the taper plan",
+       "Encourage fluids, nutrition and rest"
+      ],
+      "fr": [
+       "Soins de soutien et réassurance; environnement calme",
+       "Ne jamais cesser la benzodiazépine brusquement — suivre le plan de sevrage progressif",
+       "Encourager les liquides, l'alimentation et le repos"
+      ]
+     },
+     "notify": {
+      "en": "Routine: report the score at the next provider review. Escalate if symptoms build.",
+      "fr": "Routine : rapporter le score à la prochaine révision du prescripteur. Escalader si les symptômes augmentent."
+     },
+     "monitoring": {
+      "en": "CIWA-B every 4 hours; vital signs with each assessment.",
+      "fr": "CIWA-B toutes les 4 heures; signes vitaux à chaque évaluation."
+     }
+    },
+    {
+     "min": 21,
+     "max": 40,
+     "label": {
+      "en": "Moderate withdrawal",
+      "fr": "Sevrage modéré"
+     },
+     "tone": "moderate",
+     "actions": {
+      "en": [
+       "Give taper / PRN medication exactly as ordered; document the response",
+       "Fall precautions and supervised ambulation",
+       "Reassess after each dose; keep stimulation low"
+      ],
+      "fr": [
+       "Donner la médication de sevrage / PRN exactement selon les ordonnances; documenter la réponse",
+       "Prévention des chutes et déambulation supervisée",
+       "Réévaluer après chaque dose; garder la stimulation au minimum"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider today with the score and trend. Escalate if the score rises despite medication.",
+      "fr": "Aviser le prescripteur aujourd'hui avec le score et la tendance. Escalader si le score augmente malgré la médication."
+     },
+     "monitoring": {
+      "en": "CIWA-B every 2–4 hours; vital signs at least every 4 hours.",
+      "fr": "CIWA-B toutes les 2 à 4 heures; signes vitaux au moins toutes les 4 heures."
+     }
+    },
+    {
+     "min": 41,
+     "max": 60,
+     "label": {
+      "en": "Severe withdrawal",
+      "fr": "Sevrage sévère"
+     },
+     "tone": "high",
+     "seizure": true,
+     "actions": {
+      "en": [
+       "Seizure precautions in place; supervised ambulation only",
+       "Close observation in a low-stimulation room",
+       "Confirm the taper plan and rescue medication with the provider"
+      ],
+      "fr": [
+       "Précautions contre les convulsions; déambulation supervisée seulement",
+       "Observation rapprochée dans une chambre peu stimulante",
+       "Confirmer le plan de sevrage progressif et la médication de secours avec le prescripteur"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider urgently. Escalate to rapid response if the patient deteriorates.",
+      "fr": "Aviser le prescripteur en urgence. Escalader vers l'intervention rapide si l'état se détériore."
+     },
+     "monitoring": {
+      "en": "CIWA-B every 1–2 hours; vital signs every 1–4 hours per protocol.",
+      "fr": "CIWA-B toutes les 1 à 2 heures; signes vitaux toutes les 1 à 4 heures selon le protocole."
+     }
+    },
+    {
+     "min": 61,
+     "max": 80,
+     "label": {
+      "en": "Very severe withdrawal",
+      "fr": "Sevrage très sévère"
+     },
+     "tone": "severe",
+     "seizure": true,
+     "actions": {
+      "en": [
+       "Continuous observation; prepare for a higher level of care (step-down / ICU)",
+       "Seizure and aspiration precautions; keep IV access patent",
+       "Nothing by mouth if consciousness is impaired"
+      ],
+      "fr": [
+       "Observation continue; préparer un niveau de soins supérieur (soins intermédiaires / USI)",
+       "Précautions contre les convulsions et l'aspiration; garder un accès IV perméable",
+       "Rien par la bouche si l'état de conscience est altéré"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider STAT. Consider ICU / step-down transfer per protocol.",
+      "fr": "Aviser le prescripteur STAT. Envisager un transfert aux soins intermédiaires / USI selon le protocole."
+     },
+     "monitoring": {
+      "en": "Continuous or every-15-minute observation; vital signs every 15 minutes to 1 hour; watch for delirium.",
+      "fr": "Observation continue ou toutes les 15 minutes; signes vitaux toutes les 15 minutes à 1 heure; surveiller le délire."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cows",
+   "name": {
+    "en": "COWS — Clinical Opiate Withdrawal Scale",
+    "fr": "COWS — Échelle clinique de sevrage des opiacés"
+   },
+   "short": {
+    "en": "COWS",
+    "fr": "COWS"
+   },
+   "description": {
+    "en": "11-item clinician-rated scale for opioid withdrawal. Score the signs you observe, not only what the patient reports.",
+    "fr": "Échelle en 11 items cotée par le clinicien pour le sevrage des opiacés. Cotez les signes que vous observez, pas seulement ce que la personne rapporte."
+   },
+   "howTo": {
+    "en": "For each item, choose the option that best matches the patient's signs right now and add the points — total 0 to 48. Buprenorphine induction usually starts at a score of 8 or more with objective signs present (see the readiness check below the calculator).",
+    "fr": "Pour chaque item, choisissez l'option qui correspond le mieux aux signes de la personne en ce moment et additionnez les points — total de 0 à 48. L'induction de buprénorphine commence habituellement à un score de 8 ou plus avec des signes objectifs présents (voir la vérification sous le calculateur)."
+   },
+   "input": "rows",
+   "options": [],
+   "items": [
+    {
+     "id": "pulse",
+     "label": {
+      "en": "Resting pulse rate",
+      "fr": "Pouls au repos"
+     },
+     "hint": {
+      "en": "Measure after the patient has been sitting or lying for 1 minute.",
+      "fr": "Mesurer après 1 minute en position assise ou couchée."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Pulse rate 80 or below",
+        "fr": "Pouls de 80 ou moins"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Pulse rate 81–100",
+        "fr": "Pouls de 81 à 100"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Pulse rate 101–120",
+        "fr": "Pouls de 101 à 120"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Pulse rate greater than 120",
+        "fr": "Pouls supérieur à 120"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sweating",
+     "label": {
+      "en": "Sweating",
+      "fr": "Sudation"
+     },
+     "hint": {
+      "en": "Over the past half hour, not accounted for by room temperature or patient activity.",
+      "fr": "Au cours de la dernière demi-heure, sans lien avec la température de la pièce ou l'activité."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No report of chills or flushing",
+        "fr": "Aucune sensation de frissons ou de bouffées de chaleur"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Subjective report of chills or flushing",
+        "fr": "Frissons ou bouffées de chaleur rapportés"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Flushed, or observable moistness on face",
+        "fr": "Rougeur, ou humidité observable au visage"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Beads of sweat on brow or face",
+        "fr": "Gouttes de sueur sur le front ou le visage"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Sweat streaming off face",
+        "fr": "Sueur qui ruisselle sur le visage"
+       }
+      }
+     ]
+    },
+    {
+     "id": "restlessness",
+     "label": {
+      "en": "Restlessness",
+      "fr": "Agitation"
+     },
+     "hint": {
+      "en": "Observe during the assessment.",
+      "fr": "Observer pendant l'évaluation."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Able to sit still",
+        "fr": "Capable de rester assis(e) tranquille"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Reports difficulty sitting still, but is able to do so",
+        "fr": "Dit avoir de la difficulté à rester assis(e), mais y arrive"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Frequent shifting, or extraneous movements of legs/arms",
+        "fr": "Changements de position fréquents, mouvements superflus des jambes et des bras"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Unable to sit still for more than a few seconds",
+        "fr": "Incapable de rester assis(e) plus de quelques secondes"
+       }
+      }
+     ]
+    },
+    {
+     "id": "pupils",
+     "label": {
+      "en": "Pupil size",
+      "fr": "Taille des pupilles"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Pupils pinned or normal size for room light",
+        "fr": "Pupilles en pointe d'épingle ou normales pour la lumière ambiante"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Pupils possibly larger than normal for room light",
+        "fr": "Pupilles possiblement plus grandes que la normale pour la lumière ambiante"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Pupils moderately dilated",
+        "fr": "Pupilles modérément dilatées"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Pupils so dilated that only the rim of the iris is visible",
+        "fr": "Pupilles si dilatées que seul le bord de l'iris est visible"
+       }
+      }
+     ]
+    },
+    {
+     "id": "aches",
+     "label": {
+      "en": "Bone or joint aches",
+      "fr": "Douleurs osseuses ou articulaires"
+     },
+     "hint": {
+      "en": "Rate only the increase over pain present before withdrawal began.",
+      "fr": "Ne coter que l'augmentation par rapport à la douleur présente avant le sevrage."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Not present",
+        "fr": "Absentes"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Mild diffuse discomfort",
+        "fr": "Inconfort diffus léger"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Reports severe diffuse aching of joints or muscles",
+        "fr": "Rapporte de fortes douleurs diffuses aux articulations ou aux muscles"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Rubbing joints or muscles, and unable to sit still because of pain",
+        "fr": "Se frotte les articulations ou les muscles, incapable de rester assis(e) à cause de la douleur"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nose",
+     "label": {
+      "en": "Runny nose or tearing",
+      "fr": "Écoulement nasal ou larmoiement"
+     },
+     "hint": {
+      "en": "Not accounted for by cold symptoms or allergies.",
+      "fr": "Sans lien avec un rhume ou des allergies."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Not present",
+        "fr": "Absent"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Nasal stuffiness, or unusually moist eyes",
+        "fr": "Nez congestionné, ou yeux anormalement humides"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Nose constantly running, or tears streaming down cheeks",
+        "fr": "Nez qui coule constamment, ou larmes qui coulent sur les joues"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Nose constantly running AND tears streaming down cheeks",
+        "fr": "Nez qui coule constamment ET larmes qui coulent sur les joues"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gi",
+     "label": {
+      "en": "GI upset",
+      "fr": "Troubles gastro-intestinaux"
+     },
+     "hint": {
+      "en": "Over the past half hour.",
+      "fr": "Au cours de la dernière demi-heure."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No GI symptoms",
+        "fr": "Aucun symptôme GI"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Stomach cramps",
+        "fr": "Crampes d'estomac"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Nausea or loose stool",
+        "fr": "Nausées ou selles molles"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Vomiting or diarrhea",
+        "fr": "Vomissements ou diarrhée"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Multiple episodes of diarrhea or vomiting",
+        "fr": "Épisodes multiples de diarrhée ou de vomissements"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tremor",
+     "label": {
+      "en": "Tremor",
+      "fr": "Tremblements"
+     },
+     "hint": {
+      "en": "Observe the outstretched hands.",
+      "fr": "Observer les mains tendues."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No tremor",
+        "fr": "Aucun tremblement"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Tremor can be felt, but not observed",
+        "fr": "Tremblement perçu au toucher, mais non observable"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Slight tremor observable",
+        "fr": "Léger tremblement observable"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Gross tremor or muscle twitching",
+        "fr": "Tremblement grossier ou contractions musculaires"
+       }
+      }
+     ]
+    },
+    {
+     "id": "yawning",
+     "label": {
+      "en": "Yawning",
+      "fr": "Bâillements"
+     },
+     "hint": {
+      "en": "Observe during the assessment.",
+      "fr": "Observer pendant l'évaluation."
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "No yawning",
+        "fr": "Aucun bâillement"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Yawning once or twice",
+        "fr": "Bâille une ou deux fois"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Yawning three or more times",
+        "fr": "Bâille trois fois ou plus"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Yawning several times per minute",
+        "fr": "Bâille plusieurs fois par minute"
+       }
+      }
+     ]
+    },
+    {
+     "id": "anxiety",
+     "label": {
+      "en": "Anxiety or irritability",
+      "fr": "Anxiété ou irritabilité"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "None",
+        "fr": "Aucune"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Reports increasing irritability or anxiousness",
+        "fr": "Rapporte une irritabilité ou une anxiété croissante"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Obviously irritable or anxious",
+        "fr": "Visiblement irritable ou anxieux(se)"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "So irritable or anxious that participation in the assessment is difficult",
+        "fr": "Si irritable ou anxieux(se) que la participation à l'évaluation est difficile"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gooseflesh",
+     "label": {
+      "en": "Gooseflesh skin",
+      "fr": "Chair de poule (piloérection)"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Skin is smooth",
+        "fr": "Peau lisse"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Piloerection can be felt, or hairs standing up on arms",
+        "fr": "Piloérection perceptible au toucher, ou poils dressés sur les bras"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "en": "Prominent piloerection",
+        "fr": "Piloérection importante"
+       }
+      }
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 4,
+     "label": {
+      "en": "No significant withdrawal",
+      "fr": "Aucun sevrage significatif"
+     },
+     "tone": "low",
+     "actions": {
+      "en": [
+       "Comfort measures: fluids, rest, reassurance",
+       "Reassess regularly — withdrawal can build over hours",
+       "Buprenorphine is not indicated yet (see the readiness flag)"
+      ],
+      "fr": [
+       "Mesures de confort : liquides, repos, réassurance",
+       "Réévaluer régulièrement — le sevrage peut s'installer en quelques heures",
+       "La buprénorphine n'est pas encore indiquée (voir l'indicateur de préparation)"
+      ]
+     },
+     "notify": {
+      "en": "Routine: update the provider at the next review.",
+      "fr": "Routine : informer le prescripteur à la prochaine révision."
+     },
+     "monitoring": {
+      "en": "COWS every 4 hours; vital signs with each assessment.",
+      "fr": "COWS toutes les 4 heures; signes vitaux à chaque évaluation."
+     }
+    },
+    {
+     "min": 5,
+     "max": 12,
+     "label": {
+      "en": "Mild withdrawal",
+      "fr": "Sevrage léger"
+     },
+     "tone": "low",
+     "actions": {
+      "en": [
+       "Comfort medications as ordered (e.g., clonidine, anti-nausea and antidiarrheal agents per protocol)",
+       "Encourage oral fluids — vomiting and diarrhea dehydrate quickly",
+       "Reassess for objective signs before any buprenorphine dose"
+      ],
+      "fr": [
+       "Médication de confort selon les ordonnances (p. ex. clonidine, anti-nauséeux et antidiarrhéiques selon le protocole)",
+       "Encourager les liquides par voie orale — les vomissements et la diarrhée déshydratent vite",
+       "Réévaluer les signes objectifs avant toute dose de buprénorphine"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider if symptoms escalate or vomiting / diarrhea is significant.",
+      "fr": "Aviser le prescripteur si les symptômes s'aggravent ou si les vomissements / la diarrhée sont importants."
+     },
+     "monitoring": {
+      "en": "COWS every 2–4 hours; vital signs at least every 4 hours.",
+      "fr": "COWS toutes les 2 à 4 heures; signes vitaux au moins toutes les 4 heures."
+     }
+    },
+    {
+     "min": 13,
+     "max": 24,
+     "label": {
+      "en": "Moderate withdrawal",
+      "fr": "Sevrage modéré"
+     },
+     "tone": "moderate",
+     "actions": {
+      "en": [
+       "This is the usual buprenorphine induction window when objective signs are present — confirm with the provider",
+       "Give comfort medications as ordered",
+       "Monitor intake and output and hydration status"
+      ],
+      "fr": [
+       "C'est la fenêtre habituelle d'induction de la buprénorphine lorsque des signes objectifs sont présents — confirmer avec le prescripteur",
+       "Donner la médication de confort selon les ordonnances",
+       "Surveiller les ingesta/excreta et l'état d'hydratation"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider now to plan induction and orders.",
+      "fr": "Aviser le prescripteur maintenant pour planifier l'induction et les ordonnances."
+     },
+     "monitoring": {
+      "en": "COWS every 1–2 hours until improving; vital signs every 4 hours.",
+      "fr": "COWS toutes les 1 à 2 heures jusqu'à amélioration; signes vitaux toutes les 4 heures."
+     }
+    },
+    {
+     "min": 25,
+     "max": 36,
+     "label": {
+      "en": "Moderately severe withdrawal",
+      "fr": "Sevrage modérément sévère"
+     },
+     "tone": "high",
+     "actions": {
+      "en": [
+       "Prioritize induction / comfort medication as ordered",
+       "Close observation; assist with ambulation (dizziness, weakness)",
+       "Watch hydration and electrolytes; encourage small frequent fluids"
+      ],
+      "fr": [
+       "Prioriser l'induction / la médication de confort selon les ordonnances",
+       "Observation rapprochée; aider à la déambulation (étourdissements, faiblesse)",
+       "Surveiller l'hydratation et les électrolytes; encourager de petites quantités de liquides fréquentes"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider promptly. Escalate if the patient cannot keep fluids down.",
+      "fr": "Aviser le prescripteur rapidement. Escalader si la personne ne tolère pas les liquides."
+     },
+     "monitoring": {
+      "en": "COWS every 1 hour until trending down; vital signs every 1–4 hours.",
+      "fr": "COWS toutes les heures jusqu'à amélioration; signes vitaux toutes les 1 à 4 heures."
+     }
+    },
+    {
+     "min": 37,
+     "max": 48,
+     "label": {
+      "en": "Severe withdrawal",
+      "fr": "Sevrage sévère"
+     },
+     "tone": "severe",
+     "actions": {
+      "en": [
+       "Urgent provider review; consider a higher level of care",
+       "Frequent reassessment; supportive IV / oral hydration as ordered",
+       "1:1 observation if the patient is severely distressed or confused"
+      ],
+      "fr": [
+       "Révision urgente par le prescripteur; envisager un niveau de soins supérieur",
+       "Réévaluations fréquentes; hydratation IV / orale de soutien selon les ordonnances",
+       "Observation 1:1 si la personne est très en détresse ou confuse"
+      ]
+     },
+     "notify": {
+      "en": "Notify the provider STAT. Escalate per facility protocol.",
+      "fr": "Aviser le prescripteur STAT. Escalader selon le protocole de l'établissement."
+     },
+     "monitoring": {
+      "en": "Continuous or hourly observation; vital signs every hour.",
+      "fr": "Observation continue ou horaire; signes vitaux toutes les heures."
+     }
+    }
+   ]
+  },
+  {
+   "id": "pawss",
+   "name": {
+    "en": "PAWSS — Prediction of Alcohol Withdrawal Severity Scale",
+    "fr": "PAWSS — Échelle de prédiction de la sévérité du sevrage d'alcool"
+   },
+   "short": {
+    "en": "PAWSS",
+    "fr": "PAWSS"
+   },
+   "description": {
+    "en": "Predicts the risk of severe alcohol withdrawal before it starts. One point per “yes”. A score of 4 or more identifies patients at high risk who need a prevention plan.",
+    "fr": "Prédit le risque de sevrage d'alcool sévère avant son apparition. Un point par « oui ». Un score de 4 ou plus identifie les personnes à haut risque qui ont besoin d'un plan de prévention."
+   },
+   "howTo": {
+    "en": "Answer Yes or No to each of the 10 items, based on the patient's history and current state. Each Yes scores 1 point — add them up for a total of 0 to 10.",
+    "fr": "Répondez Oui ou Non à chacun des 10 items, selon les antécédents et l'état actuel de la personne. Chaque Oui vaut 1 point — additionnez-les pour un total de 0 à 10."
+   },
+   "input": "chips",
+   "options": [
+    {
+     "value": 0,
+     "label": {
+      "en": "No",
+      "fr": "Non"
+     }
+    },
+    {
+     "value": 1,
+     "label": {
+      "en": "Yes",
+      "fr": "Oui"
+     }
+    }
+   ],
+   "items": [
+    {
+     "id": "intoxication",
+     "label": {
+      "en": "Drank to intoxication, or blood alcohol over 200 mg/dL, in the past 30 days",
+      "fr": "Consommation d'alcool jusqu'à l'intoxication, ou alcoolémie > 200 mg/dL, dans les 30 derniers jours"
+     }
+    },
+    {
+     "id": "prior-withdrawal",
+     "label": {
+      "en": "Previous episode of alcohol withdrawal",
+      "fr": "Épisode antérieur de sevrage d'alcool"
+     }
+    },
+    {
+     "id": "prior-seizures",
+     "label": {
+      "en": "Previous alcohol withdrawal seizures",
+      "fr": "Convulsions de sevrage d'alcool antérieures"
+     }
+    },
+    {
+     "id": "prior-dts",
+     "label": {
+      "en": "Previous delirium tremens (DTs)",
+      "fr": "Delirium tremens (DT) antérieur"
+     }
+    },
+    {
+     "id": "blackouts",
+     "label": {
+      "en": "Previous blackouts from drinking",
+      "fr": "Pertes de mémoire (blackouts) liées à l'alcool"
+     }
+    },
+    {
+     "id": "prior-detox",
+     "label": {
+      "en": "Previous alcohol detox or rehab treatment",
+      "fr": "Désintoxication ou traitement de réadaptation pour l'alcool dans le passé"
+     }
+    },
+    {
+     "id": "sedatives",
+     "label": {
+      "en": "Used benzodiazepines or barbiturates in the past 30 days",
+      "fr": "Usage de benzodiazépines ou de barbituriques dans les 30 derniers jours"
+     }
+    },
+    {
+     "id": "other-substances",
+     "label": {
+      "en": "Used other substances (opioids, stimulants…) in the past 30 days",
+      "fr": "Usage d'autres substances (opiacés, stimulants…) dans les 30 derniers jours"
+     }
+    },
+    {
+     "id": "autonomic",
+     "label": {
+      "en": "Autonomic hyperactivity now: pulse over 120, tremor, sweating, agitation or nausea",
+      "fr": "Hyperactivité autonome actuelle : pouls > 120, tremblements, sudation, agitation ou nausées"
+     }
+    },
+    {
+     "id": "labs",
+     "label": {
+      "en": "Blood or liver test abnormalities linked to alcohol (e.g., raised MCV or GGT)",
+      "fr": "Anomalies sanguines ou hépatiques liées à l'alcool (p. ex. VGM ou GGT élevés)"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 3,
+     "label": {
+      "en": "Lower risk of severe withdrawal",
+      "fr": "Risque plus faible de sevrage sévère"
+     },
+     "tone": "low",
+     "note": {
+      "en": "Severe withdrawal is unlikely. Monitor with the CIWA-Ar scale and treat symptoms as they appear.",
+      "fr": "Un sevrage sévère est peu probable. Surveiller avec l'échelle CIWA-Ar et traiter les symptômes à mesure qu'ils apparaissent."
+     }
+    },
+    {
+     "min": 4,
+     "max": 10,
+     "label": {
+      "en": "High risk of severe withdrawal",
+      "fr": "Risque élevé de sevrage sévère"
+     },
+     "tone": "severe",
+     "note": {
+      "en": "A score of 4 or more predicts severe withdrawal (seizures, delirium tremens). Notify the provider, plan prophylaxis and close CIWA-Ar monitoring before symptoms peak.",
+      "fr": "Un score de 4 ou plus prédit un sevrage sévère (convulsions, delirium tremens). Aviser le prescripteur, planifier la prophylaxie et une surveillance CIWA-Ar rapprochée avant le pic des symptômes."
+     }
+    }
+   ]
+  },
+  {
+   "id": "auditc",
+   "name": {
+    "en": "AUDIT-C — Alcohol Use Disorders Identification Test (consumption)",
+    "fr": "AUDIT-C — Test d'identification des troubles liés à l'usage d'alcool (consommation)"
+   },
+   "short": {
+    "en": "AUDIT-C",
+    "fr": "AUDIT-C"
+   },
+   "description": {
+    "en": "Three-question screen for hazardous drinking. A positive screen is 4 or more for men and 3 or more for women.",
+    "fr": "Dépistage en trois questions de la consommation d'alcool à risque. Le dépistage est positif à 4 ou plus chez les hommes et à 3 ou plus chez les femmes."
+   },
+   "howTo": {
+    "en": "Ask the patient the 3 questions about their drinking over the last year and pick the answer that fits best for each one. Add the points — total 0 to 12.",
+    "fr": "Posez à la personne les 3 questions sur sa consommation d'alcool au cours de la dernière année et choisissez la réponse qui convient le mieux pour chacune. Additionnez les points — total de 0 à 12."
+   },
+   "input": "chips",
+   "options": [],
+   "items": [
+    {
+     "id": "frequency",
+     "label": {
+      "en": "How often do you have a drink containing alcohol?",
+      "fr": "À quelle fréquence consommez-vous des boissons contenant de l'alcool?"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Never",
+        "fr": "Jamais"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Monthly or less",
+        "fr": "Une fois par mois ou moins"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "2–4 times a month",
+        "fr": "2 à 4 fois par mois"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "2–3 times a week",
+        "fr": "2 à 3 fois par semaine"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "4 or more times a week",
+        "fr": "4 fois ou plus par semaine"
+       }
+      }
+     ]
+    },
+    {
+     "id": "quantity",
+     "label": {
+      "en": "How many standard drinks do you have on a typical day when you are drinking?",
+      "fr": "Combien de consommations standards prenez-vous un jour typique où vous buvez?"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "1 or 2",
+        "fr": "1 ou 2"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "3 or 4",
+        "fr": "3 ou 4"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "5 or 6",
+        "fr": "5 ou 6"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "7 to 9",
+        "fr": "7 à 9"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "10 or more",
+        "fr": "10 ou plus"
+       }
+      }
+     ]
+    },
+    {
+     "id": "binge",
+     "label": {
+      "en": "How often do you have 6 or more drinks on one occasion?",
+      "fr": "À quelle fréquence consommez-vous 6 consommations ou plus en une seule occasion?"
+     },
+     "options": [
+      {
+       "value": 0,
+       "label": {
+        "en": "Never",
+        "fr": "Jamais"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "en": "Less than monthly",
+        "fr": "Moins d'une fois par mois"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "en": "Monthly",
+        "fr": "Chaque mois"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "en": "Weekly",
+        "fr": "Chaque semaine"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "en": "Daily or almost daily",
+        "fr": "Chaque jour ou presque"
+       }
+      }
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 0,
+     "label": {
+      "en": "No reported drinking",
+      "fr": "Aucune consommation rapportée"
+     },
+     "tone": "low",
+     "note": {
+      "en": "No alcohol use reported. Reinforce and re-screen periodically.",
+      "fr": "Aucune consommation d'alcool rapportée. Renforcer et refaire le dépistage périodiquement."
+     }
+    },
+    {
+     "min": 1,
+     "max": 2,
+     "label": {
+      "en": "Low-risk drinking",
+      "fr": "Consommation à faible risque"
+     },
+     "tone": "low",
+     "note": {
+      "en": "Within low-risk limits for most adults. Brief positive reinforcement; re-screen at least yearly.",
+      "fr": "Dans les limites à faible risque pour la plupart des adultes. Renforcement positif bref; refaire le dépistage au moins chaque année."
+     }
+    },
+    {
+     "min": 3,
+     "max": 4,
+     "label": {
+      "en": "Increased risk — positive screen",
+      "fr": "Risque accru — dépistage positif"
+     },
+     "tone": "moderate",
+     "note": {
+      "en": "Positive screen (≥3 for women, ≥4 for men): hazardous drinking is likely. Give a brief intervention — feedback, clear advice to cut down, and a follow-up plan.",
+      "fr": "Dépistage positif (≥3 chez les femmes, ≥4 chez les hommes) : une consommation à risque est probable. Faire une intervention brève — rétroaction, conseil clair de réduire, et plan de suivi."
+     }
+    },
+    {
+     "min": 5,
+     "max": 7,
+     "label": {
+      "en": "High-risk drinking",
+      "fr": "Consommation à haut risque"
+     },
+     "tone": "high",
+     "note": {
+      "en": "Brief intervention plus monitoring. Ask about withdrawal history and daily use; consider the full AUDIT and offer referral options.",
+      "fr": "Intervention brève et surveillance. Questionner les antécédents de sevrage et l'usage quotidien; envisager l'AUDIT complet et offrir des options de référence."
+     }
+    },
+    {
+     "min": 8,
+     "max": 12,
+     "label": {
+      "en": "Very high risk — possible dependence",
+      "fr": "Risque très élevé — dépendance possible"
+     },
+     "tone": "severe",
+     "note": {
+      "en": "Assess for alcohol use disorder and withdrawal risk (see PAWSS and CIWA-Ar). Offer referral to addiction services; do not advise abrupt cessation in a dependent drinker without a plan.",
+      "fr": "Évaluer le trouble de l'usage d'alcool et le risque de sevrage (voir le PAWSS et le CIWA-Ar). Offrir une référence aux services en dépendance; ne pas conseiller un arrêt brusque chez une personne dépendante sans plan."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cage",
+   "name": {
+    "en": "CAGE — alcohol screening questionnaire",
+    "fr": "CAGE — questionnaire de dépistage de l'alcool"
+   },
+   "short": {
+    "en": "CAGE",
+    "fr": "CAGE"
+   },
+   "description": {
+    "en": "Four lifetime questions. Two or more “yes” answers are a clinically significant positive screen.",
+    "fr": "Quatre questions sur l'ensemble de la vie. Deux réponses « oui » ou plus constituent un dépistage positif cliniquement significatif."
+   },
+   "howTo": {
+    "en": "Ask the 4 questions about the patient's drinking over their whole lifetime. Each Yes scores 1 point — total 0 to 4.",
+    "fr": "Posez les 4 questions sur la consommation d'alcool de la personne au cours de sa vie entière. Chaque Oui vaut 1 point — total de 0 à 4."
+   },
+   "input": "chips",
+   "options": [
+    {
+     "value": 0,
+     "label": {
+      "en": "No",
+      "fr": "Non"
+     }
+    },
+    {
+     "value": 1,
+     "label": {
+      "en": "Yes",
+      "fr": "Oui"
+     }
+    }
+   ],
+   "items": [
+    {
+     "id": "cut",
+     "label": {
+      "en": "C — Have you ever felt you should Cut down on your drinking?",
+      "fr": "C — Avez-vous déjà senti que vous devriez réduire (Cut down) votre consommation d'alcool?"
+     }
+    },
+    {
+     "id": "annoyed",
+     "label": {
+      "en": "A — Have people Annoyed you by criticizing your drinking?",
+      "fr": "A — Des gens vous ont-ils agacé (Annoyed) en critiquant votre consommation d'alcool?"
+     }
+    },
+    {
+     "id": "guilty",
+     "label": {
+      "en": "G — Have you ever felt bad or Guilty about your drinking?",
+      "fr": "G — Vous êtes-vous déjà senti mal ou coupable (Guilty) à cause de votre consommation d'alcool?"
+     }
+    },
+    {
+     "id": "eyeopener",
+     "label": {
+      "en": "E — Have you ever had a drink first thing in the morning (an Eye-opener) to steady your nerves or get rid of a hangover?",
+      "fr": "E — Avez-vous déjà pris un verre dès le matin (Eye-opener) pour vous calmer les nerfs ou faire passer un lendemain de veille?"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 1,
+     "label": {
+      "en": "Negative screen",
+      "fr": "Dépistage négatif"
+     },
+     "tone": "low",
+     "note": {
+      "en": "No significant alcohol problem identified by CAGE. Continue routine screening — CAGE can miss early hazardous use, so pair it with AUDIT-C when in doubt.",
+      "fr": "Aucun problème d'alcool significatif identifié par le CAGE. Poursuivre le dépistage de routine — le CAGE peut manquer un usage à risque débutant; l'associer à l'AUDIT-C en cas de doute."
+     }
+    },
+    {
+     "min": 2,
+     "max": 4,
+     "label": {
+      "en": "Positive screen (2 or more)",
+      "fr": "Dépistage positif (2 ou plus)"
+     },
+     "tone": "high",
+     "note": {
+      "en": "Two or more “yes” answers suggest a clinically significant alcohol problem. Do a fuller assessment (quantity, withdrawal history, PAWSS), give a brief intervention and offer referral.",
+      "fr": "Deux réponses « oui » ou plus suggèrent un problème d'alcool cliniquement significatif. Faire une évaluation plus complète (quantité, antécédents de sevrage, PAWSS), une intervention brève et offrir une référence."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sows",
+   "name": {
+    "en": "SOWS — Subjective Opiate Withdrawal Scale",
+    "fr": "SOWS — Échelle subjective de sevrage des opiacés"
+   },
+   "short": {
+    "en": "SOWS",
+    "fr": "SOWS"
+   },
+   "description": {
+    "en": "The patient's own rating of 16 opioid withdrawal symptoms, each scored 0–4. Use it alongside the objective COWS scale.",
+    "fr": "L'auto-évaluation par la personne de 16 symptômes de sevrage des opiacés, chacun coté de 0 à 4. À utiliser avec l'échelle COWS objective."
+   },
+   "howTo": {
+    "en": "The patient rates each of the 16 symptoms as they feel right now, from 0 (not at all) to 4 (extremely). Add the points — total 0 to 64.",
+    "fr": "La personne cote chacun des 16 symptômes selon ce qu'elle ressent en ce moment, de 0 (pas du tout) à 4 (extrêmement). Additionnez les points — total de 0 à 64."
+   },
+   "input": "chips",
+   "options": [
+    {
+     "value": 0,
+     "label": {
+      "en": "Not at all",
+      "fr": "Pas du tout"
+     }
+    },
+    {
+     "value": 1,
+     "label": {
+      "en": "A little",
+      "fr": "Un peu"
+     }
+    },
+    {
+     "value": 2,
+     "label": {
+      "en": "Moderately",
+      "fr": "Modérément"
+     }
+    },
+    {
+     "value": 3,
+     "label": {
+      "en": "Quite a bit",
+      "fr": "Beaucoup"
+     }
+    },
+    {
+     "value": 4,
+     "label": {
+      "en": "Extremely",
+      "fr": "Extrêmement"
+     }
+    }
+   ],
+   "items": [
+    {
+     "id": "anxious",
+     "label": {
+      "en": "I feel anxious",
+      "fr": "Je me sens anxieux(se)"
+     }
+    },
+    {
+     "id": "yawning",
+     "label": {
+      "en": "I feel like yawning",
+      "fr": "J'ai envie de bâiller"
+     }
+    },
+    {
+     "id": "perspiring",
+     "label": {
+      "en": "I am perspiring",
+      "fr": "Je transpire"
+     }
+    },
+    {
+     "id": "teary",
+     "label": {
+      "en": "My eyes are teary",
+      "fr": "J'ai les yeux larmoyants"
+     }
+    },
+    {
+     "id": "nose",
+     "label": {
+      "en": "My nose is running",
+      "fr": "Mon nez coule"
+     }
+    },
+    {
+     "id": "goosebumps",
+     "label": {
+      "en": "I have goosebumps",
+      "fr": "J'ai la chair de poule"
+     }
+    },
+    {
+     "id": "shaky",
+     "label": {
+      "en": "I feel shaky",
+      "fr": "Je me sens tremblant(e)"
+     }
+    },
+    {
+     "id": "hotflush",
+     "label": {
+      "en": "I feel like I have a hot flush",
+      "fr": "J'ai des bouffées de chaleur"
+     }
+    },
+    {
+     "id": "cold",
+     "label": {
+      "en": "I feel cold",
+      "fr": "J'ai froid"
+     }
+    },
+    {
+     "id": "aches",
+     "label": {
+      "en": "My bones and muscles ache",
+      "fr": "Mes os et mes muscles me font mal"
+     }
+    },
+    {
+     "id": "restless",
+     "label": {
+      "en": "I feel restless",
+      "fr": "Je me sens agité(e)"
+     }
+    },
+    {
+     "id": "nauseous",
+     "label": {
+      "en": "I feel nauseous",
+      "fr": "J'ai des nausées"
+     }
+    },
+    {
+     "id": "vomiting",
+     "label": {
+      "en": "I feel like vomiting",
+      "fr": "J'ai envie de vomir"
+     }
+    },
+    {
+     "id": "twitch",
+     "label": {
+      "en": "My muscles twitch",
+      "fr": "Mes muscles ont des spasmes"
+     }
+    },
+    {
+     "id": "cramps",
+     "label": {
+      "en": "I have stomach cramps",
+      "fr": "J'ai des crampes d'estomac"
+     }
+    },
+    {
+     "id": "craving",
+     "label": {
+      "en": "I feel like using now (craving)",
+      "fr": "J'ai envie de consommer maintenant"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 0,
+     "label": {
+      "en": "No symptoms reported",
+      "fr": "Aucun symptôme rapporté"
+     },
+     "tone": "low",
+     "note": {
+      "en": "No subjective withdrawal reported. Keep reassessing — symptoms can build over hours; confirm with COWS before any buprenorphine dose.",
+      "fr": "Aucun sevrage subjectif rapporté. Continuer à réévaluer — les symptômes peuvent s'installer en quelques heures; confirmer avec le COWS avant toute dose de buprénorphine."
+     }
+    },
+    {
+     "min": 1,
+     "max": 10,
+     "label": {
+      "en": "Mild withdrawal",
+      "fr": "Sevrage léger"
+     },
+     "tone": "low",
+     "note": {
+      "en": "Comfort measures and reassurance; offer comfort medications as ordered and reassess every 2–4 hours.",
+      "fr": "Mesures de confort et réassurance; offrir la médication de confort selon les ordonnances et réévaluer toutes les 2 à 4 heures."
+     }
+    },
+    {
+     "min": 11,
+     "max": 20,
+     "label": {
+      "en": "Moderate withdrawal",
+      "fr": "Sevrage modéré"
+     },
+     "tone": "moderate",
+     "note": {
+      "en": "Notify the provider, give symptom-relief medication as ordered, and check the buprenorphine readiness flag in the COWS scale.",
+      "fr": "Aviser le prescripteur, donner la médication de soulagement selon les ordonnances, et vérifier l'indicateur de préparation à la buprénorphine dans l'échelle COWS."
+     }
+    },
+    {
+     "min": 21,
+     "max": 64,
+     "label": {
+      "en": "Severe withdrawal",
+      "fr": "Sevrage sévère"
+     },
+     "tone": "severe",
+     "note": {
+      "en": "Urgent provider review: prioritize induction or comfort medication, watch hydration, and monitor closely until symptoms trend down.",
+      "fr": "Révision urgente par le prescripteur : prioriser l'induction ou la médication de confort, surveiller l'hydratation et observer de près jusqu'à amélioration."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cws",
+   "name": {
+    "en": "Cannabis Withdrawal Scale (CWS)",
+    "fr": "Échelle de sevrage du cannabis (CWS)"
+   },
+   "short": {
+    "en": "CWS — Cannabis",
+    "fr": "CWS — Cannabis"
+   },
+   "description": {
+    "en": "19 withdrawal symptoms, each rated 0 (none) to 10 (severe) for the last 24 hours. In the validation study, a total of 29 or more identified significant cannabis withdrawal.",
+    "fr": "19 symptômes de sevrage, chacun coté de 0 (aucun) à 10 (sévère) pour les dernières 24 heures. Dans l'étude de validation, un total de 29 ou plus identifiait un sevrage de cannabis significatif."
+   },
+   "howTo": {
+    "en": "Rate each of the 19 symptoms for the last 24 hours, from 0 (none) to 10 (severe). Add the points — total 0 to 190.",
+    "fr": "Cotez chacun des 19 symptômes pour les dernières 24 heures, de 0 (aucun) à 10 (sévère). Additionnez les points — total de 0 à 190."
+   },
+   "input": "select",
+   "options": [
+    {
+     "value": 0,
+     "label": {
+      "en": "0",
+      "fr": "0"
+     }
+    },
+    {
+     "value": 1,
+     "label": {
+      "en": "1",
+      "fr": "1"
+     }
+    },
+    {
+     "value": 2,
+     "label": {
+      "en": "2",
+      "fr": "2"
+     }
+    },
+    {
+     "value": 3,
+     "label": {
+      "en": "3",
+      "fr": "3"
+     }
+    },
+    {
+     "value": 4,
+     "label": {
+      "en": "4",
+      "fr": "4"
+     }
+    },
+    {
+     "value": 5,
+     "label": {
+      "en": "5",
+      "fr": "5"
+     }
+    },
+    {
+     "value": 6,
+     "label": {
+      "en": "6",
+      "fr": "6"
+     }
+    },
+    {
+     "value": 7,
+     "label": {
+      "en": "7",
+      "fr": "7"
+     }
+    },
+    {
+     "value": 8,
+     "label": {
+      "en": "8",
+      "fr": "8"
+     }
+    },
+    {
+     "value": 9,
+     "label": {
+      "en": "9",
+      "fr": "9"
+     }
+    },
+    {
+     "value": 10,
+     "label": {
+      "en": "10",
+      "fr": "10"
+     }
+    }
+   ],
+   "items": [
+    {
+     "id": "craving",
+     "label": {
+      "en": "Craving to smoke cannabis",
+      "fr": "Envie de fumer du cannabis"
+     }
+    },
+    {
+     "id": "depressed",
+     "label": {
+      "en": "Feeling depressed",
+      "fr": "Humeur dépressive"
+     }
+    },
+    {
+     "id": "sweating",
+     "label": {
+      "en": "Waking up sweating (night sweats)",
+      "fr": "Se réveiller en sueur (sueurs nocturnes)"
+     }
+    },
+    {
+     "id": "appetite",
+     "label": {
+      "en": "Loss of appetite",
+      "fr": "Perte d'appétit"
+     }
+    },
+    {
+     "id": "restless",
+     "label": {
+      "en": "Restlessness",
+      "fr": "Agitation / fébrilité"
+     }
+    },
+    {
+     "id": "dreams",
+     "label": {
+      "en": "Nightmares or strange, vivid dreams",
+      "fr": "Cauchemars ou rêves étranges et intenses"
+     }
+    },
+    {
+     "id": "early-waking",
+     "label": {
+      "en": "Waking up early",
+      "fr": "Réveil précoce"
+     }
+    },
+    {
+     "id": "headache",
+     "label": {
+      "en": "Headache",
+      "fr": "Maux de tête"
+     }
+    },
+    {
+     "id": "angered",
+     "label": {
+      "en": "Being easily angered",
+      "fr": "Se mettre en colère facilement"
+     }
+    },
+    {
+     "id": "mood-swings",
+     "label": {
+      "en": "Mood swings",
+      "fr": "Sautes d'humeur"
+     }
+    },
+    {
+     "id": "nervous",
+     "label": {
+      "en": "Feeling nervous or anxious",
+      "fr": "Nervosité ou anxiété"
+     }
+    },
+    {
+     "id": "tension",
+     "label": {
+      "en": "Physical tension",
+      "fr": "Tension physique"
+     }
+    },
+    {
+     "id": "sleep",
+     "label": {
+      "en": "Difficulty sleeping",
+      "fr": "Difficulté à dormir"
+     }
+    },
+    {
+     "id": "unwell",
+     "label": {
+      "en": "Feeling physically unwell / nauseated",
+      "fr": "Malaise physique / nausées"
+     }
+    },
+    {
+     "id": "hot-flushes",
+     "label": {
+      "en": "Hot flushes",
+      "fr": "Bouffées de chaleur"
+     }
+    },
+    {
+     "id": "irritable",
+     "label": {
+      "en": "Irritability",
+      "fr": "Irritabilité"
+     }
+    },
+    {
+     "id": "stomach",
+     "label": {
+      "en": "Stomach pains",
+      "fr": "Douleurs à l'estomac"
+     }
+    },
+    {
+     "id": "shaky",
+     "label": {
+      "en": "Shakiness or tremor",
+      "fr": "Tremblements"
+     }
+    },
+    {
+     "id": "tired",
+     "label": {
+      "en": "Feeling tired or lacking energy",
+      "fr": "Fatigue ou manque d'énergie"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 0,
+     "label": {
+      "en": "No symptoms reported",
+      "fr": "Aucun symptôme rapporté"
+     },
+     "tone": "low",
+     "note": {
+      "en": "No cannabis withdrawal symptoms in the last 24 hours. Reassess daily — symptoms typically start 1–3 days after stopping.",
+      "fr": "Aucun symptôme de sevrage du cannabis dans les dernières 24 heures. Réévaluer chaque jour — les symptômes débutent habituellement 1 à 3 jours après l'arrêt."
+     }
+    },
+    {
+     "min": 1,
+     "max": 28,
+     "label": {
+      "en": "Mild — below the significant-withdrawal cutoff",
+      "fr": "Léger — sous le seuil de sevrage significatif"
+     },
+     "tone": "low",
+     "note": {
+      "en": "Support sleep, appetite and irritability with routine comfort measures; symptoms usually peak on days 2–6 and settle within 1–2 weeks.",
+      "fr": "Soutenir le sommeil, l'appétit et l'irritabilité avec des mesures de confort de routine; les symptômes culminent habituellement aux jours 2 à 6 et se résorbent en 1 à 2 semaines."
+     }
+    },
+    {
+     "min": 29,
+     "max": 95,
+     "label": {
+      "en": "Significant withdrawal (29 or more)",
+      "fr": "Sevrage significatif (29 ou plus)"
+     },
+     "tone": "moderate",
+     "note": {
+      "en": "At or above the validated cutoff for significant withdrawal. Notify the provider, treat the worst symptoms (sleep, appetite, agitation), and arrange follow-up — withdrawal is a common reason for relapse.",
+      "fr": "Au seuil validé de sevrage significatif ou au-delà. Aviser le prescripteur, traiter les symptômes les plus incommodants (sommeil, appétit, agitation) et prévoir un suivi — le sevrage est une cause fréquente de rechute."
+     }
+    },
+    {
+     "min": 96,
+     "max": 190,
+     "label": {
+      "en": "Severe withdrawal burden",
+      "fr": "Sevrage sévère"
+     },
+     "tone": "high",
+     "note": {
+      "en": "Very high symptom burden. Provider review, active symptom management, close follow-up, and screening for anxiety, depression and psychosis symptoms.",
+      "fr": "Charge de symptômes très élevée. Révision par le prescripteur, prise en charge active des symptômes, suivi rapproché et dépistage de l'anxiété, de la dépression et des symptômes psychotiques."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mnws",
+   "name": {
+    "en": "Minnesota Nicotine Withdrawal Scale (MNWS)",
+    "fr": "Échelle de sevrage à la nicotine du Minnesota (MNWS)"
+   },
+   "short": {
+    "en": "MNWS — Nicotine",
+    "fr": "MNWS — Nicotine"
+   },
+   "description": {
+    "en": "15 nicotine withdrawal symptoms, each rated 0 (none) to 4 (severe) for the last 24 hours. There is no single diagnostic cutoff — the total tracks overall severity and response to treatment.",
+    "fr": "15 symptômes de sevrage à la nicotine, chacun coté de 0 (aucun) à 4 (sévère) pour les dernières 24 heures. Il n'y a pas de seuil diagnostique unique — le total suit la sévérité globale et la réponse au traitement."
+   },
+   "howTo": {
+    "en": "Rate each of the 15 symptoms for the last 24 hours, from 0 (none) to 4 (severe). Add the points — total 0 to 60.",
+    "fr": "Cotez chacun des 15 symptômes pour les dernières 24 heures, de 0 (aucun) à 4 (sévère). Additionnez les points — total de 0 à 60."
+   },
+   "input": "chips",
+   "options": [
+    {
+     "value": 0,
+     "label": {
+      "en": "None",
+      "fr": "Aucun"
+     }
+    },
+    {
+     "value": 1,
+     "label": {
+      "en": "Slight",
+      "fr": "Léger"
+     }
+    },
+    {
+     "value": 2,
+     "label": {
+      "en": "Mild",
+      "fr": "Faible"
+     }
+    },
+    {
+     "value": 3,
+     "label": {
+      "en": "Moderate",
+      "fr": "Modéré"
+     }
+    },
+    {
+     "value": 4,
+     "label": {
+      "en": "Severe",
+      "fr": "Sévère"
+     }
+    }
+   ],
+   "items": [
+    {
+     "id": "anger",
+     "label": {
+      "en": "Angry, irritable or frustrated",
+      "fr": "En colère, irritable ou frustré(e)"
+     }
+    },
+    {
+     "id": "anxiety",
+     "label": {
+      "en": "Anxious or nervous",
+      "fr": "Anxieux(se) ou nerveux(se)"
+     }
+    },
+    {
+     "id": "depressed",
+     "label": {
+      "en": "Depressed mood or sad",
+      "fr": "Humeur dépressive ou tristesse"
+     }
+    },
+    {
+     "id": "craving",
+     "label": {
+      "en": "Desire or craving to smoke",
+      "fr": "Désir ou envie de fumer"
+     }
+    },
+    {
+     "id": "concentration",
+     "label": {
+      "en": "Difficulty concentrating",
+      "fr": "Difficulté de concentration"
+     }
+    },
+    {
+     "id": "dizziness",
+     "label": {
+      "en": "Dizziness",
+      "fr": "Étourdissements"
+     }
+    },
+    {
+     "id": "appetite",
+     "label": {
+      "en": "Increased appetite or hunger",
+      "fr": "Appétit ou faim augmentés"
+     }
+    },
+    {
+     "id": "insomnia",
+     "label": {
+      "en": "Insomnia or sleep problems",
+      "fr": "Insomnie ou troubles du sommeil"
+     }
+    },
+    {
+     "id": "restlessness",
+     "label": {
+      "en": "Restlessness",
+      "fr": "Agitation / fébrilité"
+     }
+    },
+    {
+     "id": "impatience",
+     "label": {
+      "en": "Impatience",
+      "fr": "Impatience"
+     }
+    },
+    {
+     "id": "constipation",
+     "label": {
+      "en": "Constipation",
+      "fr": "Constipation"
+     }
+    },
+    {
+     "id": "coughing",
+     "label": {
+      "en": "Coughing",
+      "fr": "Toux"
+     }
+    },
+    {
+     "id": "mouth-ulcers",
+     "label": {
+      "en": "Mouth ulcers",
+      "fr": "Ulcères buccaux"
+     }
+    },
+    {
+     "id": "drowsiness",
+     "label": {
+      "en": "Drowsiness",
+      "fr": "Somnolence"
+     }
+    },
+    {
+     "id": "sore-throat",
+     "label": {
+      "en": "Sore throat",
+      "fr": "Mal de gorge"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 0,
+     "label": {
+      "en": "No symptoms reported",
+      "fr": "Aucun symptôme rapporté"
+     },
+     "tone": "low",
+     "note": {
+      "en": "No nicotine withdrawal symptoms in the last 24 hours. Keep offering support — symptoms often peak 2–3 days after quitting.",
+      "fr": "Aucun symptôme de sevrage à la nicotine dans les dernières 24 heures. Continuer à offrir du soutien — les symptômes culminent souvent 2 à 3 jours après l'arrêt."
+     }
+    },
+    {
+     "min": 1,
+     "max": 15,
+     "label": {
+      "en": "Mild withdrawal",
+      "fr": "Sevrage léger"
+     },
+     "tone": "low",
+     "note": {
+      "en": "Reassurance and coping strategies; offer nicotine replacement (patch, gum or lozenge) per protocol if not already started.",
+      "fr": "Réassurance et stratégies d'adaptation; offrir un substitut nicotinique (timbre, gomme ou pastille) selon le protocole s'il n'est pas déjà commencé."
+     }
+    },
+    {
+     "min": 16,
+     "max": 30,
+     "label": {
+      "en": "Moderate withdrawal",
+      "fr": "Sevrage modéré"
+     },
+     "tone": "moderate",
+     "note": {
+      "en": "Notify the provider if nicotine replacement is not in place or is insufficient — combination therapy (patch plus a short-acting form) is often needed. Reassess daily.",
+      "fr": "Aviser le prescripteur si le substitut nicotinique n'est pas en place ou est insuffisant — une thérapie combinée (timbre plus une forme à action rapide) est souvent nécessaire. Réévaluer chaque jour."
+     }
+    },
+    {
+     "min": 31,
+     "max": 45,
+     "label": {
+      "en": "Moderately severe withdrawal",
+      "fr": "Sevrage modérément sévère"
+     },
+     "tone": "high",
+     "note": {
+      "en": "Provider review to optimize cessation pharmacotherapy; watch mood closely and screen for depression. Arrange quitline / follow-up support.",
+      "fr": "Révision par le prescripteur pour optimiser la pharmacothérapie de cessation; surveiller l'humeur de près et dépister la dépression. Organiser un soutien (ligne d'aide, suivi)."
+     }
+    },
+    {
+     "min": 46,
+     "max": 60,
+     "label": {
+      "en": "Severe withdrawal",
+      "fr": "Sevrage sévère"
+     },
+     "tone": "severe",
+     "note": {
+      "en": "Severe symptom burden: urgent provider review of cessation medication, close mood monitoring, and intensive follow-up — unmanaged withdrawal is a leading cause of relapse.",
+      "fr": "Charge de symptômes sévère : révision urgente de la médication de cessation par le prescripteur, surveillance étroite de l'humeur et suivi intensif — un sevrage non traité est une cause majeure de rechute."
+     }
+    }
+   ]
+  }
+ ],
+ "benzo": [
+  {
+   "id": "alprazolam",
+   "en": "Alprazolam (Xanax)",
+   "fr": "Alprazolam (Xanax)",
+   "ratio": 20,
+   "type": "mul"
+  },
+  {
+   "id": "bromazepam",
+   "en": "Bromazepam (Lectopam)",
+   "fr": "Bromazépam (Lectopam)",
+   "ratio": 1.67,
+   "type": "mul"
+  },
+  {
+   "id": "chlordiazepoxide",
+   "en": "Chlordiazepoxide (Librium)",
+   "fr": "Chlordiazépoxide (Librium)",
+   "ratio": 2.5,
+   "type": "div"
+  },
+  {
+   "id": "clobazam",
+   "en": "Clobazam (Frisium)",
+   "fr": "Clobazam (Frisium)",
+   "ratio": 2,
+   "type": "div"
+  },
+  {
+   "id": "clonazepam",
+   "en": "Clonazepam (Rivotril)",
+   "fr": "Clonazépam (Rivotril)",
+   "ratio": 20,
+   "type": "mul"
+  },
+  {
+   "id": "clorazepate",
+   "en": "Clorazepate (Tranxene)",
+   "fr": "Clorazépate (Tranxene)",
+   "ratio": 1.5,
+   "type": "div"
+  },
+  {
+   "id": "diazepam",
+   "en": "Diazepam (Valium)",
+   "fr": "Diazépam (Valium)",
+   "ratio": 1,
+   "type": "mul"
+  },
+  {
+   "id": "estazolam",
+   "en": "Estazolam (ProSom)",
+   "fr": "Estazolam (ProSom)",
+   "ratio": 5,
+   "type": "mul"
+  },
+  {
+   "id": "flurazepam",
+   "en": "Flurazepam (Dalmane)",
+   "fr": "Flurazépam (Dalmane)",
+   "ratio": 3,
+   "type": "div"
+  },
+  {
+   "id": "lorazepam",
+   "en": "Lorazepam (Ativan)",
+   "fr": "Lorazépam (Ativan)",
+   "ratio": 10,
+   "type": "mul"
+  },
+  {
+   "id": "midazolam",
+   "en": "Midazolam (Versed)",
+   "fr": "Midazolam (Versed)",
+   "ratio": 0,
+   "type": "special"
+  },
+  {
+   "id": "nitrazepam",
+   "en": "Nitrazepam (Mogadon)",
+   "fr": "Nitrazépam (Mogadon)",
+   "ratio": 1,
+   "type": "mul"
+  },
+  {
+   "id": "oxazepam",
+   "en": "Oxazepam (Serax)",
+   "fr": "Oxazépam (Serax)",
+   "ratio": 2,
+   "type": "div"
+  },
+  {
+   "id": "quazepam",
+   "en": "Quazepam (Doral)",
+   "fr": "Quazépam (Doral)",
+   "ratio": 2,
+   "type": "div"
+  },
+  {
+   "id": "temazepam",
+   "en": "Temazepam (Restoril)",
+   "fr": "Témazépam (Restoril)",
+   "ratio": 2,
+   "type": "div"
+  },
+  {
+   "id": "triazolam",
+   "en": "Triazolam (Halcion)",
+   "fr": "Triazolam (Halcion)",
+   "ratio": 20,
+   "type": "mul"
+  }
+ ],
+ "opioid": [
+  {
+   "id": "morphine",
+   "en": "Morphine, oral (MS Contin, Statex)",
+   "fr": "Morphine orale (MS Contin, Statex)",
+   "ratio": 1,
+   "type": "mul"
+  },
+  {
+   "id": "hydromorphone",
+   "en": "Hydromorphone, oral (Dilaudid)",
+   "fr": "Hydromorphone orale (Dilaudid)",
+   "ratio": 5,
+   "type": "mul"
+  },
+  {
+   "id": "oxycodone",
+   "en": "Oxycodone, oral (OxyContin, Supeudol)",
+   "fr": "Oxycodone orale (OxyContin, Supeudol)",
+   "ratio": 1.5,
+   "type": "mul"
+  },
+  {
+   "id": "oxycocet",
+   "en": "Oxycodone + acetaminophen (Percocet, Oxycocet) — enter mg of oxycodone",
+   "fr": "Oxycodone + acétaminophène (Percocet, Oxycocet) — entrer les mg d'oxycodone",
+   "ratio": 1.5,
+   "type": "mul"
+  },
+  {
+   "id": "codeine",
+   "en": "Codeine, oral (Tylenol #3, Empracet)",
+   "fr": "Codéine orale (Tylenol no 3, Empracet)",
+   "ratio": 0.15,
+   "type": "mul"
+  },
+  {
+   "id": "tramadol",
+   "en": "Tramadol (Ultram, Tridural)",
+   "fr": "Tramadol (Ultram, Tridural)",
+   "ratio": 0.2,
+   "type": "mul"
+  },
+  {
+   "id": "tapentadol",
+   "en": "Tapentadol (Nucynta)",
+   "fr": "Tapentadol (Nucynta)",
+   "ratio": 0.4,
+   "type": "mul"
+  },
+  {
+   "id": "fentanyl",
+   "en": "Fentanyl patch (Duragesic) — enter mcg/h, times/day = 1",
+   "fr": "Timbre de fentanyl (Duragesic) — entrer les mcg/h, fois/jour = 1",
+   "ratio": 2.4,
+   "type": "mul"
+  },
+  {
+   "id": "methadone",
+   "en": "Methadone — non-linear, do not convert",
+   "fr": "Méthadone — non linéaire, ne pas convertir",
+   "ratio": 0,
+   "type": "special"
+  },
+  {
+   "id": "buprenorphine",
+   "en": "Buprenorphine (Suboxone, Sublocade) — do not convert",
+   "fr": "Buprénorphine (Suboxone, Sublocade) — ne pas convertir",
+   "ratio": 0,
+   "type": "special"
+  },
+  {
+   "id": "anileridine",
+   "en": "Anileridine (Leritine) — discontinued, no validated factor",
+   "fr": "Aniléridine (Leritine) — retirée, aucun facteur validé",
+   "ratio": 0,
+   "type": "special"
+  }
+ ]
+}

@@ -1,0 +1,245 @@
+{
+ "opioid-deaths": {
+  "title": "Décès apparemment liés à une intoxication aux opioïdes au Canada, par année",
+  "unit": "décès",
+  "source": "Agence de la santé publique du Canada, Méfaits associés aux opioïdes et aux stimulants au Canada",
+  "note": "Valeurs arrondies à la centaine près et sujettes à révision; consultez le tableau de bord de l'ASPC pour les chiffres à jour."
+ },
+ "auds-dsm": {
+  "title": "Sévérité du trouble lié à l'usage d'alcool selon le nombre de critères du DSM-5 (sur 11)",
+  "labels": [
+   "Léger",
+   "Modéré",
+   "Sévère"
+  ],
+  "disp": [
+   "2 ou 3 critères",
+   "4 ou 5 critères",
+   "6 critères ou plus"
+  ],
+  "unit": "critères",
+  "source": "American Psychiatric Association, DSM-5-TR",
+  "note": "Les barres indiquent le haut de chaque intervalle."
+ },
+ "alcohol-guidance": {
+  "title": "Repères canadiens sur l'alcool et la santé : risque selon le nombre de verres standard par semaine",
+  "labels": [
+   "Risque faible",
+   "Risque modéré",
+   "Risque de plus en plus élevé"
+  ],
+  "disp": [
+   "2 ou moins",
+   "3 à 6",
+   "7 ou plus"
+  ],
+  "unit": "verres par semaine",
+  "source": "Centre canadien sur les dépendances et l'usage de substances (CCDUS), 2023",
+  "note": "Les barres indiquent le haut de chaque intervalle (7 et plus affiché à 10). Un verre standard = 13,45 g d'alcool."
+ },
+ "alcohol-withdrawal-timeline": {
+  "title": "Apparition habituelle des symptômes de sevrage d'alcool (heures après le dernier verre)",
+  "labels": [
+   "Tremblements, anxiété, sueurs, nausées",
+   "Convulsions de sevrage",
+   "Hallucinose alcoolique",
+   "Delirium tremens"
+  ],
+  "unit": "heures",
+  "source": "Évolution clinique typique (Manuel MSD, toxicité et sevrage de l'alcool; CAMH)",
+  "note": "Intervalles typiques; le moment varie selon la personne, la quantité d'alcool et les autres problèmes de santé."
+ },
+ "opioid-withdrawal-timeline": {
+  "title": "Évolution typique du sevrage d'opioïdes (heures après la dernière dose)",
+  "labels": [
+   "Opioïdes à courte action (héroïne, oxycodone) : début",
+   "Courte action : pic des symptômes",
+   "Courte action : fin de la phase aiguë",
+   "Méthadone : début",
+   "Méthadone : phase aiguë"
+  ],
+  "unit": "heures",
+  "source": "Évolution clinique typique (Srivastava AB et coll., The Lancet, 2020; Manuel MSD)",
+  "note": "Intervalles typiques. Le sevrage du fentanyl peut commencer plus tard et durer plus longtemps qu'avec les autres opioïdes à courte action."
+ },
+ "oat-mortality": {
+  "title": "Décès pour 1 000 années-personnes, en traitement par agonistes opioïdes et hors traitement",
+  "labels": [
+   "Méthadone — hors traitement",
+   "Méthadone — en traitement",
+   "Buprénorphine — hors traitement",
+   "Buprénorphine — en traitement"
+  ],
+  "disp": [
+   "36,1",
+   "11,3",
+   "9,5",
+   "4,3"
+  ],
+  "unit": "décès pour 1 000 années-personnes",
+  "source": "Sordo L et al. Mortality risk during and after opioid substitution treatment. BMJ 2017;357:j1550",
+  "note": "Mortalité toutes causes confondues, études de cohorte regroupées."
+ },
+ "who-alcohol-deaths": {
+  "title": "Décès attribuables à l'alcool dans le monde en 2019, selon la cause",
+  "labels": [
+   "Maladies non transmissibles",
+   "Traumatismes",
+   "Maladies transmissibles"
+  ],
+  "disp": [
+   "1,6 million",
+   "724 000",
+   "284 000"
+  ],
+  "unit": "millions de décès",
+  "source": "Organisation mondiale de la Santé, Rapport de situation mondial sur l'alcool, la santé et le traitement des troubles liés à l'usage de substances, 2024",
+  "note": "Les maladies non transmissibles comprennent environ 474 000 décès cardiovasculaires et 401 000 décès par cancer."
+ },
+ "stimulant-timeline": {
+  "title": "Phases typiques du sevrage de stimulants (jours après la dernière consommation)",
+  "labels": [
+   "Crash : épuisement, humeur basse, hypersomnie",
+   "Sevrage : envies, irritabilité, sommeil perturbé",
+   "Extinction : envies intermittentes"
+  ],
+  "unit": "jours",
+  "source": "Évolution clinique typique du sevrage de cocaïne et de méthamphétamine",
+  "note": "Les envies peuvent revenir pendant des mois, surtout avec les déclencheurs et le stress."
+ },
+ "benzo-taper": {
+  "title": "Exemple seulement : dose de diazépam pendant une diminution graduelle (mg/jour, toutes les 2 semaines)",
+  "labels": [
+   "Début",
+   "Sem. 2",
+   "Sem. 4",
+   "Sem. 6",
+   "Sem. 8",
+   "Sem. 10",
+   "Sem. 12",
+   "Sem. 14",
+   "Sem. 16"
+  ],
+  "unit": "mg/jour",
+  "source": "Calendrier illustratif inspiré de l'approche du Manuel Ashton (réductions d'environ 10 %)",
+  "note": "Illustratif, ce n'est pas une ordonnance. Le rythme est fixé avec le prescripteur et ralenti si des symptômes de sevrage apparaissent."
+ },
+ "cannabis-risk": {
+  "title": "Proportion approximative des personnes qui consomment du cannabis qui développent un trouble lié à son usage",
+  "labels": [
+   "Ensemble des personnes qui consomment",
+   "Début à l'adolescence"
+  ],
+  "disp": [
+   "environ 1 sur 10",
+   "environ 1 sur 6"
+  ],
+  "unit": "%",
+  "source": "Volkow ND et al. Adverse health effects of marijuana use. NEJM 2014;370:2219-27",
+  "note": "Le risque est plus élevé avec un usage quotidien et des produits à forte teneur en THC."
+ },
+ "care-intensity": {
+  "title": "Heures typiques de traitement structuré par semaine, selon le niveau de soins",
+  "labels": [
+   "Counselling externe",
+   "Programme externe intensif",
+   "Traitement de jour",
+   "Traitement en résidence"
+  ],
+  "disp": [
+   "1 à 2 h",
+   "9 à 19 h",
+   "20 h et plus",
+   "24 h/24, 7 j/7"
+  ],
+  "unit": "heures par semaine",
+  "source": "Adapté des niveaux de soins des critères de l'ASAM",
+  "note": "Les intervalles varient selon le programme et la province."
+ },
+ "relapse-rates": {
+  "title": "Taux de rechute : dépendance comparée à d'autres maladies chroniques",
+  "labels": [
+   "Diabète de type 1",
+   "Dépendance aux drogues",
+   "Hypertension",
+   "Asthme"
+  ],
+  "disp": [
+   "30 à 50 %",
+   "40 à 60 %",
+   "50 à 70 %",
+   "50 à 70 %"
+  ],
+  "unit": "%",
+  "source": "National Institute on Drug Abuse (NIDA), Drugs, Brains, and Behavior: The Science of Addiction; McLellan AT et al., JAMA 2000",
+  "note": "Les barres indiquent le haut de chaque intervalle."
+ },
+ "pgsi": {
+  "title": "Indice canadien du jeu excessif (ICJE) : catégories de score",
+  "labels": [
+   "Jeu sans problème",
+   "Risque faible",
+   "Risque modéré",
+   "Jeu problématique"
+  ],
+  "disp": [
+   "0",
+   "1 à 2",
+   "3 à 7",
+   "8 ou plus"
+  ],
+  "unit": "score ICJE (0 à 27)",
+  "source": "Ferris J, Wynne H. Indice canadien du jeu excessif : rapport final. Centre canadien de lutte contre l'alcoolisme et les toxicomanies, 2001",
+  "note": "Les barres indiquent le haut de chaque intervalle (8 et plus affiché à 12). L'ICJE compte neuf questions notées de 0 à 3."
+ },
+ "qc-centres": {
+  "title": "Centres de thérapie à long terme au Québec, selon le financement et la clientèle",
+  "labels": [
+   "Aide sociale — hommes et mixtes",
+   "Aide sociale — femmes",
+   "Premières Nations et Inuits",
+   "Privés (non couverts)"
+  ],
+  "disp": [
+   "30",
+   "5",
+   "3",
+   "7"
+  ],
+  "unit": "centres",
+  "source": "Carte des centres de thérapie à long terme d'Addicto.ca, d'après un bottin régional (décembre 2026)",
+  "note": "Centres offrant des programmes avec hébergement d'un mois et plus."
+ },
+ "craft": {
+  "title": "Proportion des proches réticents entrés en traitement, selon l'approche familiale",
+  "labels": [
+   "Soutien type Al-Anon",
+   "Intervention de confrontation (type Johnson)",
+   "CRAFT (renforcement communautaire et entraînement familial)"
+  ],
+  "disp": [
+   "13 %",
+   "30 %",
+   "64 %"
+  ],
+  "unit": "%",
+  "source": "Miller WR, Meyers RJ, Tonigan JS. J Consult Clin Psychol 1999;67(5):688–697",
+  "note": "Essai randomisé auprès de 130 membres de familles d'adultes ayant un problème d'alcool et refusant le traitement."
+ },
+ "aud-nnt": {
+  "title": "Nombre de personnes à traiter (NPT) pour éviter un retour à la consommation",
+  "labels": [
+   "Acamprosate — toute consommation",
+   "Naltrexone 50 mg — consommation excessive",
+   "Naltrexone 50 mg — toute consommation"
+  ],
+  "disp": [
+   "NPT 12",
+   "NPT 12",
+   "NPT 20"
+  ],
+  "unit": "personnes traitées",
+  "source": "Jonas DE et coll. Pharmacotherapy for adults with alcohol use disorders in outpatient settings. JAMA 2014;311(18):1889–1900",
+  "note": "Plus le NPT est bas, plus l'effet est grand. Les deux médicaments fonctionnent mieux avec du counselling ou du soutien par les pairs."
+ }
+}
