@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Floor plan fit</title>
-<meta name="claude:search" content="A room planner: upload a floor plan image, set its scale by measuring a known wall, trace walls, then drag furniture with custom width, depth and height onto the plan to check it fits. Clashes with walls or other furniture turn red. Switch between a 2D top view and an orbiting 3D view of the apartment. Similar to a home design or furniture layout tool.">
+<meta name="claude:search" content="A room planner: upload a floor plan image or PDF, set its scale by measuring a known wall, trace walls, then drag furniture with custom width, depth and height onto the plan to check it fits. Clashes with walls or other furniture turn red. Switch between a 2D top view and an orbiting 3D view of the apartment. Similar to a home design or furniture layout tool.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +55,7 @@ input[type=color]{padding:2px}
 </style></head><body>
 <header>
   <h1>Floor plan fit</h1>
-  <label class="up">Upload plan<input id="file" type="file" accept="image/*"></label>
+  <label class="up">Upload plan<input id="file" type="file" accept="image/*,application/pdf,.pdf"></label>
   <div class="grp" role="group" aria-label="Tool">
     <button id="mSelect" aria-pressed="true">Move</button><button id="mWalls">Walls</button><button id="mMeasure">Measure</button>
   </div>
@@ -74,7 +74,7 @@ input[type=color]{padding:2px}
   <aside>
     <p id="verdict"></p>
     <ul id="clash"></ul>
-    <p id="sampleNote" class="note">Sample apartment shown. Upload a picture of your floor plan to start on yours.</p>
+    <p id="sampleNote" class="note">Sample apartment shown. Upload your floor plan (PDF or image) to start on yours.</p>
 
     <section id="mPanel" hidden>
       <h2>Measure and set scale</h2>
@@ -255,13 +255,25 @@ $('calib').onclick=()=>{const real=+$('real').value,len=mLen();if(!m||!m.done||l
 
 // upload
 function setImg(cb){if(!S.img){img=null;cb&&cb();return}const i=new Image();i.onload=()=>{img=i;if(T)T.tex=null;cb&&cb()};i.onerror=()=>{img=null;cb&&cb()};i.src=S.img}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function usePlan(c,msg=''){push();S.walls=[];S.items=[];S.sample=0;S.img=c.toDataURL('image/jpeg',.85);S.scale=1000/c.width;S.calibrated=0;sel=null;
+ setImg(()=>{setView('2d');setMode('measure');fit();refresh();note(msg+'New plan, fresh layout (Undo brings back the old furniture and walls). Set the scale: click both ends of a wall whose length you know, then enter it in the panel.')})}
+const sheet=(w,h)=>{const k=Math.min(1,2400/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return[c,x,k]};
+// shortcut: only page 1 of a PDF is used; add a page picker if multi-page plans come up
+async function readPdf(f){
+ note('Reading PDF…');
+ if(!self.pdfjsLib)await load(PDFJS+'pdf.min.js');
+ pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+ const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=await doc.getPage(1),v=pg.getViewport({scale:1}),k0=2400/Math.max(v.width,v.height),[c,x]=sheet(v.width*k0,v.height*k0);
+ await pg.render({canvasContext:x,viewport:pg.getViewport({scale:c.width/v.width})}).promise;
+ usePlan(c,doc.numPages>1?`Using page 1 of ${doc.numPages}. `:'')}
 function readFile(f){
- if(!f||!/^image\//.test(f.type)){note('Use an image of your plan: PNG, JPG or a screenshot. For a PDF, screenshot the page first.');return}
+ if(!f)return;
+ if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){readPdf(f).catch(()=>note('That PDF could not be opened. Try exporting the plan as a PNG or JPG.'));return}
+ if(!/^image\//.test(f.type)){note('Use a PDF or an image of your plan: PNG, JPG or a screenshot.');return}
  const u=URL.createObjectURL(f),i=new Image();
  i.onerror=()=>{URL.revokeObjectURL(u);note('That image could not be opened. Try a PNG or JPG.')};
- i.onload=()=>{const k=Math.min(1,2400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
-  push();S.walls=[];S.items=[];S.sample=0;S.img=c.toDataURL('image/jpeg',.85);S.scale=1000/c.width;S.calibrated=0;sel=null;
-  setImg(()=>{setView('2d');setMode('measure');fit();refresh();note('New plan, fresh layout (Undo brings back the old furniture and walls). Set the scale: click both ends of a wall whose length you know, then enter it in the panel.')})};
+ i.onload=()=>{const[c,x]=sheet(i.width,i.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);usePlan(c)};
  i.src=u}
 $('file').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
 stage.addEventListener('dragover',e=>e.preventDefault());
@@ -332,7 +344,7 @@ function status(){
  $('clash').innerHTML=L.map(o=>`<li><button data-id="${esc(o.id)}">${esc(o.name)}</button></li>`).join('');
  $('sampleNote').hidden=!S.sample;
  if(S.img&&!S.calibrated&&!S.sample)$('sampleNote').hidden=false,$('sampleNote').textContent='Scale not set yet: use Measure on a wall you know.';
- else if(S.sample)$('sampleNote').textContent='Sample apartment shown. Upload a picture of your floor plan to start on yours.';
+ else if(S.sample)$('sampleNote').textContent='Sample apartment shown. Upload your floor plan (PDF or image) to start on yours.';
 }
 function panel(){const o=cur();$('sel').hidden=!o;$('selEmpty').hidden=!!o;
  for(const[id,k]of[['wH','wallH'],['wT','wallT']])if(document.activeElement!==$(id))$(id).value=S[k];
